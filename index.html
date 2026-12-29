@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#090a0f">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-N6Und9Awd67TA+nyQlrQnhCEbkLDKc23d7d5yWyaDKw='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KSnbG2jgLoCeLXB6QRFkWHUboDJpvNbICAbji153a7I='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <meta name="description" content="المقر الرقمي لفارس بدري — خدمات ومشاريع وتجارب تقنية بالعربية والإنجليزية.">
   <meta property="og:title" content="Fares Badri — Digital Headquarters">
   <title>فارس بدري — المقر الرقمي</title>
@@ -95,7 +95,7 @@
     .faq-list details{padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin:8px 0}
     .support-me{margin-top:22px;padding:17px;border:1px solid #ffffff25;background:#0d0f16;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
     .status{min-height:25px;margin-top:12px;color:var(--cyan);overflow-wrap:anywhere}
-    .warning{margin-top:14px;padding:10px 12px;border-inline-start:3px solid #e6b856;background:#e6b85612;color:#e5d7b6;font-size:13px}
+    .warning{margin-top:14px;padding:10px 12px;border-inline-start:3px solid #e6b856;background:#e6b85612;color:#e5d7b6;font-size:13px}.honeypot{position:absolute!important;inset-inline-start:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
     .calendar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));border:1px solid var(--accent);background:var(--panel);overflow:hidden;clip-path:polygon(25px 0,100% 0,100% calc(100% - 25px),calc(100% - 25px) 100%,0 100%,0 25px)}
     .calendar>div{padding:18px;min-width:0}
     .cal-side{background:linear-gradient(165deg,#1b1c38,#07080d);color:#f2f3f8}
@@ -169,7 +169,7 @@
 
     <section id="services"><div class="wrap">
       <div class="section-head"><p class="eyebrow" data-en="SERVICES & ESTIMATES" data-ar="الخدمات والأسعار التقريبية">الخدمات والأسعار التقريبية</p><h2 data-en="Clear starting estimates, tailored to scope" data-ar="أسعار بداية واضحة تتحدد حسب تفاصيل المشروع">أسعار بداية واضحة تتحدد حسب تفاصيل المشروع</h2><p data-en="Indicative estimates in Jordanian dinars (JOD), not a final quote. Final pricing depends on scope, content, integrations and revisions." data-ar="أسعار إرشادية بالدينار الأردني وليست عرضاً نهائياً. السعر النهائي يعتمد على نطاق العمل والمحتوى والتكاملات والتعديلات.">أسعار إرشادية بالدينار الأردني وليست عرضاً نهائياً. السعر النهائي يعتمد على نطاق العمل والمحتوى والتكاملات والتعديلات.</p></div>
-      <div class="grid" id="serviceGrid"></div>
+      <p class="note" id="serviceCatalogStatus" role="status" hidden></p><div class="grid" id="serviceGrid"></div>
     </div></section>
 
     <section id="builder"><div class="wrap">
@@ -181,7 +181,7 @@
 
     <section id="projects"><div class="wrap">
       <div class="section-head"><p class="eyebrow" data-en="SELECTED WORK" data-ar="أعمال مختارة">أعمال مختارة</p><h2 data-en="Projects" data-ar="المشاريع">المشاريع</h2><p data-en="Concepts and projects in development; planned features are not presented as completed products." data-ar="أفكار ومشاريع قيد التطوير؛ المزايا المخططة ليست منتجات مكتملة.">أفكار ومشاريع قيد التطوير؛ المزايا المخططة ليست منتجات مكتملة.</p></div>
-      <div class="filters" id="projectFilters"></div><div class="grid" id="projectGrid"></div>
+      <div class="filters" id="projectFilters"></div><p class="note" id="projectCatalogStatus" role="status" hidden></p><div class="grid" id="projectGrid"></div>
     </div></section>
 
     <section id="skills"><div class="wrap">
@@ -215,9 +215,11 @@
             <label class="form-label" for="meetingMethod" data-en="Meeting method" data-ar="طريقة الاجتماع">طريقة الاجتماع</label><select name="Meeting" id="meetingMethod"><option value="Google Meet">Google Meet</option><option value="Zoom">Zoom</option><option value="Phone call" data-en="Phone call" data-ar="مكالمة هاتفية">مكالمة هاتفية</option><option value="Written message" data-en="Written message" data-ar="رسالة مكتوبة">رسالة مكتوبة</option></select>
             <label class="form-label" for="bookingBudget" data-en="Budget (optional)" data-ar="الميزانية (اختياري)">الميزانية (اختياري)</label><input id="bookingBudget" name="Budget" maxlength="100">
             <label class="form-label" for="bookingDetails" data-en="Tell me about it" data-ar="احكي لي عن المشروع">احكي لي عن المشروع</label><textarea id="bookingDetails" name="Details" rows="3" maxlength="1200" required></textarea>
+            <label id="storageConsentField" class="form-label" hidden><input id="storageConsent" type="checkbox" required> <span data-en="I agree to store these details in the private admin dashboard so my request can be managed." data-ar="أوافق على حفظ بيانات طلبي في لوحة الإدارة الخاصة لمتابعة الطلب.">أوافق على حفظ بيانات طلبي في لوحة الإدارة الخاصة لمتابعة الطلب.</span></label>
+            <label class="honeypot" aria-hidden="true">Website<input id="bookingWebsite" tabindex="-1" autocomplete="off"></label>
             <p class="status" id="bookingError" role="alert"></p><button class="btn primary" type="submit" data-en="Prepare my booking" data-ar="جهّز طلب الحجز">جهّز طلب الحجز</button>
           </form>
-          <div id="bookingDone" hidden><div class="tick">✓</div><h3 data-en="Your request is ready" data-ar="طلبك جاهز">طلبك جاهز</h3><p class="note" data-en="The appointment is not booked until the request is confirmed." data-ar="الموعد غير محجوز حتى يتم تأكيد الطلب.">الموعد غير محجوز حتى يتم تأكيد الطلب.</p><textarea id="bookingMessage" rows="7" readonly></textarea><a class="btn primary" id="bookingWhatsApp" target="_blank" rel="noopener noreferrer" data-en="Send on WhatsApp" data-ar="أرسل عبر واتساب">أرسل عبر واتساب</a><button type="button" class="btn" id="copyBooking" data-en="Copy request" data-ar="نسخ الطلب">نسخ الطلب</button></div>
+          <div id="bookingDone" hidden><div class="tick">✓</div><h3 data-en="Your request is ready" data-ar="طلبك جاهز">طلبك جاهز</h3><p class="note" id="bookingSaved" data-en="The appointment is not booked until the request is confirmed." data-ar="الموعد غير محجوز حتى يتم تأكيد الطلب.">الموعد غير محجوز حتى يتم تأكيد الطلب.</p><textarea id="bookingMessage" rows="7" readonly></textarea><a class="btn primary" id="bookingWhatsApp" target="_blank" rel="noopener noreferrer" data-en="Send on WhatsApp" data-ar="أرسل عبر واتساب">أرسل عبر واتساب</a><button type="button" class="btn" id="copyBooking" data-en="Copy request" data-ar="نسخ الطلب">نسخ الطلب</button></div>
         </div>
       </div>
     </div></section>
@@ -229,7 +231,7 @@
     <p class="muted" data-en="Websites, AI-powered experiences, digital products and creative solutions." data-ar="مواقع وتجارب ذكية ومنتجات رقمية وحلول إبداعية.">مواقع وتجارب ذكية ومنتجات رقمية وحلول إبداعية.</p>
     <div class="actions"><a class="btn primary" href="#projects" data-en="Explore my work" data-ar="شاهد أعمالي">شاهد أعمالي</a><a class="btn" href="#contact" data-en="Book an appointment" data-ar="احجز موعداً">احجز موعداً</a></div>
     <div class="footer-grid"><div class="footer-card"><h3 data-en="Explore" data-ar="تصفّح">تصفّح</h3><a href="#about" data-en="About me" data-ar="عني">عني</a><a href="#services" data-en="Services & prices" data-ar="الخدمات والأسعار">الخدمات والأسعار</a><a href="#projects" data-en="Projects" data-ar="المشاريع">المشاريع</a><a href="#skills" data-en="Skills" data-ar="المهارات">المهارات</a><a href="#content" data-en="Social" data-ar="حساباتي">حساباتي</a><a href="#faq" data-en="FAQ" data-ar="الأسئلة الشائعة">الأسئلة الشائعة</a><a href="#builder" data-en="Build your request" data-ar="جهّز طلبك">جهّز طلبك</a></div><div class="footer-card"><h3 data-en="Services" data-ar="الخدمات">الخدمات</h3><a href="#services" data-en="Website development" data-ar="تطوير المواقع">تطوير المواقع</a><a href="#services" data-en="AI development" data-ar="تطوير AI">تطوير AI</a><a href="#services" data-en="Game development" data-ar="تطوير الألعاب">تطوير الألعاب</a><a href="#services" data-en="Video and content" data-ar="الفيديو والمحتوى">الفيديو والمحتوى</a><a href="#services" data-en="UI/UX and design" data-ar="التصميم والواجهات">التصميم والواجهات</a></div><div class="footer-card"><h3 data-en="Support" data-ar="الدعم">الدعم</h3><a href="#contact" data-en="Book an appointment" data-ar="احجز موعداً">احجز موعداً</a><a href="#faq" data-en="Frequently asked questions" data-ar="الأسئلة الشائعة">الأسئلة الشائعة</a><a href="https://ko-fi.com/faresbadri" target="_blank" rel="noopener noreferrer">☕ Ko-fi</a></div></div>
-    <div class="bottom"><span>© <span id="year"></span> Fares Badri</span><span data-en="This page doesn't store your booking details." data-ar="هذه الصفحة لا تخزّن بيانات حجزك.">هذه الصفحة لا تخزّن بيانات حجزك.</span><a href="#home" data-en="Back to top ↑" data-ar="للأعلى ↑">للأعلى ↑</a></div>
+    <div class="bottom"><span>© <span id="year"></span> Fares Badri</span><span data-en="Booking details are stored only after you consent." data-ar="لا تُحفظ بيانات الحجز إلا بعد موافقتك.">لا تُحفظ بيانات الحجز إلا بعد موافقتك.</span><a href="#home" data-en="Back to top ↑" data-ar="للأعلى ↑">للأعلى ↑</a></div>
   </div></footer>
 
   <button class="support-button" id="supportOpen" type="button" data-en="🎧 Support" data-ar="🎧 الدعم">🎧 الدعم</button>
@@ -251,6 +253,8 @@
     const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
     const waNumber = "962790025650";
     let language = "ar";
+    const adminBackendEnabled = location.protocol !== "file:" &&
+      !(location.hostname === "user-idx1.github.io" && location.pathname.startsWith("/FaresBadri"));
     const languageItems = $$("[data-en][data-ar]");
     let selectedDay = null;
     let monthView;
@@ -263,6 +267,8 @@
       $("#lang").textContent = next === "ar" ? "English" : "العربية";
       $("#lang").setAttribute("aria-label", next === "ar" ? "Switch to English" : "التبديل إلى العربية");
       $("#supportOpen").textContent = next === "ar" ? "🎧 الدعم" : "🎧 Support";
+      $("#storageConsentField").hidden = !adminBackendEnabled;
+      $("#storageConsent").required = adminBackendEnabled;
       renderCalendar();
       renderBookingChoices();
       renderBuilder();
@@ -294,14 +300,14 @@
     });
     $("#year").textContent = String(new Date().getFullYear());
 
-    const projects = [
-      { title:"STREET RUSH", category:"Games", status:"In development", description:"Original 3D endless car runner, Android first.", features:"Three lanes, car upgrades, missions and unlockable worlds.", tools:"3D · Mobile" },
-      { title:"ZERO//TRACE: ECHO SHIFT", category:"Games", status:"In development", description:"Third-person sci-fi mystery set in 2097.", features:"Record your movement and replay it as an echo to solve puzzles.", tools:"Godot · GDScript" },
-      { title:"AXOVIDEN OMEGA", category:"E-commerce", status:"In development", description:"3D fashion commerce concept, Jordan first.", features:"3D showroom, Arabic and English, AI support concept.", tools:"Next.js · Three.js · Shopify" },
-      { title:"NOVA OS 2027", category:"Applications", status:"Concept", description:"AI-native desktop experiment in the browser.", features:"Files, apps, coding tools, games, accessibility and Arabic RTL.", tools:"Web · AI concepts" }
+    let projects = [
+      { title:"STREET RUSH", category:"Games", status:"In development", description:"Original 3D endless car runner, Android first.", description_ar:"لعبة سيارات ثلاثية الأبعاد بلا نهاية، للأندرويد أولاً.", features:"Three lanes, car upgrades, missions and unlockable worlds.", features_ar:"ثلاثة مسارات وتطوير سيارات ومهمات وعوالم قابلة للفتح.", tools:"3D · Mobile" },
+      { title:"ZERO//TRACE: ECHO SHIFT", category:"Games", status:"In development", description:"Third-person sci-fi mystery set in 2097.", description_ar:"مغامرة غموض خيال علمي بمنظور الشخص الثالث.", features:"Record your movement and replay it as an echo to solve puzzles.", features_ar:"سجّل حركتك وأعدها كصدى لحل الألغاز.", tools:"Godot · GDScript" },
+      { title:"AXOVIDEN OMEGA", category:"E-commerce", status:"In development", description:"3D fashion commerce concept, Jordan first.", description_ar:"تصور لمتجر أزياء ثلاثي الأبعاد، يبدأ من الأردن.", features:"3D showroom, Arabic and English, AI support concept.", features_ar:"معرض ثلاثي الأبعاد ودعم العربية والإنجليزية وفكرة مساعد ذكي.", tools:"Next.js · Three.js · Shopify" },
+      { title:"NOVA OS 2027", category:"Applications", status:"Concept", description:"AI-native desktop experiment in the browser.", description_ar:"تجربة سطح مكتب ذكية داخل المتصفح.", features:"Files, apps, coding tools, games, accessibility and Arabic RTL.", features_ar:"ملفات وتطبيقات وأدوات برمجة وألعاب وإمكانية وصول وواجهة عربية RTL.", tools:"Web · AI concepts" }
     ];
     const projectCategories = {All:{en:"All",ar:"الكل"},Games:{en:"Games",ar:"ألعاب"},"E-commerce":{en:"E-commerce",ar:"تجارة إلكترونية"},Applications:{en:"Applications",ar:"تطبيقات"}};
-    const services = [
+    let services = [
       {icon:"◈",name:["Website development","تطوير المواقع"],summary:["Responsive landing pages, business websites and online stores.","صفحات هبوط ومواقع شركات ومتاجر إلكترونية متجاوبة."],deliverables:["Design and development for mobile and desktop; contact forms; basic SEO; one revision round.","تصميم وتطوير للموبايل والكمبيوتر؛ نماذج تواصل؛ SEO أساسي؛ جولة تعديلات واحدة."],forWho:["Businesses, creators and small shops.","الشركات وصنّاع المحتوى والمتاجر الصغيرة."],price:["150–650 JOD per website","150–650 ديناراً للموقع"],priceNote:["Small landing pages start lower; shops and custom integrations are quoted separately.","قد تبدأ صفحة الهبوط البسيطة بسعر أقل؛ المتاجر والتكاملات المخصصة تسعّر منفصلة."],whatsName:"Website development"},
       {icon:"✳",name:["AI features and integrations","مزايا وتكاملات الذكاء الاصطناعي"],summary:["AI chat, content-assisted answers and workflow prototypes.","محادثة ذكية وإجابات من المحتوى ونماذج سير عمل."],deliverables:["One defined AI feature, a simple interface and integration planning; API usage fees are not included.","ميزة AI محددة وواجهة بسيطة وتخطيط للتكامل؛ رسوم استخدام واجهات AI غير مشمولة."],forWho:["Teams seeking a focused AI feature or workflow proof of concept.","الفرق التي تريد ميزة ذكاء اصطناعي محددة أو نموذجاً أولياً لسير العمل."],price:["250–900 JOD per prototype","250–900 دينار للنموذج الأولي"],priceNote:["Production AI systems and paid provider usage require a separate scope and budget.","أنظمة الإنتاج ورسوم مزودي الذكاء الاصطناعي تحتاج نطاقاً وميزانية منفصلين."],whatsName:"AI development"},
       {icon:"⌘",name:["Game prototypes","نماذج الألعاب الأولية"],summary:["A small playable 2D/3D prototype built around one core game loop.","نموذج 2D أو 3D صغير قابل للعب يركز على فكرة لعب أساسية واحدة."],deliverables:["Core mechanic, basic controls, one test scene and a handoff build for feedback.","آلية اللعب الأساسية وتحكم مبدئي ومشهد تجريبي ونسخة للمراجعة."],forWho:["Indie creators validating a game concept before full production.","مطورو الألعاب المستقلون لاختبار الفكرة قبل الإنتاج الكامل."],price:["250–1,200 JOD per prototype","250–1,200 دينار للنموذج"],priceNote:["Art assets, multiple levels and store publishing are quoted separately.","الأصول الفنية والمراحل المتعددة والنشر على المتاجر تسعّر منفصلة."],whatsName:"Game prototype"},
@@ -312,6 +318,7 @@
     function renderServices() {
       const root=$("#serviceGrid");
       root.replaceChildren();
+      if(!services.length){const empty=document.createElement("p");empty.className="muted";empty.textContent=language==="ar"?"لا توجد خدمات منشورة حالياً.":"No services are currently published.";root.append(empty);return;}
       for(const service of services) {
         const card=document.createElement("article");
         card.className="card service-card";
@@ -365,7 +372,7 @@
       }
       const grid = $("#projectGrid");
       grid.replaceChildren();
-      for (const [index, project] of projects.entries()) {
+      for (const project of projects) {
         if (filter !== "All" && project.category !== filter) continue;
         const article = document.createElement("article");
         article.className = "card project-card";
@@ -375,21 +382,48 @@
         mark.textContent = project.title;
         const meta = document.createElement("p");
         meta.className = "note";
-        meta.textContent = `${projectCategories[project.category][language]} · ${language === "ar" ? (project.status === "Concept" ? "فكرة أولية" : "قيد التطوير") : project.status}`;
+        const categoryName=projectCategories[project.category]?.[language]||project.category;
+        const statusName=language==="ar"?({Concept:"فكرة أولية","In development":"قيد التطوير",Live:"منشور",Archived:"مؤرشف"}[project.status]||project.status):project.status;
+        meta.textContent = `${categoryName} · ${statusName}`;
         const description = document.createElement("p");
-        description.textContent = language === "ar"
-          ? ["لعبة سيارات ثلاثية الأبعاد بلا نهاية، للأندرويد أولاً.","مغامرة غموض خيال علمي بمنظور الشخص الثالث.","تصور لمتجر أزياء ثلاثي الأبعاد، يبدأ من الأردن.","تجربة سطح مكتب ذكية داخل المتصفح."][index]
-          : project.description;
+        description.textContent = language === "ar" ? (project.description_ar||project.description) : project.description;
         const details = document.createElement("details");
         const summary = document.createElement("summary");
         summary.textContent = language === "ar" ? "تفاصيل المشروع" : "Project details";
         const detailText = document.createElement("p");
-        detailText.textContent = `${language === "ar" ? "المزايا المخططة: " : "Planned features: "}${project.features}`;
+        detailText.textContent = `${language === "ar" ? "المزايا المخططة: " : "Planned features: "}${language==="ar"?(project.features_ar||project.features):project.features}`;
         const toolText = document.createElement("p");
         toolText.textContent = `${language === "ar" ? "الأدوات: " : "Tools: "}${project.tools}`;
         details.append(summary, detailText, toolText);
         article.append(meta, mark, description, details);
         grid.append(article);
+      }
+      if(!grid.children.length){const empty=document.createElement("p");empty.className="muted";empty.textContent=language==="ar"?"لا توجد مشاريع منشورة ضمن هذا التصنيف.":"No projects are published in this category.";grid.append(empty);}
+    }
+    async function loadPublicCatalog(){
+      if(!adminBackendEnabled)return;
+      try{
+        const response=await fetch("/api/public/catalog",{cache:"no-store"});
+        const data=await response.json();
+        if(!response.ok)throw new Error(data.error||"تعذّر تحميل محتوى الموقع.");
+        services=data.services.map(item=>({
+          icon:item.icon,
+          name:[item.name_en,item.name_ar],
+          summary:[item.summary_en,item.summary_ar],
+          deliverables:[item.deliverables_en,item.deliverables_ar],
+          forWho:[item.audience_en,item.audience_ar],
+          price:[item.price_en,item.price_ar],
+          priceNote:[item.price_note_en,item.price_note_ar]
+        }));
+        projects=data.projects;
+        $("#serviceCatalogStatus").hidden=true;
+        $("#projectCatalogStatus").hidden=true;
+        renderServices();
+        renderProjects(currentFilter);
+      }catch(error){
+        const message=language==="ar"?"تعذّر الاتصال بمحتوى الإدارة؛ تظهر حالياً النسخة الاحتياطية.":"Could not reach the admin content service; showing the built-in content.";
+        for(const selector of ["#serviceCatalogStatus","#projectCatalogStatus"]){const notice=$(selector);notice.textContent=message;notice.hidden=false;}
+        console.error("Public catalog could not be loaded",error);
       }
     }
     renderProjects("All");
@@ -507,12 +541,43 @@
     function formatDate(date){return date.toLocaleDateString(dateLocale(),{weekday:"long",day:"numeric",month:"long",year:"numeric"});}
     function renderCalendar(){const year=monthView.getFullYear(),month=monthView.getMonth();$("#monthLabel").textContent=monthView.toLocaleDateString(dateLocale(),{month:"long",year:"numeric"});const days=$("#days");days.replaceChildren();const weekdayLabels=language==="ar"?["ح","ن","ث","ر","خ","ج","س"]:["Su","Mo","Tu","We","Th","Fr","Sa"];for(const weekday of weekdayLabels){const label=document.createElement("b");label.textContent=weekday;days.append(label);}for(let blank=0;blank<new Date(year,month,1).getDay();blank++)days.append(document.createElement("span"));for(let number=1;number<=new Date(year,month+1,0).getDate();number++){const date=new Date(year,month,number),button=document.createElement("button");button.type="button";button.textContent=String(number);button.disabled=date<today||closedDays.includes(date.getDay());button.className=selectedDay&&date.toDateString()===selectedDay.toDateString()?"selected":"";button.setAttribute("aria-label",formatDate(date));button.addEventListener("click",()=>selectDay(date));days.append(button);}$("#prevMonth").disabled=monthView.getFullYear()===today.getFullYear()&&monthView.getMonth()<=today.getMonth();const maxMonth=new Date(today.getFullYear()+1,today.getMonth(),1);$("#nextMonth").disabled=monthView>=maxMonth;}
     function makeAppointmentChip(type,name,value,labelText){const label=document.createElement("label"),input=document.createElement("input"),span=document.createElement("span");input.type=type;input.name=name;input.value=value;span.textContent=labelText;label.append(input,span);return label;}
-    function renderBookingChoices(){const timeRoot=$("#timeChoices"),topicRoot=$("#topicChoices");timeRoot.replaceChildren();topicRoot.replaceChildren();appointmentTimes.forEach((time,index)=>timeRoot.append(makeAppointmentChip("radio","Time",time,language==="ar"?["10:00 ص","12:00 م","2:00 م","4:00 م","6:00 م","8:00 م"][index]:time)));appointmentTopics.forEach((topic,index)=>topicRoot.append(makeAppointmentChip("checkbox","Topic",topic,language==="ar"?topicsAr[index]:topic)));}
+    function renderBookingChoices(){const selectedTime=$("#timeChoices input:checked")?.value,selectedTopics=new Set($$("#topicChoices input:checked").map(input=>input.value)),timeRoot=$("#timeChoices"),topicRoot=$("#topicChoices");timeRoot.replaceChildren();topicRoot.replaceChildren();appointmentTimes.forEach((time,index)=>{const chip=makeAppointmentChip("radio","Time",time,language==="ar"?["10:00 ص","12:00 م","2:00 م","4:00 م","6:00 م","8:00 م"][index]:time);chip.querySelector("input").checked=time===selectedTime;timeRoot.append(chip);});appointmentTopics.forEach((topic,index)=>{const chip=makeAppointmentChip("checkbox","Topic",topic,language==="ar"?topicsAr[index]:topic);chip.querySelector("input").checked=selectedTopics.has(topic);topicRoot.append(chip);});}
     function selectDay(date){selectedDay=date;$("#pickMessage").hidden=true;$("#bookingDone").hidden=true;$("#bookingForm").hidden=false;$("#selectedDate").textContent=formatDate(date);$$(".steps span").forEach((step,index)=>step.classList.toggle("active",index<2));renderCalendar();$("#bookingForm").scrollIntoView({block:"nearest",behavior:"smooth"});}
     $("#prevMonth").addEventListener("click",()=>{monthView=new Date(monthView.getFullYear(),monthView.getMonth()-1,1);renderCalendar();});
     $("#nextMonth").addEventListener("click",()=>{monthView=new Date(monthView.getFullYear(),monthView.getMonth()+1,1);renderCalendar();});
     renderCalendar();renderBookingChoices();
-    $("#bookingForm").addEventListener("submit",event=>{event.preventDefault();const form=event.currentTarget;if(!form.reportValidity())return;const data=new FormData(form),topics=data.getAll("Topic");if(!data.get("Time")||!topics.length){$("#bookingError").textContent=language==="ar"?"اختر الوقت وموضوعاً واحداً على الأقل.":"Choose a time and at least one topic.";return;}$("#bookingError").textContent="";const fields=[[language==="ar"?"التاريخ":"Date",formatDate(selectedDay)],[language==="ar"?"الوقت":"Time",data.get("Time")],[language==="ar"?"الاسم":"Name",data.get("Name")],[language==="ar"?"التواصل":"Contact",data.get("Contact")],[language==="ar"?"الموضوع":"Topic",topics.map((topic)=>language==="ar"?(topicsAr[appointmentTopics.indexOf(topic)]||topic):topic).join(", ")],[language==="ar"?"طريقة اللقاء":"Meeting",$("#meetingMethod").selectedOptions[0].textContent],[language==="ar"?"الميزانية":"Budget",data.get("Budget")||"-"],[language==="ar"?"التفاصيل":"Details",data.get("Details")]],message=`${language==="ar"?"طلب موعد":"Appointment request"}\n${fields.map(([key,value])=>`${key}: ${value}`).join("\n")}`;$("#bookingMessage").value=message;$("#bookingWhatsApp").href=`https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`;$("#bookingForm").hidden=true;$("#bookingDone").hidden=false;$$(".steps span").forEach((step,index)=>step.classList.toggle("active",index<3));});
+    $("#bookingForm").addEventListener("submit",async event=>{
+      event.preventDefault();
+      const form=event.currentTarget;
+      if(!form.reportValidity())return;
+      const data=new FormData(form),topics=data.getAll("Topic"),button=form.querySelector('button[type="submit"]');
+      if(!data.get("Time")||!topics.length){$("#bookingError").textContent=language==="ar"?"اختر الوقت وموضوعاً واحداً على الأقل.":"Choose a time and at least one topic.";return;}
+      $("#bookingError").textContent="";
+      button.disabled=true;
+      try{
+        let message;
+        if(adminBackendEnabled){
+          const response=await fetch("/api/bookings",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify({
+            name:data.get("Name"),contact:data.get("Contact"),booking_date:`${selectedDay.getFullYear()}-${String(selectedDay.getMonth()+1).padStart(2,"0")}-${String(selectedDay.getDate()).padStart(2,"0")}`,
+            booking_time:data.get("Time"),topics,meeting_method:data.get("Meeting"),budget:data.get("Budget")||"",details:data.get("Details"),
+            consent:$("#storageConsent").checked,website:$("#bookingWebsite").value,language
+          })});
+          const result=await response.json().catch(()=>({error:"تعذّر قراءة استجابة النظام."}));
+          if(!response.ok)throw new Error(result.error||"تعذّر حفظ طلب الحجز.");
+          message=result.message;
+          $("#bookingSaved").textContent=language==="ar"?"تم حفظ الطلب في لوحة الإدارة بعد موافقتك. أرسل الرسالة عبر واتساب؛ لن يتأكد الموعد حتى يتم الرد.":"Your request was saved in the admin dashboard with your consent. Send the WhatsApp message; the appointment is not confirmed until you receive a reply.";
+        }else{
+          const fields=[[language==="ar"?"التاريخ":"Date",formatDate(selectedDay)],[language==="ar"?"الوقت":"Time",data.get("Time")],[language==="ar"?"الاسم":"Name",data.get("Name")],[language==="ar"?"التواصل":"Contact",data.get("Contact")],[language==="ar"?"الموضوع":"Topic",topics.map(topic=>language==="ar"?(topicsAr[appointmentTopics.indexOf(topic)]||topic):topic).join(", ")],[language==="ar"?"طريقة اللقاء":"Meeting",$("#meetingMethod").selectedOptions[0].textContent],[language==="ar"?"الميزانية":"Budget",data.get("Budget")||"-"],[language==="ar"?"التفاصيل":"Details",data.get("Details")]];
+          message=`${language==="ar"?"طلب موعد":"Appointment request"}\n${fields.map(([key,value])=>`${key}: ${value}`).join("\n")}`;
+          $("#bookingSaved").textContent=language==="ar"?"لم يُحفظ الطلب على هذا الموقع؛ أرسله عبر واتساب. لا يتأكد الموعد حتى يتم الرد.":"This site did not save your request; send it through WhatsApp. The appointment is not confirmed until you receive a reply.";
+        }
+        $("#bookingMessage").value=message;
+        $("#bookingWhatsApp").href=`https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`;
+        $("#bookingForm").hidden=true;$("#bookingDone").hidden=false;
+        $$(".steps span").forEach((step,index)=>step.classList.toggle("active",index<3));
+      }catch(error){$("#bookingError").textContent=error instanceof Error?error.message:(language==="ar"?"تعذّر حفظ الطلب. حاول مرة أخرى.":"Could not save your request. Please try again.");}
+      finally{button.disabled=false;}
+    });
     $("#copyBooking").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("#bookingMessage").value);$("#copyBooking").textContent=language==="ar"?"تم النسخ":"Copied";}catch{$("#bookingMessage").focus();$("#bookingMessage").select();}});
 
     const faqs=[
@@ -532,7 +597,7 @@
       ["Do you offer ongoing maintenance?","Maintenance and ongoing support can be discussed and priced separately based on the platform and response needs.","هل تقدم صيانة مستمرة؟","يمكن مناقشة الصيانة والدعم المستمر وتسعيرهما بشكل منفصل حسب المنصة واحتياجات الاستجابة."],
       ["Do you provide hosting or domain names?","Hosting and domains are third-party services. I can advise on setup; recurring provider charges are paid separately by the site owner.","هل توفر الاستضافة واسم النطاق؟","الاستضافة والنطاق خدمات خارجية. يمكنني المساعدة في الإعداد، أما الرسوم المتكررة فيدفعها مالك الموقع لمزود الخدمة."],
       ["Are AI provider costs included?","No. Usage fees for AI APIs or other paid providers are separate and should be owned and monitored by the client.","هل رسوم مزودي الذكاء الاصطناعي مشمولة؟","لا. رسوم استخدام واجهات AI أو الخدمات المدفوعة منفصلة، ومن الأفضل أن تكون باسم العميل وتحت متابعته."],
-      ["Does this site store my booking or contact details?","No. This static site has no booking database. You review the prepared text and choose whether to send it to WhatsApp.","هل يحفظ الموقع بيانات الحجز أو التواصل؟","لا. هذا الموقع الثابت لا يحتوي قاعدة بيانات للحجوزات. تراجع النص الجاهز وتختار بنفسك إن كنت سترسله عبر واتساب."],
+      ["Does this site store my booking or contact details?","On the static GitHub Pages version, requests are not stored. On the admin-enabled site, details are stored only after you consent and are managed in the private dashboard.","هل يحفظ الموقع بيانات الحجز أو التواصل؟","نسخة GitHub Pages الثابتة لا تحفظ الطلبات. في نسخة الإدارة، تُحفظ البيانات فقط بعد موافقتك وتُدار من لوحة خاصة."],
       ["How can I support your work?","Use the separate Ko-fi support link in the social section. Instagram, TikTok and YouTube are listed there as social channels.","كيف يمكنني دعم عملي؟","استخدم رابط Ko-fi المنفصل في قسم الحسابات. وتجد هناك حساباتي على إنستغرام وتيك توك ويوتيوب."],
       ["Can you guarantee a site is impossible to hack?","No website can be guaranteed unhackable. This static site minimizes data collection and uses browser security policy, but hosting and account security also depend on the provider and account settings.","هل تضمن أن الموقع لا يمكن اختراقه؟","لا يمكن ضمان أن أي موقع محصن تماماً من الاختراق. يقلل هذا الموقع الثابت جمع البيانات ويستخدم سياسات حماية للمتصفح، لكن أمان الاستضافة والحساب يعتمد أيضاً على المزود وإعدادات الحساب."],
       ["How do I contact you if my project is unusual?","Choose Other in the booking topics or send a short description through the project request button; I will let you know whether it fits.","كيف أتواصل إذا كان مشروعي مختلفاً؟","اختر غير ذلك في مواضيع الحجز أو أرسل وصفاً مختصراً عبر زر طلب المشروع، وسأخبرك إن كان مناسباً."]
@@ -558,6 +623,7 @@
     if("IntersectionObserver"in window){const activeNav=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting)$$('#nav a').forEach(link=>link.classList.toggle("active",link.hash===`#${entry.target.id}`));}),{rootMargin:"-42% 0px -52% 0px"});$$("main section").forEach(section=>activeNav.observe(section));}
     renderSocials();renderFaq();
     setLanguage("ar");
+    loadPublicCatalog();
   </script>
 </body>
 </html>
