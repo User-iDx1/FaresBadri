@@ -1,22 +1,25 @@
 # FaresBadri
 
-Static, responsive bilingual portfolio with services, a project builder,
-filterable projects, skills, AI-lab interface demos, tutorials, social links,
-booking calendar, support center, and a browser-only encrypted file vault.
-Open `index.html` locally or publish the repository with a static host.
-`_headers` contains security headers for hosts that support the
-Netlify/Cloudflare Pages headers-file format; use HTTPS.
+A static, responsive bilingual (Arabic/English) portfolio with an about section,
+service estimates, WhatsApp project requests, a project builder, selected work,
+skills, social links, searchable FAQs, and a booking-request calendar.
 
-## Browser file vault
+Open `index.html` locally or publish the repository with a static host. The
+service prices in Jordanian dinars are indicative estimates and should be
+reviewed and updated in `index.html` before being treated as current offers.
+The booking form prepares a message; it does not reserve a time or create a
+Google Meet/Zoom link. A booking is confirmed only after direct agreement.
 
-The file vault uses Web Crypto (AES-256-GCM and PBKDF2-HMAC-SHA-256 with
-600,000 iterations) to encrypt/decrypt files locally. It does not upload files
-or save passphrases. Use a unique passphrase of at least 12 characters and keep
-an independent backup. Lost passphrases cannot be recovered. The operation
-loads the complete file into memory, so very large files may not work on every
-device. Serve the page over HTTPS or `localhost` for Web Crypto support.
+## Security and deployment
 
-The agent-swarm panel is a local visual simulation, not a connected AI service
-or autonomous bot system. A real AI integration would need a backend, access
-controls, rate limiting, and server-side secret storage. A static HTML page
-cannot protect hosting credentials or replace server-side security controls.
+The page is static and does not store form submissions or use a backend. Visitors
+review and choose whether to send request details through WhatsApp. Never include
+passwords, payment details, or other sensitive information in a request.
+No website can be guaranteed unhackable; protect the hosting account with
+strong unique credentials and multi-factor authentication.
+
+The inline script is restricted by a hash-based Content Security Policy in the
+HTML. `_headers` contains additional response-header configuration for hosts
+that support the Netlify/Cloudflare Pages headers-file format. GitHub Pages does
+not apply `_headers` as response headers, so those additional headers are not
+provided by this repository's GitHub Pages deployment.

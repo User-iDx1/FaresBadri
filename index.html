@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#090a0f">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-x2gb3xX2tvforbBExMkwTFZ+J0CGoqwXO1sxvIYYZPw='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-N6Und9Awd67TA+nyQlrQnhCEbkLDKc23d7d5yWyaDKw='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <meta name="description" content="المقر الرقمي لفارس بدري — خدمات ومشاريع وتجارب تقنية بالعربية والإنجليزية.">
   <meta property="og:title" content="Fares Badri — Digital Headquarters">
   <title>فارس بدري — المقر الرقمي</title>
@@ -38,7 +39,7 @@
     .muted,.note{color:var(--muted)}
     .note{font-size:13px}
     .hero{position:relative;min-height:88svh;display:flex;align-items:flex-end;overflow:hidden;padding:70px 0 95px;background:#06070a;background-image:linear-gradient(#968bff18 1px,transparent 1px),linear-gradient(90deg,#968bff18 1px,transparent 1px),radial-gradient(circle at 75% 15%,#4b3fe066,transparent 55%);background-size:44px 44px,44px 44px,100% 100%;clip-path:polygon(0 0,100% 0,100% calc(100% - 38px),50% 100%,0 calc(100% - 38px))}
-    #swarmCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+    #particleCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
     .hero-inner{position:relative;max-width:760px;text-shadow:0 0 16px #06070a,0 0 6px #06070a}
     .hero h1 span{color:var(--accent)}
     .hero h2:after{display:none}
@@ -66,7 +67,7 @@
     summary{cursor:pointer;color:var(--accent);font-weight:650}
     .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
     .about-mark{display:grid;place-items:center;min-height:200px;font-size:86px;font-weight:800;color:#e5e8f0;background:radial-gradient(circle at 30% 25%,#4b3fe0,#08090c 70%)}
-    #about,#builder,#ai-lab,#learn,#content{background:radial-gradient(ellipse at 0 0,#968bff15,transparent 54%),radial-gradient(ellipse at 100% 100%,#32d7df12,transparent 55%)}
+    #about,#builder,#content,#faq{background:radial-gradient(ellipse at 0 0,#968bff15,transparent 54%),radial-gradient(ellipse at 100% 100%,#32d7df12,transparent 55%)}
     .orb{height:255px;position:relative;overflow:hidden}
     .orb span{position:absolute;left:50%;top:50%;white-space:nowrap;font-size:12px;color:#d9deea}
     .skill-card{min-height:120px}
@@ -76,32 +77,25 @@
     .tab-list{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
     .tab-list button.active{background:var(--accent);color:#08090d}
     .quote{margin:12px 0;padding:9px 12px;border-inline-start:3px solid var(--accent);background:#968bff14}
-    .vault{padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
-    .vault-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-    .badge{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:99px;background:#58d69c18;color:var(--good);font-size:12px}
-    .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 10px var(--good);margin-inline-end:6px}
-    .vault label,.form-label{display:block;font-weight:650;margin:13px 0 5px}
+    .form-label{display:block;font-weight:650;margin:13px 0 5px}
     input,textarea,select{width:100%;margin-bottom:10px;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#090b11;color:var(--fg);font:inherit}
     input[type=radio],input[type=checkbox]{position:absolute;width:1px;height:1px;opacity:0}
     input:checked+span{background:var(--accent)!important;color:#090a0f!important;border-color:var(--accent)!important}
     input:focus-visible+span{outline:2px solid var(--cyan);outline-offset:2px}
     .chips label{position:relative;cursor:pointer}
     .chips label span{display:block;padding:6px 10px;border:1px solid var(--line);border-radius:9px;font-size:13px}
-    .field-row{display:flex;flex-wrap:wrap;gap:7px}
-    .field-row .btn{margin-bottom:5px}
-    .vault .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+    .price{margin:14px 0;color:var(--fg);font-size:20px;font-weight:800}
+    .price small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+    .service-card{display:flex;flex-direction:column;min-height:100%}
+    .service-card .service-action{margin-top:auto;align-self:flex-start}
+    .about-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+    .about-grid .about-mark{grid-row:span 2}
+    .faq-tools{max-width:560px;margin:0 0 20px}
+    .faq-category{margin:22px 0 9px;color:var(--cyan);font-size:14px}
+    .faq-list details{padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin:8px 0}
+    .support-me{margin-top:22px;padding:17px;border:1px solid #ffffff25;background:#0d0f16;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
     .status{min-height:25px;margin-top:12px;color:var(--cyan);overflow-wrap:anywhere}
     .warning{margin-top:14px;padding:10px 12px;border-inline-start:3px solid #e6b856;background:#e6b85612;color:#e5d7b6;font-size:13px}
-    .security-list{counter-reset:layer;display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:8px}
-    .security-list div{counter-increment:layer;border:1px solid var(--line);padding:10px;border-radius:8px;color:var(--muted);background:#101219;font-size:13px}
-    .security-list div:before{content:"0" counter(layer);color:var(--cyan);font-weight:800;margin-inline-end:8px}
-    .swarm-panel{padding:18px;border:1px solid var(--line);background:#0d0f15;border-radius:14px}
-    .swarm-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-    .agent-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin-top:15px}
-    .agent{padding:12px;border:1px solid var(--line);background:var(--panel);border-radius:9px}
-    .agent small{display:block;color:var(--muted)}
-    .meter{height:6px;background:#252936;border-radius:99px;overflow:hidden;margin-top:10px}
-    .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--cyan));transition:width .4s}
     .calendar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));border:1px solid var(--accent);background:var(--panel);overflow:hidden;clip-path:polygon(25px 0,100% 0,100% calc(100% - 25px),calc(100% - 25px) 100%,0 100%,0 25px)}
     .calendar>div{padding:18px;min-width:0}
     .cal-side{background:linear-gradient(165deg,#1b1c38,#07080d);color:#f2f3f8}
@@ -115,9 +109,11 @@
     .steps{display:flex;gap:5px;margin-bottom:13px}
     .steps span{flex:1;padding:5px;text-align:center;border-bottom:2px solid var(--line);font-size:12px;color:var(--muted)}
     .steps span.active{border-color:var(--accent);color:var(--fg)}
-    .socials{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin-top:12px}
-    .social{display:flex;align-items:center;gap:9px;padding:8px 11px;border:1px solid var(--line);border-radius:99px;text-decoration:none}
-    .social b{font-size:19px}
+    .socials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+    .social{min-height:76px;display:flex;align-items:center;justify-content:center;gap:11px;padding:12px;border:1px solid var(--line);background:var(--panel);text-decoration:none;font-weight:700;transition:transform .2s,border-color .2s}
+    .social:hover{transform:translateY(-3px);border-color:var(--accent)}
+    .social b{font-size:23px}
+    .faq-search{max-width:540px}
     .support-button{position:fixed;z-index:12;inset-inline-end:12px;bottom:calc(12px + env(safe-area-inset-bottom));border:0;padding:12px 16px;color:#fff;font-weight:700;background:linear-gradient(135deg,#4b3fe0,#0b7285);clip-path:polygon(13px 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%,0 13px);cursor:pointer}
     .support-panel{position:fixed;z-index:20;inset-inline-end:0;bottom:0;width:min(430px,100%);max-height:88svh;overflow:auto;padding:17px 16px calc(17px + env(safe-area-inset-bottom));border-top:3px solid var(--accent);background:radial-gradient(circle at 100% 0,#4b3fe033,transparent 55%),var(--panel);box-shadow:0 -20px 60px #0008}
     .support-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
@@ -130,7 +126,7 @@
     .footer-card a{display:block;padding:3px 0}
     .bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:22px;padding-top:14px;border-top:1px solid #ffffff22;font-size:12px;color:#aab0bf}
     @media(max-width:1120px){#menu{display:inline-flex}nav{display:none;position:absolute;top:66px;inset-inline:0;padding:14px;background:#090a0ff5;border-bottom:1px solid var(--line);grid-template-columns:1fr 1fr;gap:8px;max-height:calc(100svh - 66px);overflow:auto}nav.open{display:grid}nav a{padding:14px;background:var(--panel);color:var(--fg)}}
-    @media(max-width:610px){.wrap{width:calc(100% - 26px)}section{padding:58px 0}.two-col{grid-template-columns:1fr}.logo b{font-size:13px}.head{gap:6px}.head .btn{padding:7px 9px;font-size:12px}.hero{min-height:82svh}.calendar>div{padding:14px}}
+    @media(max-width:610px){.wrap{width:calc(100% - 26px)}section{padding:58px 0}.two-col{grid-template-columns:1fr}.logo b{font-size:13px}.head{gap:6px}.head .btn{padding:7px 9px;font-size:12px}.hero{min-height:82svh}.calendar>div{padding:14px}.socials{grid-template-columns:1fr}.about-grid .about-mark{grid-row:auto}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
   </style>
 </head>
@@ -138,14 +134,13 @@
   <header class="topbar"><div class="wrap head">
     <a class="logo" href="#home" aria-label="Fares Badri"><i>FB</i><b>FARES BADRI</b></a>
     <nav id="nav" aria-label="التنقل">
-      <a href="#services" data-en="Services" data-ar="الخدمات">الخدمات</a>
-      <a href="#builder" data-en="Request" data-ar="جهّز طلبك">جهّز طلبك</a>
+      <a href="#about" data-en="About me" data-ar="عني">عني</a>
+      <a href="#services" data-en="Services & prices" data-ar="الخدمات والأسعار">الخدمات والأسعار</a>
+      <a href="#builder" data-en="Project request" data-ar="طلب مشروع">طلب مشروع</a>
       <a href="#projects" data-en="Projects" data-ar="المشاريع">المشاريع</a>
-      <a href="#about" data-en="About" data-ar="عني">عني</a>
       <a href="#skills" data-en="Skills" data-ar="المهارات">المهارات</a>
-      <a href="#ai-lab" data-en="AI Lab" data-ar="مختبر AI">مختبر AI</a>
-      <a href="#learn" data-en="Learn" data-ar="تعلّم">تعلّم</a>
-      <a href="#content" data-en="Content" data-ar="المحتوى">المحتوى</a>
+      <a href="#content" data-en="Social" data-ar="حساباتي">حساباتي</a>
+      <a href="#faq" data-en="FAQ" data-ar="الأسئلة الشائعة">الأسئلة الشائعة</a>
       <a href="#contact" data-en="Booking" data-ar="الحجز">الحجز</a>
     </nav>
     <button class="icon-btn" id="lang" type="button" aria-label="Switch language">English</button>
@@ -154,32 +149,33 @@
   </div></header>
 
   <main>
-    <section class="hero" id="home"><canvas id="swarmCanvas" aria-hidden="true"></canvas><div class="wrap hero-inner">
+    <section class="hero" id="home"><canvas id="particleCanvas" aria-hidden="true"></canvas><div class="wrap hero-inner">
       <p class="eyebrow" data-en="iFaresBadri · TECHNOLOGY CREATOR" data-ar="iFaresBadri · صانع تقنية">iFaresBadri · صانع تقنية</p>
       <h1>FARES<br><span>BADRI</span></h1>
       <h2 data-en="Building Digital Experiences Beyond Limits." data-ar="أبني تجارب رقمية بلا حدود.">أبني تجارب رقمية بلا حدود.</h2>
       <p data-en="I create websites, AI-powered experiences, digital products, and creative solutions that turn ideas into reality." data-ar="أصمم مواقع وتجارب ذكية ومنتجات رقمية وحلولاً إبداعية تحوّل الأفكار إلى واقع.">أصمم مواقع وتجارب ذكية ومنتجات رقمية وحلولاً إبداعية تحوّل الأفكار إلى واقع.</p>
-      <div class="actions"><a class="btn primary" href="#projects" data-en="Explore my work" data-ar="شاهد أعمالي">شاهد أعمالي</a><a class="btn" href="#contact" data-en="Start a project" data-ar="ابدأ مشروعك">ابدأ مشروعك</a></div>
-      <p class="note" data-en="Move over the particle swarm" data-ar="حرّك المؤشر فوق سرب الجزيئات">حرّك المؤشر فوق سرب الجزيئات</p>
+      <div class="actions"><a class="btn primary" href="#services" data-en="Explore services" data-ar="اكتشف الخدمات">اكتشف الخدمات</a><a class="btn" href="#contact" data-en="Book a consultation" data-ar="احجز استشارة">احجز استشارة</a></div>
+      <p class="note" data-en="Interactive particle background" data-ar="خلفية جزيئات تفاعلية">خلفية جزيئات تفاعلية</p>
       <a class="cue" href="#services"><span data-en="Scroll down" data-ar="انزل للأسفل">انزل للأسفل</span><span>↓</span></a>
     </div></section>
 
-    <section id="services"><div class="wrap">
-      <div class="section-head"><p class="eyebrow" data-en="SERVICES" data-ar="الخدمات">الخدمات</p><h2 data-en="What I can build for you" data-ar="ماذا أقدر أبني لك">ماذا أقدر أبني لك</h2></div>
-      <div class="grid">
-        <article class="card"><div class="symbol">◈</div><h3 data-en="Website Development" data-ar="تطوير المواقع">تطوير المواقع</h3><p data-en="Responsive websites and web apps." data-ar="مواقع وتطبيقات ويب تناسب كل الشاشات.">مواقع وتطبيقات ويب تناسب كل الشاشات.</p><details><summary data-en="View details" data-ar="عرض التفاصيل">عرض التفاصيل</summary><p data-en="Business, portfolio and landing pages; e-commerce, Shopify and WordPress stores." data-ar="مواقع شركات ومعارض أعمال وصفحات هبوط ومتاجر Shopify وWordPress">مواقع شركات ومعارض أعمال وصفحات هبوط ومتاجر Shopify وWordPress</p><p data-en="Best for businesses, creators and online shops." data-ar="مناسبة للشركات وصنّاع المحتوى والمتاجر.">مناسبة للشركات وصنّاع المحتوى والمتاجر.</p></details><p data-en="Starting price: on request · Delivery: agreed per project" data-ar="السعر: عند الطلب · التسليم: حسب المشروع">السعر: عند الطلب · التسليم: حسب المشروع</p><a class="btn" href="#builder" data-en="Request a quote" data-ar="اطلب عرض سعر">اطلب عرض سعر</a></article>
-        <article class="card"><div class="symbol">✳</div><h3 data-en="AI Development" data-ar="تطوير الذكاء الاصطناعي">تطوير الذكاء الاصطناعي</h3><p data-en="Smarter websites and workflows." data-ar="مواقع وأنظمة عمل أذكى.">مواقع وأنظمة عمل أذكى.</p><details><summary data-en="View details" data-ar="عرض التفاصيل">عرض التفاصيل</summary><p data-en="AI assistants, AI-powered sites, integrations and automation concepts." data-ar="مساعدون أذكياء ومواقع تعتمد AI وربط وأفكار أتمتة.">مساعدون أذكياء ومواقع تعتمد AI وربط وأفكار أتمتة.</p></details><p data-en="Starting price: on request · Delivery: agreed per project" data-ar="السعر: عند الطلب · التسليم: حسب المشروع">السعر: عند الطلب · التسليم: حسب المشروع</p><a class="btn" href="#builder" data-en="Request a quote" data-ar="اطلب عرض سعر">اطلب عرض سعر</a></article>
-        <article class="card"><div class="symbol">⌘</div><h3 data-en="Game Development" data-ar="تطوير الألعاب">تطوير الألعاب</h3><p data-en="From game idea to playable prototype." data-ar="من فكرة اللعبة إلى نموذج قابل للعب.">من فكرة اللعبة إلى نموذج قابل للعب.</p><details><summary data-en="View details" data-ar="عرض التفاصيل">عرض التفاصيل</summary><p data-en="Mobile game concepts, 2D and 3D prototypes, and game UI/UX." data-ar="أفكار ألعاب موبايل ونماذج 2D و3D وواجهات ألعاب.">أفكار ألعاب موبايل ونماذج 2D و3D وواجهات ألعاب.</p></details><p data-en="Starting price: on request · Delivery: agreed per project" data-ar="السعر: عند الطلب · التسليم: حسب المشروع">السعر: عند الطلب · التسليم: حسب المشروع</p><a class="btn" href="#builder" data-en="Request a quote" data-ar="اطلب عرض سعر">اطلب عرض سعر</a></article>
-        <article class="card"><div class="symbol">▧</div><h3 data-en="Video and Content" data-ar="الفيديو وصناعة المحتوى">الفيديو وصناعة المحتوى</h3><p data-en="Short content made to be watched." data-ar="محتوى قصير يشدّ المشاهد.">محتوى قصير يشدّ المشاهد.</p><details><summary data-en="View details" data-ar="عرض التفاصيل">عرض التفاصيل</summary><p data-en="Reels and TikTok edits, promos, AI video and motion graphics." data-ar="مونتاج ريلز وتيك توك وإعلانات وفيديو AI وموشن.">مونتاج ريلز وتيك توك وإعلانات وفيديو AI وموشن.</p></details><p data-en="Starting price: on request · Delivery: agreed per project" data-ar="السعر: عند الطلب · التسليم: حسب المشروع">السعر: عند الطلب · التسليم: حسب المشروع</p><a class="btn" href="#builder" data-en="Request a quote" data-ar="اطلب عرض سعر">اطلب عرض سعر</a></article>
-        <article class="card"><div class="symbol">✧</div><h3 data-en="UI/UX and Digital Design" data-ar="تصميم واجهات UI/UX">تصميم واجهات UI/UX</h3><p data-en="Clear, memorable interfaces." data-ar="واجهات واضحة لا تُنسى.">واجهات واضحة لا تُنسى.</p><details><summary data-en="View details" data-ar="عرض التفاصيل">عرض التفاصيل</summary><p data-en="Web and mobile interfaces, prototypes, branding and visual systems." data-ar="واجهات ويب وموبايل ونماذج تفاعلية وهوية بصرية.">واجهات ويب وموبايل ونماذج تفاعلية وهوية بصرية.</p></details><p data-en="Starting price: on request · Delivery: agreed per project" data-ar="السعر: عند الطلب · التسليم: حسب المشروع">السعر: عند الطلب · التسليم: حسب المشروع</p><a class="btn" href="#builder" data-en="Request a quote" data-ar="اطلب عرض سعر">اطلب عرض سعر</a></article>
-        <article class="card"><div class="symbol">◎</div><h3 data-en="Digital Consulting" data-ar="استشارات رقمية">استشارات رقمية</h3><p data-en="Practical direction before you build." data-ar="توجيه عملي قبل ما تبدأ.">توجيه عملي قبل ما تبدأ.</p><details><summary data-en="View details" data-ar="عرض التفاصيل">عرض التفاصيل</summary><p data-en="AI tools advice, website strategy, product planning and workflows." data-ar="نصائح أدوات AI وخطة الموقع والمنتج وطرق العمل.">نصائح أدوات AI وخطة الموقع والمنتج وطرق العمل.</p></details><p data-en="Starting price: on request · Delivery: agreed per project" data-ar="السعر: عند الطلب · التسليم: حسب المشروع">السعر: عند الطلب · التسليم: حسب المشروع</p><a class="btn" href="#builder" data-en="Request a quote" data-ar="اطلب عرض سعر">اطلب عرض سعر</a></article>
+    <section id="about"><div class="wrap">
+      <div class="section-head"><p class="eyebrow" data-en="ABOUT ME" data-ar="من أنا">من أنا</p><h2 data-en="More Than a Developer. A Digital Builder." data-ar="أكثر من مطوّر؛ أنا صانع منتجات رقمية.">أكثر من مطوّر؛ أنا صانع منتجات رقمية.</h2></div>
+      <div class="about-grid"><div class="card about-mark" role="img" aria-label="Fares Badri monogram">FB</div>
+        <article class="card"><h3 data-en="Who I am" data-ar="من أنا">من أنا</h3><p data-en="A programmer, web developer, video editor, AI enthusiast and digital entrepreneur." data-ar="مبرمج ومطوّر ويب ومونتير ومهتم بالذكاء الاصطناعي ورائد أعمال رقمي.">مبرمج ومطوّر ويب ومونتير ومهتم بالذكاء الاصطناعي ورائد أعمال رقمي.</p><h3 data-en="What I create" data-ar="ماذا أصنع">ماذا أصنع</h3><p data-en="Websites, AI-powered experiences, games, videos and digital products." data-ar="مواقع وتجارب ذكية وألعاب وفيديوهات ومنتجات رقمية.">مواقع وتجارب ذكية وألعاب وفيديوهات ومنتجات رقمية.</p></article>
+        <article class="card"><h3 data-en="How I work" data-ar="كيف أعمل">كيف أعمل</h3><p data-en="Understand the problem, build a small working version, test it, then improve it." data-ar="أفهم المشكلة، أبني نسخة صغيرة شغالة، أختبرها ثم أطوّرها.">أفهم المشكلة، أبني نسخة صغيرة شغالة، أختبرها ثم أطوّرها.</p><h3 data-en="My vision" data-ar="رؤيتي">رؤيتي</h3><p data-en="Building the future, one digital experience at a time." data-ar="نبني المستقبل، تجربة رقمية تلو الأخرى.">نبني المستقبل، تجربة رقمية تلو الأخرى.</p></article>
       </div>
+    </div></section>
+
+    <section id="services"><div class="wrap">
+      <div class="section-head"><p class="eyebrow" data-en="SERVICES & ESTIMATES" data-ar="الخدمات والأسعار التقريبية">الخدمات والأسعار التقريبية</p><h2 data-en="Clear starting estimates, tailored to scope" data-ar="أسعار بداية واضحة تتحدد حسب تفاصيل المشروع">أسعار بداية واضحة تتحدد حسب تفاصيل المشروع</h2><p data-en="Indicative estimates in Jordanian dinars (JOD), not a final quote. Final pricing depends on scope, content, integrations and revisions." data-ar="أسعار إرشادية بالدينار الأردني وليست عرضاً نهائياً. السعر النهائي يعتمد على نطاق العمل والمحتوى والتكاملات والتعديلات.">أسعار إرشادية بالدينار الأردني وليست عرضاً نهائياً. السعر النهائي يعتمد على نطاق العمل والمحتوى والتكاملات والتعديلات.</p></div>
+      <div class="grid" id="serviceGrid"></div>
     </div></section>
 
     <section id="builder"><div class="wrap">
       <div class="section-head"><p class="eyebrow" data-en="PROJECT BUILDER" data-ar="مُجهّز طلب المشروع">مُجهّز طلب المشروع</p><h2 data-en="Build your request" data-ar="جهّز طلبك">جهّز طلبك</h2><p data-en="Choose a project and features, then review the message before sending it on WhatsApp." data-ar="اختر نوع المشروع والمزايا، وبعدها راجع الرسالة قبل إرسالها عبر واتساب.">اختر نوع المشروع والمزايا، وبعدها راجع الرسالة قبل إرسالها عبر واتساب.</p></div>
       <div class="two-col"><form class="card" id="builderForm"><h3 data-en="Project type" data-ar="نوع المشروع">نوع المشروع</h3><div class="chips" id="projectTypes"></div><h3 data-en="Features" data-ar="المزايا">المزايا</h3><div class="chips" id="featureChoices"></div><h3 data-en="Timeline" data-ar="المدة">المدة</h3><div class="chips" id="timelineChoices"></div><label class="form-label" for="builderNotes" data-en="Notes (optional)" data-ar="ملاحظات (اختياري)">ملاحظات (اختياري)</label><textarea id="builderNotes" rows="3" maxlength="800"></textarea></form>
-        <div class="card"><h3 data-en="Your summary" data-ar="ملخص طلبك">ملخص طلبك</h3><textarea id="builderSummary" rows="8" readonly aria-label="ملخص طلبك"></textarea><a class="btn primary" id="builderWhatsApp" target="_blank" rel="noopener noreferrer" href="#" data-en="Send on WhatsApp" data-ar="أرسل عبر واتساب">أرسل عبر واتساب</a><p class="note" data-en="Price is agreed after reviewing your request." data-ar="يُحدّد السعر بعد مراجعة طلبك.">يُحدّد السعر بعد مراجعة طلبك.</p></div>
+        <div class="card"><h3 data-en="Your summary" data-ar="ملخص طلبك">ملخص طلبك</h3><textarea id="builderSummary" rows="8" readonly aria-label="ملخص طلبك"></textarea><a class="btn primary" id="builderWhatsApp" target="_blank" rel="noopener noreferrer" href="#builder" data-en="Send on WhatsApp" data-ar="أرسل عبر واتساب">أرسل عبر واتساب</a><p class="note" data-en="Price is agreed after reviewing your request." data-ar="يُحدّد السعر بعد مراجعة طلبك.">يُحدّد السعر بعد مراجعة طلبك.</p></div>
       </div>
     </div></section>
 
@@ -188,50 +184,21 @@
       <div class="filters" id="projectFilters"></div><div class="grid" id="projectGrid"></div>
     </div></section>
 
-    <section id="about"><div class="wrap">
-      <div class="section-head"><p class="eyebrow" data-en="ABOUT ME" data-ar="من أنا">من أنا</p><h2 data-en="More Than a Developer. A Digital Builder." data-ar="أكثر من مطوّر؛ أنا صانع منتجات رقمية.">أكثر من مطوّر؛ أنا صانع منتجات رقمية.</h2></div>
-      <div class="grid"><div class="card about-mark" role="img" aria-label="Fares Badri monogram">FB</div>
-        <article class="card"><h3 data-en="Who I am" data-ar="من أنا">من أنا</h3><p data-en="A programmer, web developer, video editor, AI enthusiast and digital entrepreneur." data-ar="مبرمج ومطوّر ويب ومونتير ومهتم بالذكاء الاصطناعي ورائد أعمال رقمي.">مبرمج ومطوّر ويب ومونتير ومهتم بالذكاء الاصطناعي ورائد أعمال رقمي.</p><h3 data-en="What I create" data-ar="ماذا أصنع">ماذا أصنع</h3><p data-en="Websites, AI-powered experiences, games, videos and digital products." data-ar="مواقع وتجارب ذكية وألعاب وفيديوهات ومنتجات رقمية.">مواقع وتجارب ذكية وألعاب وفيديوهات ومنتجات رقمية.</p></article>
-        <article class="card"><h3 data-en="How I work" data-ar="كيف أعمل">كيف أعمل</h3><p data-en="Understand the problem, build a small working version, test it, then improve it." data-ar="أفهم المشكلة، أبني نسخة صغيرة شغالة، أختبرها ثم أطوّرها.">أفهم المشكلة، أبني نسخة صغيرة شغالة، أختبرها ثم أطوّرها.</p><h3 data-en="My vision" data-ar="رؤيتي">رؤيتي</h3><p data-en="Building the future, one digital experience at a time." data-ar="نبني المستقبل، تجربة رقمية تلو الأخرى.">نبني المستقبل، تجربة رقمية تلو الأخرى.</p></article>
-      </div>
-    </div></section>
-
     <section id="skills"><div class="wrap">
       <div class="section-head"><p class="eyebrow" data-en="SKILLS & TOOLS" data-ar="المهارات والأدوات">المهارات والأدوات</p><h2 data-en="Tools I use to bring ideas to life" data-ar="أدوات أحوّل بها الأفكار إلى واقع">أدوات أحوّل بها الأفكار إلى واقع</h2></div>
       <div class="orb" id="orb" aria-hidden="true"></div><div class="grid" id="skillsGrid"></div>
     </div></section>
 
-    <section id="ai-lab"><div class="wrap">
-      <div class="section-head"><p class="eyebrow" data-en="AI LAB · LOCAL INTERFACE DEMO" data-ar="مختبر AI · محاكاة واجهة محلية">مختبر AI · محاكاة واجهة محلية</p><h2 data-en="Experimenting With What's Next." data-ar="نجرّب ما هو قادم.">نجرّب ما هو قادم.</h2><p data-en="These are UI demonstrations and learning tracks. No AI service or autonomous bots are connected." data-ar="هذه عروض واجهة ومسارات تعلّم فقط. لا توجد خدمة ذكاء اصطناعي أو بوتات مستقلة متصلة.">هذه عروض واجهة ومسارات تعلّم فقط. لا توجد خدمة ذكاء اصطناعي أو بوتات مستقلة متصلة.</p></div>
-      <div class="flow" id="workflow"></div><div class="tab-list" id="labTabs" role="tablist"></div><article class="card" id="labDetails" aria-live="polite"></article>
-      <div class="swarm-panel" style="margin-top:15px"><div class="swarm-top"><div><b data-en="Swarming agents visual demo" data-ar="عرض مرئي لوكلاء متعاونين">عرض مرئي لوكلاء متعاونين</b><div class="note" id="swarmStatus" aria-live="polite">المحاكاة متوقفة — تعمل محلياً فقط</div></div><button class="btn primary" id="swarmToggle" type="button" data-en="Run demo" data-ar="تشغيل المحاكاة">تشغيل المحاكاة</button></div>
-        <div class="agent-grid"><div class="agent"><span class="dot"></span><b data-en="Planner" data-ar="المخطط">المخطط</b><small data-en="Breaks tasks into steps" data-ar="يقسم المهام إلى خطوات">يقسم المهام إلى خطوات</small><div class="meter"><i></i></div></div><div class="agent"><span class="dot"></span><b data-en="Researcher" data-ar="الباحث">الباحث</b><small data-en="Organizes the context" data-ar="يرتب المعلومات">يرتب المعلومات</small><div class="meter"><i></i></div></div><div class="agent"><span class="dot"></span><b data-en="Builder" data-ar="المنفّذ">المنفّذ</b><small data-en="Creates a draft" data-ar="ينشئ مسودة">ينشئ مسودة</small><div class="meter"><i></i></div></div><div class="agent"><span class="dot"></span><b data-en="Reviewer" data-ar="المراجع">المراجع</b><small data-en="Checks quality and safety" data-ar="يفحص الجودة والسلامة">يفحص الجودة والسلامة</small><div class="meter"><i></i></div></div></div>
-      </div>
-    </div></section>
-
-    <section id="vault"><div class="wrap">
-      <div class="section-head"><p class="eyebrow" data-en="PRIVATE BY DESIGN" data-ar="الخصوصية أساس التصميم">الخصوصية أساس التصميم</p><h2 data-en="Encrypt a file in your browser" data-ar="شفّر ملفاً داخل متصفحك">شفّر ملفاً داخل متصفحك</h2><p data-en="Files are processed locally; nothing is uploaded. The vault uses Web Crypto AES-256-GCM and PBKDF2-SHA-256." data-ar="تُعالج الملفات محلياً ولا تُرفع. تستخدم الخزنة AES-256-GCM واشتقاق PBKDF2-SHA-256 عبر Web Crypto.">تُعالج الملفات محلياً ولا تُرفع. تستخدم الخزنة AES-256-GCM واشتقاق PBKDF2-SHA-256 عبر Web Crypto.</p></div>
-      <div class="two-col"><div class="vault"><div class="vault-head"><h3 data-en="Browser file vault" data-ar="خزنة الملفات">خزنة الملفات</h3><span class="badge"><span class="dot"></span>AES-256-GCM</span></div>
-        <label for="vaultFile" data-en="Choose a file" data-ar="اختر ملفاً">اختر ملفاً</label><input id="vaultFile" type="file">
-        <label for="vaultPass" data-en="Passphrase (12+ characters)" data-ar="عبارة المرور (12 حرفاً على الأقل)">عبارة المرور (12 حرفاً على الأقل)</label><input id="vaultPass" type="password" minlength="12" autocomplete="new-password" spellcheck="false">
-        <p class="note" data-en="Use a unique passphrase and keep a separate backup. A lost passphrase cannot be recovered." data-ar="استخدم عبارة فريدة واحتفظ بنسخة احتياطية. لا يمكن استعادة عبارة المرور المفقودة.">استخدم عبارة فريدة واحتفظ بنسخة احتياطية. لا يمكن استعادة عبارة المرور المفقودة.</p>
-        <div class="actions"><button id="encryptFile" type="button" class="btn primary" data-en="Encrypt & download" data-ar="تشفير وتنزيل">تشفير وتنزيل</button><button id="decryptFile" type="button" class="btn" data-en="Decrypt & download" data-ar="فك التشفير والتنزيل">فك التشفير والتنزيل</button></div><p class="status" id="vaultStatus" role="status" aria-live="polite"></p>
-        <div class="warning" data-en="Encryption protects the file contents, not your device or website account. Large files may exceed device memory." data-ar="التشفير يحمي محتوى الملف فقط، ولا يحمي جهازك أو حساب الموقع. قد تتجاوز الملفات الكبيرة ذاكرة الجهاز.">التشفير يحمي محتوى الملف فقط، ولا يحمي جهازك أو حساب الموقع. قد تتجاوز الملفات الكبيرة ذاكرة الجهاز.</div></div>
-        <div><h3 data-en="Practical protection layers" data-ar="طبقات حماية عملية">طبقات حماية عملية</h3><div class="security-list">
-          <div data-en="AES-256-GCM authenticated encryption" data-ar="تشفير موثّق AES-256-GCM">تشفير موثّق AES-256-GCM</div><div data-en="PBKDF2-SHA-256 (600,000 iterations)" data-ar="PBKDF2-SHA-256 (600,000 دورة)">PBKDF2-SHA-256 (600,000 دورة)</div><div data-en="Fresh random salt and IV per file" data-ar="ملح وIV عشوائيان لكل ملف">ملح وIV عشوائيان لكل ملف</div><div data-en="Detects tampering and wrong passphrases" data-ar="يكشف العبث وكلمات المرور الخاطئة">يكشف العبث وكلمات المرور الخاطئة</div><div data-en="Original filename encrypted in payload" data-ar="اسم الملف الأصلي مشفّر مع المحتوى">اسم الملف الأصلي مشفّر مع المحتوى</div><div data-en="No network upload or local password storage" data-ar="لا رفع للشبكة ولا حفظ لكلمة المرور">لا رفع للشبكة ولا حفظ لكلمة المرور</div><div data-en="CSP limits scripts and connections" data-ar="سياسة CSP تقيّد السكربتات والاتصالات">سياسة CSP تقيّد السكربتات والاتصالات</div><div data-en="HTTPS deployment and security headers" data-ar="نشر HTTPS وترويسات أمان">نشر HTTPS وترويسات أمان</div>
-        </div></div>
-      </div>
-    </div></section>
-
-    <section id="learn"><div class="wrap">
-      <div class="section-head"><p class="eyebrow" data-en="LEARN" data-ar="تعلّم">تعلّم</p><h2 data-en="How I built this site with AI" data-ar="كيف بنيت موقعي بالذكاء الاصطناعي">كيف بنيت موقعي بالذكاء الاصطناعي</h2><p data-en="Eight steps. Copy a prompt and adapt it to your project." data-ar="ثماني خطوات. انسخ أمراً وعدّله ليناسب مشروعك.">ثماني خطوات. انسخ أمراً وعدّله ليناسب مشروعك.</p></div>
-      <div class="grid" id="tutorialGrid"></div>
-    </div></section>
-
     <section id="content"><div class="wrap">
-      <div class="section-head"><p class="eyebrow" data-en="CONTENT & COMMUNITY" data-ar="المحتوى والمجتمع">المحتوى والمجتمع</p><h2 data-en="Learn How I Build Things." data-ar="تعلّم كيف أبني الأشياء.">تعلّم كيف أبني الأشياء.</h2></div>
-      <div class="tags" id="contentTags"></div><div class="grid" id="videoGrid"></div>
-      <h3 style="margin-top:25px" data-en="Follow and support" data-ar="تابعني وادعمني">تابعني وادعمني</h3><div class="socials" id="socials"></div>
+      <div class="section-head"><p class="eyebrow" data-en="SOCIAL & CONTENT" data-ar="حساباتي ومحتواي">حساباتي ومحتواي</p><h2 data-en="Follow my work" data-ar="تابع أعمالي">تابع أعمالي</h2><p data-en="Find me on Instagram, TikTok and YouTube." data-ar="تجدني على إنستغرام وتيك توك ويوتيوب.">تجدني على إنستغرام وتيك توك ويوتيوب.</p></div>
+      <div class="socials" id="socials"></div>
+      <div class="support-me"><div><h3 data-en="Support my work" data-ar="ادعم عملي">ادعم عملي</h3><p class="note" data-en="If you enjoy what I create, you can support me on Ko-fi." data-ar="إذا أعجبك ما أقدمه، يمكنك دعمي عبر Ko-fi.">إذا أعجبك ما أقدمه، يمكنك دعمي عبر Ko-fi.</p></div><a class="btn primary" href="https://ko-fi.com/faresbadri" target="_blank" rel="noopener noreferrer">☕ <span data-en="Support me on Ko-fi" data-ar="ادعمني على Ko-fi">ادعمني على Ko-fi</span></a></div>
+    </div></section>
+
+    <section id="faq"><div class="wrap">
+      <div class="section-head"><p class="eyebrow" data-en="HELP CENTER" data-ar="مركز المساعدة">مركز المساعدة</p><h2 data-en="Frequently asked questions" data-ar="الأسئلة الشائعة">الأسئلة الشائعة</h2><p data-en="Clear answers about services, estimates, delivery, bookings and privacy." data-ar="إجابات واضحة عن الخدمات والأسعار والتسليم والحجز والخصوصية.">إجابات واضحة عن الخدمات والأسعار والتسليم والحجز والخصوصية.</p></div>
+      <label class="form-label faq-search" for="faqSearch" data-en="Search questions" data-ar="ابحث في الأسئلة">ابحث في الأسئلة</label><input class="faq-search" id="faqSearch" type="search" autocomplete="off">
+      <div class="faq-list" id="faqList"></div>
     </div></section>
 
     <section id="contact"><div class="wrap">
@@ -245,7 +212,7 @@
             <label class="form-label" for="bookingName" data-en="Your name" data-ar="اسمك">اسمك</label><input id="bookingName" name="Name" maxlength="100" required>
             <label class="form-label" for="bookingContact" data-en="Email or phone number" data-ar="الإيميل أو رقم الهاتف">الإيميل أو رقم الهاتف</label><input id="bookingContact" name="Contact" minlength="7" maxlength="254" required>
             <p data-en="What is it about? Choose one or more." data-ar="ما موضوع الموعد؟ اختر واحداً أو أكثر.">ما موضوع الموعد؟ اختر واحداً أو أكثر.</p><div class="chips" id="topicChoices"></div>
-            <label class="form-label" for="meetingMethod" data-en="Meeting method" data-ar="طريقة التواصل">طريقة التواصل</label><select name="Meeting" id="meetingMethod"><option value="WhatsApp" data-en="WhatsApp" data-ar="واتساب">واتساب</option><option value="Phone call" data-en="Phone call" data-ar="مكالمة هاتفية">مكالمة هاتفية</option><option value="Video call" data-en="Video call" data-ar="مكالمة فيديو">مكالمة فيديو</option><option value="Written message" data-en="Written message" data-ar="رسالة مكتوبة">رسالة مكتوبة</option></select>
+            <label class="form-label" for="meetingMethod" data-en="Meeting method" data-ar="طريقة الاجتماع">طريقة الاجتماع</label><select name="Meeting" id="meetingMethod"><option value="Google Meet">Google Meet</option><option value="Zoom">Zoom</option><option value="Phone call" data-en="Phone call" data-ar="مكالمة هاتفية">مكالمة هاتفية</option><option value="Written message" data-en="Written message" data-ar="رسالة مكتوبة">رسالة مكتوبة</option></select>
             <label class="form-label" for="bookingBudget" data-en="Budget (optional)" data-ar="الميزانية (اختياري)">الميزانية (اختياري)</label><input id="bookingBudget" name="Budget" maxlength="100">
             <label class="form-label" for="bookingDetails" data-en="Tell me about it" data-ar="احكي لي عن المشروع">احكي لي عن المشروع</label><textarea id="bookingDetails" name="Details" rows="3" maxlength="1200" required></textarea>
             <p class="status" id="bookingError" role="alert"></p><button class="btn primary" type="submit" data-en="Prepare my booking" data-ar="جهّز طلب الحجز">جهّز طلب الحجز</button>
@@ -253,7 +220,6 @@
           <div id="bookingDone" hidden><div class="tick">✓</div><h3 data-en="Your request is ready" data-ar="طلبك جاهز">طلبك جاهز</h3><p class="note" data-en="The appointment is not booked until the request is confirmed." data-ar="الموعد غير محجوز حتى يتم تأكيد الطلب.">الموعد غير محجوز حتى يتم تأكيد الطلب.</p><textarea id="bookingMessage" rows="7" readonly></textarea><a class="btn primary" id="bookingWhatsApp" target="_blank" rel="noopener noreferrer" data-en="Send on WhatsApp" data-ar="أرسل عبر واتساب">أرسل عبر واتساب</a><button type="button" class="btn" id="copyBooking" data-en="Copy request" data-ar="نسخ الطلب">نسخ الطلب</button></div>
         </div>
       </div>
-      <div style="max-width:740px;margin-top:26px"><details><summary data-en="Do you store my details?" data-ar="هل تحفظ بياناتي؟">هل تحفظ بياناتي؟</summary><p class="muted" data-en="No. This static page prepares a message for you to send; it does not store your booking." data-ar="لا. هذه الصفحة تجهز رسالة لترسلها أنت ولا تحفظ طلب الحجز.">لا. هذه الصفحة تجهز رسالة لترسلها أنت ولا تحفظ طلب الحجز.</p></details><details><summary data-en="How much does a service cost?" data-ar="كم تكلفة الخدمة؟">كم تكلفة الخدمة؟</summary><p class="muted" data-en="Pricing is agreed after reviewing the project requirements." data-ar="يُتفق على السعر بعد مراجعة تفاصيل المشروع.">يُتفق على السعر بعد مراجعة تفاصيل المشروع.</p></details></div>
     </div></section>
   </main>
 
@@ -262,16 +228,14 @@
     <h3 data-en="Building Digital Experiences Beyond Limits." data-ar="أبني تجارب رقمية بلا حدود.">أبني تجارب رقمية بلا حدود.</h3>
     <p class="muted" data-en="Websites, AI-powered experiences, digital products and creative solutions." data-ar="مواقع وتجارب ذكية ومنتجات رقمية وحلول إبداعية.">مواقع وتجارب ذكية ومنتجات رقمية وحلول إبداعية.</p>
     <div class="actions"><a class="btn primary" href="#projects" data-en="Explore my work" data-ar="شاهد أعمالي">شاهد أعمالي</a><a class="btn" href="#contact" data-en="Book an appointment" data-ar="احجز موعداً">احجز موعداً</a></div>
-    <div class="footer-grid"><div class="footer-card"><h3 data-en="Explore" data-ar="تصفّح">تصفّح</h3><a href="#services" data-en="Services" data-ar="الخدمات">الخدمات</a><a href="#projects" data-en="Projects" data-ar="المشاريع">المشاريع</a><a href="#about" data-en="About" data-ar="عني">عني</a><a href="#skills" data-en="Skills" data-ar="المهارات">المهارات</a><a href="#ai-lab" data-en="AI Lab" data-ar="مختبر AI">مختبر AI</a><a href="#learn" data-en="Learn" data-ar="تعلّم">تعلّم</a><a href="#content" data-en="Content" data-ar="المحتوى">المحتوى</a><a href="#builder" data-en="Build your request" data-ar="جهّز طلبك">جهّز طلبك</a></div><div class="footer-card"><h3 data-en="Services" data-ar="الخدمات">الخدمات</h3><a href="#services" data-en="Website development" data-ar="تطوير المواقع">تطوير المواقع</a><a href="#services" data-en="AI development" data-ar="تطوير AI">تطوير AI</a><a href="#services" data-en="Game development" data-ar="تطوير الألعاب">تطوير الألعاب</a><a href="#services" data-en="Video and content" data-ar="الفيديو والمحتوى">الفيديو والمحتوى</a><a href="#services" data-en="UI/UX and design" data-ar="التصميم والواجهات">التصميم والواجهات</a></div><div class="footer-card"><h3 data-en="Support" data-ar="الدعم">الدعم</h3><a href="#contact" data-en="Book an appointment" data-ar="احجز موعداً">احجز موعداً</a><button class="btn" type="button" data-support-open data-en="Support center" data-ar="مركز الدعم">مركز الدعم</button><a href="https://ko-fi.com/faresbadri" target="_blank" rel="noopener noreferrer">☕ Ko-fi</a></div></div>
-    <h3 data-en="Follow and support" data-ar="تابعني وادعمني">تابعني وادعمني</h3><div class="socials" id="footerSocials"></div>
+    <div class="footer-grid"><div class="footer-card"><h3 data-en="Explore" data-ar="تصفّح">تصفّح</h3><a href="#about" data-en="About me" data-ar="عني">عني</a><a href="#services" data-en="Services & prices" data-ar="الخدمات والأسعار">الخدمات والأسعار</a><a href="#projects" data-en="Projects" data-ar="المشاريع">المشاريع</a><a href="#skills" data-en="Skills" data-ar="المهارات">المهارات</a><a href="#content" data-en="Social" data-ar="حساباتي">حساباتي</a><a href="#faq" data-en="FAQ" data-ar="الأسئلة الشائعة">الأسئلة الشائعة</a><a href="#builder" data-en="Build your request" data-ar="جهّز طلبك">جهّز طلبك</a></div><div class="footer-card"><h3 data-en="Services" data-ar="الخدمات">الخدمات</h3><a href="#services" data-en="Website development" data-ar="تطوير المواقع">تطوير المواقع</a><a href="#services" data-en="AI development" data-ar="تطوير AI">تطوير AI</a><a href="#services" data-en="Game development" data-ar="تطوير الألعاب">تطوير الألعاب</a><a href="#services" data-en="Video and content" data-ar="الفيديو والمحتوى">الفيديو والمحتوى</a><a href="#services" data-en="UI/UX and design" data-ar="التصميم والواجهات">التصميم والواجهات</a></div><div class="footer-card"><h3 data-en="Support" data-ar="الدعم">الدعم</h3><a href="#contact" data-en="Book an appointment" data-ar="احجز موعداً">احجز موعداً</a><a href="#faq" data-en="Frequently asked questions" data-ar="الأسئلة الشائعة">الأسئلة الشائعة</a><a href="https://ko-fi.com/faresbadri" target="_blank" rel="noopener noreferrer">☕ Ko-fi</a></div></div>
     <div class="bottom"><span>© <span id="year"></span> Fares Badri</span><span data-en="This page doesn't store your booking details." data-ar="هذه الصفحة لا تخزّن بيانات حجزك.">هذه الصفحة لا تخزّن بيانات حجزك.</span><a href="#home" data-en="Back to top ↑" data-ar="للأعلى ↑">للأعلى ↑</a></div>
   </div></footer>
 
   <button class="support-button" id="supportOpen" type="button" data-en="🎧 Support" data-ar="🎧 الدعم">🎧 الدعم</button>
   <aside class="support-panel" id="supportPanel" role="dialog" aria-modal="true" aria-label="مركز الدعم" hidden>
     <div class="support-head"><b data-en="Support center" data-ar="مركز الدعم">مركز الدعم</b><button class="icon-btn" id="supportClose" type="button" aria-label="إغلاق">✕</button></div>
-    <label class="form-label" for="faqSearch" data-en="Search for an answer" data-ar="ابحث عن إجابة">ابحث عن إجابة</label><input id="faqSearch" type="search">
-    <div id="faqList"></div>
+    <p data-en="Browse the full FAQ or send a request." data-ar="تصفح الأسئلة الشائعة أو أرسل طلباً.">تصفح الأسئلة الشائعة أو أرسل طلباً.</p><a class="btn" href="#faq" data-support-close data-en="Browse FAQ" data-ar="تصفح الأسئلة الشائعة">تصفح الأسئلة الشائعة</a>
     <h3 data-en="Send a support request" data-ar="أرسل طلب دعم">أرسل طلب دعم</h3>
     <form id="supportForm"><label class="form-label" for="supportType" data-en="Type" data-ar="النوع">النوع</label><select id="supportType"><option data-en="Question" data-ar="سؤال">سؤال</option><option data-en="Problem" data-ar="مشكلة">مشكلة</option><option data-en="Pricing" data-ar="الأسعار">الأسعار</option><option data-en="Other" data-ar="غير ذلك">غير ذلك</option></select>
       <label class="form-label" for="supportName" data-en="Your name" data-ar="اسمك">اسمك</label><input id="supportName" maxlength="100" required>
@@ -279,7 +243,6 @@
       <label class="form-label" for="supportText" data-en="How can I help?" data-ar="كيف أقدر أساعدك؟">كيف أقدر أساعدك؟</label><textarea id="supportText" rows="3" maxlength="1200" required></textarea>
       <button class="btn primary" type="submit" data-en="Prepare request" data-ar="جهّز الطلب">جهّز الطلب</button></form>
     <p id="supportStatus" class="status" role="status" aria-live="polite"></p>
-    <p><a class="btn primary" href="https://wa.me/962790025650" target="_blank" rel="noopener noreferrer" data-en="Chat on WhatsApp" data-ar="راسلني على واتساب">راسلني على واتساب</a></p>
   </aside>
 
   <script>
@@ -289,6 +252,9 @@
     const waNumber = "962790025650";
     let language = "ar";
     const languageItems = $$("[data-en][data-ar]");
+    let selectedDay = null;
+    let monthView;
+    let currentFilter = "All";
     function setLanguage(next) {
       language = next;
       document.documentElement.lang = next;
@@ -297,24 +263,35 @@
       $("#lang").textContent = next === "ar" ? "English" : "العربية";
       $("#lang").setAttribute("aria-label", next === "ar" ? "Switch to English" : "التبديل إلى العربية");
       $("#supportOpen").textContent = next === "ar" ? "🎧 الدعم" : "🎧 Support";
-      $("#swarmStatus").textContent = swarmRunning ? (next === "ar" ? "المحاكاة تعمل محلياً فقط" : "Local simulation running") : (next === "ar" ? "المحاكاة متوقفة — تعمل محلياً فقط" : "Paused — local simulation only");
       renderCalendar();
+      renderBookingChoices();
       renderBuilder();
       renderProjects(currentFilter);
-      renderLab(currentLab);
-      renderWorkflow();
-      renderTutorials();
-      renderContent();
+      renderServices();
       renderSocials();
       renderFaq($("#faqSearch").value);
-      $("#swarmToggle").textContent = next === "ar"
-        ? (swarmRunning ? "إيقاف المحاكاة" : "تشغيل المحاكاة")
-        : (swarmRunning ? "Pause demo" : "Run demo");
       $("#selectedDate").textContent = selectedDay ? formatDate(selectedDay) : "";
     }
     $("#lang").addEventListener("click", () => setLanguage(language === "ar" ? "en" : "ar"));
-    $("#menu").addEventListener("click", () => $("#nav").classList.toggle("open"));
-    $("#nav").addEventListener("click", event => { if (event.target.closest("a")) $("#nav").classList.remove("open"); });
+    $("#menu").setAttribute("aria-expanded","false");
+    $("#menu").addEventListener("click", () => {
+      const open = $("#nav").classList.toggle("open");
+      $("#menu").setAttribute("aria-expanded",String(open));
+      $("#menu").setAttribute("aria-label",language==="ar"?(open?"إغلاق القائمة":"فتح القائمة"):(open?"Close navigation":"Open navigation"));
+    });
+    $("#nav").addEventListener("click", event => {
+      if(event.target.closest("a")) {
+        $("#nav").classList.remove("open");
+        $("#menu").setAttribute("aria-expanded","false");
+      }
+    });
+    document.addEventListener("keydown",event=>{
+      if(event.key==="Escape"&&$("#nav").classList.contains("open")){
+        $("#nav").classList.remove("open");
+        $("#menu").setAttribute("aria-expanded","false");
+        $("#menu").focus();
+      }
+    });
     $("#year").textContent = String(new Date().getFullYear());
 
     const projects = [
@@ -324,7 +301,56 @@
       { title:"NOVA OS 2027", category:"Applications", status:"Concept", description:"AI-native desktop experiment in the browser.", features:"Files, apps, coding tools, games, accessibility and Arabic RTL.", tools:"Web · AI concepts" }
     ];
     const projectCategories = {All:{en:"All",ar:"الكل"},Games:{en:"Games",ar:"ألعاب"},"E-commerce":{en:"E-commerce",ar:"تجارة إلكترونية"},Applications:{en:"Applications",ar:"تطبيقات"}};
-    let currentFilter = "All";
+    const services = [
+      {icon:"◈",name:["Website development","تطوير المواقع"],summary:["Responsive landing pages, business websites and online stores.","صفحات هبوط ومواقع شركات ومتاجر إلكترونية متجاوبة."],deliverables:["Design and development for mobile and desktop; contact forms; basic SEO; one revision round.","تصميم وتطوير للموبايل والكمبيوتر؛ نماذج تواصل؛ SEO أساسي؛ جولة تعديلات واحدة."],forWho:["Businesses, creators and small shops.","الشركات وصنّاع المحتوى والمتاجر الصغيرة."],price:["150–650 JOD per website","150–650 ديناراً للموقع"],priceNote:["Small landing pages start lower; shops and custom integrations are quoted separately.","قد تبدأ صفحة الهبوط البسيطة بسعر أقل؛ المتاجر والتكاملات المخصصة تسعّر منفصلة."],whatsName:"Website development"},
+      {icon:"✳",name:["AI features and integrations","مزايا وتكاملات الذكاء الاصطناعي"],summary:["AI chat, content-assisted answers and workflow prototypes.","محادثة ذكية وإجابات من المحتوى ونماذج سير عمل."],deliverables:["One defined AI feature, a simple interface and integration planning; API usage fees are not included.","ميزة AI محددة وواجهة بسيطة وتخطيط للتكامل؛ رسوم استخدام واجهات AI غير مشمولة."],forWho:["Teams seeking a focused AI feature or workflow proof of concept.","الفرق التي تريد ميزة ذكاء اصطناعي محددة أو نموذجاً أولياً لسير العمل."],price:["250–900 JOD per prototype","250–900 دينار للنموذج الأولي"],priceNote:["Production AI systems and paid provider usage require a separate scope and budget.","أنظمة الإنتاج ورسوم مزودي الذكاء الاصطناعي تحتاج نطاقاً وميزانية منفصلين."],whatsName:"AI development"},
+      {icon:"⌘",name:["Game prototypes","نماذج الألعاب الأولية"],summary:["A small playable 2D/3D prototype built around one core game loop.","نموذج 2D أو 3D صغير قابل للعب يركز على فكرة لعب أساسية واحدة."],deliverables:["Core mechanic, basic controls, one test scene and a handoff build for feedback.","آلية اللعب الأساسية وتحكم مبدئي ومشهد تجريبي ونسخة للمراجعة."],forWho:["Indie creators validating a game concept before full production.","مطورو الألعاب المستقلون لاختبار الفكرة قبل الإنتاج الكامل."],price:["250–1,200 JOD per prototype","250–1,200 دينار للنموذج"],priceNote:["Art assets, multiple levels and store publishing are quoted separately.","الأصول الفنية والمراحل المتعددة والنشر على المتاجر تسعّر منفصلة."],whatsName:"Game prototype"},
+      {icon:"▧",name:["Video editing and content","مونتاج الفيديو وصناعة المحتوى"],summary:["Short-form edits, captions, simple motion graphics and promotional clips.","مونتاج مقاطع قصيرة وترجمة وموشن بسيط وفيديوهات ترويجية."],deliverables:["Editing from supplied footage, one aspect ratio and one revision round per clip.","مونتاج من لقطات توفرها، ومقاس فيديو واحد وجولة تعديلات لكل مقطع."],forWho:["Creators and businesses publishing short-form social content.","صنّاع المحتوى والشركات التي تنشر مقاطع قصيرة."],price:["25–70 JOD per short clip","25–70 ديناراً للمقطع القصير"],priceNote:["Multi-video packages can be estimated after agreeing on length and quantity.","يمكن تسعير حزم الفيديو بعد تحديد المدة والعدد."],whatsName:"Video and content"},
+      {icon:"✧",name:["UI/UX and digital design","تصميم UI/UX والهوية الرقمية"],summary:["Clear mobile/web screens, clickable prototypes and visual direction.","واجهات واضحة للموبايل والويب ونماذج تفاعلية وتوجه بصري."],deliverables:["A defined set of screens, a reusable style direction and one feedback round.","عدد محدد من الشاشات وتوجه تصميم قابل لإعادة الاستخدام وجولة مراجعة."],forWho:["New product concepts, redesigns and teams preparing a build.","الأفكار الجديدة وإعادة التصميم والفرق التي تجهز للتطوير."],price:["120–500 JOD per design scope","120–500 دينار لنطاق التصميم"],priceNote:["Final price depends on screen count and prototype detail.","السعر النهائي يعتمد على عدد الشاشات وتفاصيل النموذج."],whatsName:"UI/UX design"},
+      {icon:"◎",name:["Digital consulting","الاستشارات الرقمية"],summary:["Practical guidance on websites, product planning and AI tools.","توجيه عملي للمواقع وتخطيط المنتجات وأدوات الذكاء الاصطناعي."],deliverables:["A focused remote session, action notes and agreed next steps.","جلسة عن بُعد مركزة وملاحظات تنفيذ وخطوات متفق عليها."],forWho:["Individuals and small teams who need a clear technical direction.","الأفراد والفرق الصغيرة التي تحتاج توجهاً تقنياً واضحاً."],price:["20–40 JOD per hour","20–40 ديناراً للساعة"],priceNote:["A minimum session length is agreed before booking.","يُتفق على الحد الأدنى لمدة الجلسة قبل الحجز."],whatsName:"Digital consulting"}
+    ];
+    function renderServices() {
+      const root=$("#serviceGrid");
+      root.replaceChildren();
+      for(const service of services) {
+        const card=document.createElement("article");
+        card.className="card service-card";
+        const icon=document.createElement("div");
+        icon.className="symbol";
+        icon.textContent=service.icon;
+        const heading=document.createElement("h3");
+        heading.textContent=service.name[language==="ar"?1:0];
+        const summary=document.createElement("p");
+        summary.textContent=service.summary[language==="ar"?1:0];
+        const details=document.createElement("details");
+        const summaryLabel=document.createElement("summary");
+        summaryLabel.textContent=language==="ar"?"تفاصيل الخدمة":"Service details";
+        const deliverables=document.createElement("p");
+        deliverables.textContent=`${language==="ar"?"يشمل":"Includes"}: ${service.deliverables[language==="ar"?1:0]}`;
+        const audience=document.createElement("p");
+        audience.textContent=`${language==="ar"?"مناسب لـ":"Best for"}: ${service.forWho[language==="ar"?1:0]}`;
+        details.append(summaryLabel,deliverables,audience);
+        const price=document.createElement("p");
+        price.className="price";
+        price.textContent=service.price[language==="ar"?1:0];
+        const priceNote=document.createElement("small");
+        priceNote.textContent=service.priceNote[language==="ar"?1:0];
+        price.append(priceNote);
+        const action=document.createElement("a");
+        action.className="btn primary service-action";
+        action.target="_blank";
+        action.rel="noopener noreferrer";
+        const serviceName=service.name[language==="ar"?1:0];
+        const estimate=service.price[language==="ar"?1:0];
+        const message=language==="ar"
+          ? `مرحباً فارس، أريد طلب خدمة: ${serviceName}.\nالسعر التقريبي المعروض: ${estimate}.\nتفاصيل الخدمة: ${service.deliverables[1]}\nتفاصيل مشروعي: `
+          : `Hi Fares, I would like to request: ${serviceName}.\nDisplayed estimate: ${estimate}.\nService scope: ${service.deliverables[0]}\nMy project details: `;
+        action.href=`https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`;
+        action.textContent=language==="ar"?"اطلب هذه الخدمة عبر واتساب":"Request this service on WhatsApp";
+        card.append(icon,heading,summary,details,price,action);
+        root.append(card);
+      }
+    }
     function renderProjects(filter) {
       currentFilter = filter;
       const filters = $("#projectFilters");
@@ -465,119 +491,18 @@
     $("#builderNotes").addEventListener("input",renderBuilder);
     renderBuilder();
 
-    const labTracks = [
-      ["🌐 AI websites","Turn a detailed brief into a working site.","Claude · Replit AI","Brief, generate, refine, check on a phone","This website is an experiment."],
-      ["🎮 AI games","Take a game idea to a playable prototype.","Godot · AI coding assistants","Concept, core loop, prototype, playtest","Build small before adding features."],
-      ["🎬 AI video","Tell a story in a short clip.","AI video tools · Premiere Pro","Script, shots, generate, edit","Short videos with a clear story."],
-      ["⚙️ Automation","Hand repeated tasks to a workflow.","AI tools · workflow design","Map the task, automate, review","Less manual work, with a human check."],
-      ["🧰 AI tools","Find which tools are worth using.","Assistants · image · video · code","Try the same task and compare","An honest shortlist to share."],
-      ["✍️ Prompts","Get better results from better instructions.","AI assistants","Goal, context, examples, iterate","Reusable prompt templates."],
-      ["🔁 Workflows","Combine AI with practical skill.","AI-assisted development","Plan, build, test, ship","Faster delivery without losing quality."]
-    ];
-    const labArabic = [
-      ["🌐 مواقع بالذكاء الاصطناعي","حوّل وصفاً مفصلاً إلى موقع يعمل.","Claude · Replit AI","وصف، إنشاء، تحسين، فحص على الهاتف","هذا الموقع تجربة أولى."],
-      ["🎮 ألعاب بالذكاء الاصطناعي","حوّل فكرة لعبة إلى نموذج قابل للعب.","Godot · أدوات برمجة AI","فكرة، أساس اللعب، نموذج، تجربة","ابدأ صغيراً قبل إضافة المزايا."],
-      ["🎬 فيديو بالذكاء الاصطناعي","احكِ قصة في مقطع قصير.","أدوات فيديو AI · Premiere Pro","سيناريو، لقطات، توليد، مونتاج","فيديو قصير بقصة واضحة."],
-      ["⚙️ الأتمتة","حوّل المهام المتكررة إلى سير عمل.","أدوات AI · تصميم سير العمل","حدد المهمة، أتمت، راجع","عمل يدوي أقل مع مراجعة بشرية."],
-      ["🧰 أدوات AI","اكتشف الأدوات التي تستحق الاستخدام.","مساعدات · صور · فيديو · برمجة","جرّب المهمة نفسها وقارن","قائمة صادقة لمشاركتها."],
-      ["✍️ كتابة الأوامر","احصل على نتيجة أفضل بتعليمات أوضح.","مساعدات الذكاء الاصطناعي","هدف، سياق، أمثلة، تكرار","قوالب أوامر قابلة لإعادة الاستخدام."],
-      ["🔁 طرق العمل","ادمج الذكاء الاصطناعي مع المهارة العملية.","تطوير بمساعدة AI","خطط، ابنِ، اختبر، أطلق","تسليم أسرع دون خسارة الجودة."]
-    ];
-    let currentLab = 0;
-    function renderLab(index) {
-      currentLab=index;
-      const tabs=$("#labTabs");tabs.replaceChildren();
-      labTracks.forEach((track,i)=>{const button=document.createElement("button");button.type="button";button.className=`btn${i===index?" active":""}`;button.setAttribute("role","tab");button.setAttribute("aria-selected",String(i===index));button.textContent=(language==="ar"?labArabic[i]:track)[0];button.addEventListener("click",()=>renderLab(i));tabs.append(button);});
-      const [title,idea,tools,workflow,goal]=(language==="ar"?labArabic[index]:labTracks[index]);
-      const article=$("#labDetails");article.replaceChildren();
-      const heading=document.createElement("h3");heading.textContent=title;article.append(heading);
-      for(const [label,value] of (language==="ar"?[["الفكرة",idea],["الأدوات",tools],["الخطوات",workflow],["الهدف",goal]]:[["Idea",idea],["Tools",tools],["Workflow",workflow],["Goal",goal]])){const p=document.createElement("p");const strong=document.createElement("b");strong.textContent=`${label}: `;p.append(strong,document.createTextNode(value));article.append(p);}
-    }
-    const workflowSteps = {en:["1. Idea","2. Prompt","3. AI generation","4. Development","5. Testing","6. Final result"],ar:["1. الفكرة","2. الأمر","3. التوليد","4. التطوير","5. الاختبار","6. النتيجة"]};
-    function renderWorkflow(){const root=$("#workflow");root.replaceChildren(...workflowSteps[language].map(text=>{const span=document.createElement("span");span.textContent=text;return span;}));}
-    renderLab(0);renderWorkflow();
-    const swarmBars=$$(".agent .meter i");
-    let swarmRunning=false,swarmTimer;
-    $("#swarmToggle").addEventListener("click",()=>{
-      swarmRunning=!swarmRunning;clearInterval(swarmTimer);
-      $("#swarmToggle").textContent=language==="ar"?(swarmRunning?"إيقاف المحاكاة":"تشغيل المحاكاة"):(swarmRunning?"Pause demo":"Run demo");
-      $("#swarmStatus").textContent=language==="ar"?(swarmRunning?"المحاكاة تعمل محلياً فقط":"المحاكاة متوقفة — تعمل محلياً فقط"):(swarmRunning?"Local simulation running":"Paused — local simulation only");
-      if(!swarmRunning)swarmBars.forEach(bar=>bar.style.width="0%");
-      else swarmTimer=setInterval(()=>swarmBars.forEach(bar=>bar.style.width=`${18+Math.floor(Math.random()*82)}%`),850);
-    });
-
-    const tutorials=[
-      ["The idea","One home for my services, projects and content.","I want a personal site for my services, projects and content."],
-      ["Planning","Write every section and rule before asking for anything.","List the sections my site needs and what goes in each."],
-      ["Choosing AI tools","I used AI from a phone, without a computer.","I only have a phone. Build something I can open on it."],
-      ["Writing prompts","Say what you want and what you refuse.","Black and white design. No fake statistics or reviews."],
-      ["Generating the design","Start with one page and review it first.","Build a mobile-first page with an interactive particle hero."],
-      ["Developing","Then request features: booking, Arabic and support.","Add a calendar: visitors pick a day and prepare a request."],
-      ["Testing","Open it on your phone and tap every button.","This button fails on my phone. Here is a screenshot. Fix it."],
-      ["Final result","Share the site and keep improving it.","Suggest the next improvement for my site."]
-    ];
-    const tutorialsAr=[
-      ["الفكرة","مكان واحد لخدماتي ومشاريعي ومحتواي.","بدي موقع شخصي لخدماتي ومشاريعي ومحتواي."],
-      ["التخطيط","اكتب كل قسم وكل شرط قبل ما تطلب إشي.","اكتب أقسام موقعي وشو لازم يكون بكل قسم."],
-      ["اختيار الأدوات","استخدمت الذكاء الاصطناعي من الهاتف.","ما عندي إلا تلفون. اعمل موقع أقدر أفتحه عليه."],
-      ["كتابة الأوامر","احكي شو بدك وشو ما بدك بوضوح.","تصميم داكن بدون أرقام أو تقييمات وهمية."],
-      ["التصميم","ابدأ بصفحة واحدة وراجعها أولاً.","ابني صفحة للموبايل مع جزيئات تفاعلية."],
-      ["التطوير","بعدها أضف الحجز والعربي ومركز الدعم.","أضف تقويماً يختار منه الزائر يوماً ويرسل طلبه."],
-      ["الاختبار","افتح الموقع على هاتفك وجرّب كل زر.","هذا الزر لا يعمل على هاتفي، أصلحه."],
-      ["النتيجة","شارك الموقع واستمر بتحسينه.","اقترح التحسين التالي لموقعي."]
-    ];
-    function renderTutorials(){
-      const grid=$("#tutorialGrid");grid.replaceChildren();
-      (language==="ar"?tutorialsAr:tutorials).forEach(([title,description,prompt],index)=>{
-        const card=document.createElement("article");card.className="card";
-        const number=document.createElement("p");number.className="note";number.textContent=`0${index+1}`;
-        const heading=document.createElement("h3");heading.textContent=title;
-        const desc=document.createElement("p");desc.textContent=description;
-        const quote=document.createElement("blockquote");quote.className="quote";quote.textContent=prompt;
-        const button=document.createElement("button");button.type="button";button.className="btn";button.textContent=language==="ar"?"انسخ الأمر":"Copy prompt";
-        const status=document.createElement("span");status.className="note";status.setAttribute("aria-live","polite");
-        button.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(prompt);status.textContent=language==="ar"?"تم النسخ":"Copied";}catch{status.textContent=language==="ar"?"انسخ النص يدوياً":"Copy the prompt manually";}});
-        card.append(number,heading,desc,quote,button,status);grid.append(card);
-      });
-    }
-    renderTutorials();
-
-    const contentTopics=["Websites with AI","A website in 2 hours","AI videos","Games with AI","Best AI tools","Programming tutorials","Technology experiments","Behind the scenes","Step-by-step projects"];
-    const contentTopicsAr=["مواقع بالذكاء الاصطناعي","موقع خلال ساعتين","فيديوهات AI","ألعاب بالذكاء الاصطناعي","أفضل أدوات AI","دروس برمجة","تجارب تقنية","خلف الكواليس","مشاريع خطوة بخطوة"];
-    function renderContent(){
-      $("#contentTags").replaceChildren(...contentTopics.map((topic,index)=>{const span=document.createElement("span");span.textContent=language==="ar"?contentTopicsAr[index]:topic;return span;}));
-      const videoMessage=document.createElement("article");videoMessage.className="card";
-      const videoTitle=document.createElement("h3");videoTitle.textContent=language==="ar"?"لا توجد فيديوهات مضافة حالياً":"No videos listed yet";
-      const videoText=document.createElement("p");videoText.textContent=language==="ar"?"تابع حساباتي لتشاهد المحتوى الجديد.":"Follow my social channels for new content.";
-      videoMessage.append(videoTitle,videoText);$("#videoGrid").replaceChildren(videoMessage);
-    }
-    const socialLinks=[["📸","Instagram","https://instagram.com/iFaresBadri","@iFaresBadri"],["🎵","TikTok","https://www.tiktok.com/@iFaresBadri","@iFaresBadri"],["▶️","YouTube","https://www.youtube.com/results?search_query=Fares+Badri","Fares Badri"],["☕","Ko-fi","https://ko-fi.com/faresbadri","faresbadri"],["💬","WhatsApp","https://wa.me/962790025650","Chat"]];
+    const socialLinks=[["📸","Instagram","https://instagram.com/iFaresBadri","@iFaresBadri"],["🎵","TikTok","https://www.tiktok.com/@iFaresBadri","@iFaresBadri"],["▶️","YouTube","https://www.youtube.com/results?search_query=Fares+Badri","Fares Badri"]];
     function renderSocials(){
-      for(const root of [$("#socials"),$("#footerSocials")]){
-        root.replaceChildren();
-        for(const [icon,name,url,handle] of socialLinks){const link=document.createElement("a");link.className="social";link.href=url;link.target="_blank";link.rel="noopener noreferrer";const emoji=document.createElement("b");emoji.textContent=icon;const label=document.createElement("span");label.textContent=`${name} · ${name==="WhatsApp"&&language==="ar"?"محادثة":handle}`;link.append(emoji,label);root.append(link);}
-      }
+      const root=$("#socials");
+      root.replaceChildren();
+      for(const [icon,name,url,handle] of socialLinks){const link=document.createElement("a");link.className="social";link.href=url;link.target="_blank";link.rel="noopener noreferrer";const emoji=document.createElement("b");emoji.textContent=icon;const label=document.createElement("span");label.textContent=`${name} · ${handle}`;link.append(emoji,label);root.append(link);}
     }
-
-    const MAGIC=new TextEncoder().encode("FBVAULT1"),KDF_ITERATIONS=600000,HEADER_LENGTH=MAGIC.length+16+12;
-    const encoder=new TextEncoder(),decoder=new TextDecoder("utf-8",{fatal:true});
-    function setVaultStatus(message,failed=false){const status=$("#vaultStatus");status.textContent=message;status.style.color=failed?"var(--danger)":"var(--cyan)";}
-    function bytesEqual(left,right){return left.length===right.length&&left.every((value,index)=>value===right[index]);}
-    async function deriveKey(passphrase,salt){const material=await crypto.subtle.importKey("raw",encoder.encode(passphrase),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:KDF_ITERATIONS,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);}
-    function safeFilename(name){const base=name.split(/[\\/]/).pop().replace(/[\u0000-\u001f\u007f]/g,"").trim();return base&&base!=="."&&base!==".."?base.slice(0,240):"decrypted-file";}
-    function packFile(name,type,content){const nameBytes=encoder.encode(safeFilename(name)),typeBytes=encoder.encode(type.slice(0,255));if(nameBytes.length>1024||typeBytes.length>1024)throw new Error("Invalid file metadata.");const payload=new Uint8Array(4+nameBytes.length+typeBytes.length+content.length);const view=new DataView(payload.buffer);view.setUint16(0,nameBytes.length);view.setUint16(2,typeBytes.length);payload.set(nameBytes,4);payload.set(typeBytes,4+nameBytes.length);payload.set(content,4+nameBytes.length+typeBytes.length);return payload;}
-    function unpackFile(payload){if(payload.length<4)throw new Error("Invalid encrypted file.");const view=new DataView(payload.buffer,payload.byteOffset,payload.byteLength),nameLength=view.getUint16(0),typeLength=view.getUint16(2),contentOffset=4+nameLength+typeLength;if(!nameLength||contentOffset>payload.length||nameLength>1024||typeLength>1024)throw new Error("Invalid encrypted file.");return{name:safeFilename(decoder.decode(payload.subarray(4,4+nameLength))),type:decoder.decode(payload.subarray(4+nameLength,contentOffset)).slice(0,255),content:payload.slice(contentOffset)};}
-    function download(bytes,filename,type){const url=URL.createObjectURL(new Blob([bytes],{type})),link=document.createElement("a");link.href=url;link.download=filename;link.hidden=true;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
-    async function withVaultButton(button,operation){const file=$("#vaultFile").files[0],passphrase=$("#vaultPass").value;if(!file)return setVaultStatus(language==="ar"?"اختر ملفاً أولاً.":"Choose a file first.",true);if(passphrase.length<12)return setVaultStatus(language==="ar"?"استخدم عبارة مرور من 12 حرفاً على الأقل.":"Use a passphrase of at least 12 characters.",true);if(!crypto?.subtle||!crypto.getRandomValues)return setVaultStatus(language==="ar"?"التشفير غير متاح؛ افتح الصفحة عبر HTTPS.":"Crypto unavailable; use HTTPS.",true);button.disabled=true;setVaultStatus(language==="ar"?"جارٍ تنفيذ العملية محلياً...":"Processing locally...");try{const input=new Uint8Array(await file.arrayBuffer());if(operation==="encrypt"){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await deriveKey(passphrase,salt),plain=packFile(file.name,file.type,input),cipher=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv,tagLength:128},key,plain)),output=new Uint8Array(HEADER_LENGTH+cipher.length);output.set(MAGIC,0);output.set(salt,MAGIC.length);output.set(iv,MAGIC.length+salt.length);output.set(cipher,HEADER_LENGTH);download(output,"encrypted.fbvault","application/octet-stream");setVaultStatus(language==="ar"?"اكتمل التشفير. احتفظ بالملف وعبارة المرور بأمان.":"Encryption complete. Keep the file and passphrase safe.");}else{if(input.length<=HEADER_LENGTH||!bytesEqual(input.subarray(0,MAGIC.length),MAGIC))throw new Error(language==="ar"?"صيغة الملف غير معروفة أو الملف تالف.":"Unknown or damaged encrypted file.");const salt=input.slice(MAGIC.length,MAGIC.length+16),iv=input.slice(MAGIC.length+16,HEADER_LENGTH),key=await deriveKey(passphrase,salt),plain=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv,tagLength:128},key,input.subarray(HEADER_LENGTH))),unpacked=unpackFile(plain);download(unpacked.content,unpacked.name,unpacked.type||"application/octet-stream");setVaultStatus(language==="ar"?"اكتمل فك التشفير والتحقق من سلامة الملف.":"Decryption complete; authentication succeeded.");}}catch(error){const message=error instanceof DOMException&&error.name==="OperationError"?(language==="ar"?"فشل التحقق: كلمة المرور خاطئة أو الملف عُدّل.":"Authentication failed: wrong passphrase or modified file."):error instanceof Error?error.message:"The file operation failed.";setVaultStatus(message,true);}finally{button.disabled=false;$("#vaultPass").value="";}}
-    $("#encryptFile").addEventListener("click",event=>withVaultButton(event.currentTarget,"encrypt"));
-    $("#decryptFile").addEventListener("click",event=>withVaultButton(event.currentTarget,"decrypt"));
-    $("#vaultPass").addEventListener("input",()=>setVaultStatus(""));
 
     const closedDays=[5],appointmentTimes=["10:00","12:00","14:00","16:00","18:00","20:00"];
-    const appointmentTopics=["Website Development","AI Development","Game Development","Video and Content","UI/UX design","Online store","Collaboration","Business inquiry","Other"];
-    const topicsAr=["تطوير المواقع","تطوير AI","تطوير الألعاب","الفيديو والمحتوى","تصميم UI/UX","متجر إلكتروني","تعاون","استفسار تجاري","غير ذلك"];
+    const appointmentTopics=["Website development","Online store","Web application","Mobile application","AI integration","Game development","Video editing","Content creation","UI/UX design","Brand identity","Digital consulting","Technical support","Partnership","Other"];
+    const topicsAr=["تطوير موقع","متجر إلكتروني","تطبيق ويب","تطبيق موبايل","تكامل ذكاء اصطناعي","تطوير ألعاب","مونتاج فيديو","صناعة محتوى","تصميم UI/UX","هوية بصرية","استشارة رقمية","دعم فني","شراكة","غير ذلك"];
     const today=new Date();today.setHours(0,0,0,0);
-    let monthView=new Date(today.getFullYear(),today.getMonth(),1),selectedDay=null;
+    monthView=new Date(today.getFullYear(),today.getMonth(),1);
     const dateLocale=()=>language==="ar"?"ar-JO-u-nu-latn":"en-GB";
     function formatDate(date){return date.toLocaleDateString(dateLocale(),{weekday:"long",day:"numeric",month:"long",year:"numeric"});}
     function renderCalendar(){const year=monthView.getFullYear(),month=monthView.getMonth();$("#monthLabel").textContent=monthView.toLocaleDateString(dateLocale(),{month:"long",year:"numeric"});const days=$("#days");days.replaceChildren();const weekdayLabels=language==="ar"?["ح","ن","ث","ر","خ","ج","س"]:["Su","Mo","Tu","We","Th","Fr","Sa"];for(const weekday of weekdayLabels){const label=document.createElement("b");label.textContent=weekday;days.append(label);}for(let blank=0;blank<new Date(year,month,1).getDay();blank++)days.append(document.createElement("span"));for(let number=1;number<=new Date(year,month+1,0).getDate();number++){const date=new Date(year,month,number),button=document.createElement("button");button.type="button";button.textContent=String(number);button.disabled=date<today||closedDays.includes(date.getDay());button.className=selectedDay&&date.toDateString()===selectedDay.toDateString()?"selected":"";button.setAttribute("aria-label",formatDate(date));button.addEventListener("click",()=>selectDay(date));days.append(button);}$("#prevMonth").disabled=monthView.getFullYear()===today.getFullYear()&&monthView.getMonth()<=today.getMonth();const maxMonth=new Date(today.getFullYear()+1,today.getMonth(),1);$("#nextMonth").disabled=monthView>=maxMonth;}
@@ -591,21 +516,37 @@
     $("#copyBooking").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("#bookingMessage").value);$("#copyBooking").textContent=language==="ar"?"تم النسخ":"Copied";}catch{$("#bookingMessage").focus();$("#bookingMessage").select();}});
 
     const faqs=[
-      ["How do I book an appointment?","Pick a day in Booking, add your details, then send the request.","كيف أحجز موعداً؟","اختر يوماً في قسم الحجز، أضف بياناتك ثم أرسل الطلب."],
-      ["Is my booking confirmed automatically?","No. It is confirmed after you send the request and get a reply.","هل يتأكد الحجز تلقائياً؟","لا. يتأكد بعد إرسال الطلب ووصول رد إليك."],
-      ["How much does a service cost?","Pricing is agreed per project after reviewing requirements.","كم سعر الخدمة؟","يُحدّد السعر حسب تفاصيل المشروع بعد مراجعتها."],
-      ["Which days can I book?","Any day except Friday.","ما أيام الحجز؟","كل الأيام ما عدا الجمعة."],
-      ["Do you store my details?","No. You send the message yourself; this static page stores nothing.","هل تحفظ بياناتي؟","لا. أنت ترسل الرسالة بنفسك وهذه الصفحة لا تحفظ شيئاً."]
+      ["What services do you offer?","Website and web-app development, online stores, AI integrations, game prototypes, video/content editing, UI/UX, visual identity and digital consulting.","ما الخدمات التي تقدمها؟","تطوير المواقع وتطبيقات الويب والمتاجر وتكاملات الذكاء الاصطناعي ونماذج الألعاب ومونتاج الفيديو وصناعة المحتوى وتصميم UI/UX والهوية البصرية والاستشارات الرقمية."],
+      ["How much does a service cost?","The listed JOD ranges are estimates, not binding quotes. A final quote follows a review of scope, content, integrations, timeline and revisions.","كم تكلفة الخدمة؟","الأسعار المعروضة بالدينار الأردني تقديرية وليست عرضاً ملزماً. يصدر السعر النهائي بعد مراجعة النطاق والمحتوى والتكاملات والمدة والتعديلات."],
+      ["What is included in the estimate?","Each service card lists a typical scope. Hosting, paid APIs, third-party subscriptions, premium assets and work outside that scope are not included unless agreed.","ماذا يشمل السعر التقديري؟","توضح بطاقة كل خدمة نطاقاً معتاداً. الاستضافة وواجهات API المدفوعة والاشتراكات الخارجية والأصول المدفوعة والعمل خارج النطاق لا يشملها السعر إلا باتفاق."],
+      ["How do I request a quote?","Use the WhatsApp button on the relevant service card or the project builder. Add your requirements and I will review them before confirming price and timing.","كيف أطلب عرض سعر؟","استخدم زر واتساب في بطاقة الخدمة المناسبة أو مُجهّز طلب المشروع. أضف متطلباتك وسأراجعها قبل تأكيد السعر والمدة."],
+      ["How do I book a consultation?","Choose an available day, select a time and one or more topics, then prepare and send the request through WhatsApp.","كيف أحجز استشارة؟","اختر يوماً متاحاً ووقتاً وموضوعاً واحداً أو أكثر، ثم جهّز الطلب وأرسله عبر واتساب."],
+      ["Is my appointment confirmed automatically?","No. The calendar prepares a request only; the appointment is confirmed after a reply and mutual agreement.","هل يتأكد الموعد تلقائياً؟","لا. التقويم يجهّز طلباً فقط؛ يتأكد الموعد بعد الرد والاتفاق بيننا."],
+      ["Can we meet on Google Meet or Zoom?","Yes. Choose Google Meet or Zoom in the form. A meeting link is shared after the time is confirmed.","هل يمكن الاجتماع عبر Google Meet أو Zoom؟","نعم. اختر Google Meet أو Zoom في النموذج، ويُرسل رابط الاجتماع بعد تأكيد الموعد."],
+      ["Can I choose a phone call or messages instead?","Yes. The booking form also offers a phone call or written messages.","هل يمكن اختيار مكالمة هاتفية أو رسائل؟","نعم. يتضمن نموذج الحجز أيضاً مكالمة هاتفية أو رسائل مكتوبة."],
+      ["Which days and times are available?","The calendar shows available dates up to one year ahead. Fridays are currently closed; displayed times are preferred times, not live availability.","ما الأيام والأوقات المتاحة؟","يعرض التقويم التواريخ المتاحة لمدة سنة. الجمعة مغلقة حالياً؛ والأوقات المعروضة أوقات مفضلة وليست توفراً مباشراً."],
+      ["How should I describe my project?","Share the goal, audience, required features, examples you like, budget range and desired timeline. Avoid sending passwords or sensitive data.","كيف أشرح مشروعي؟","اذكر الهدف والجمهور والمزايا المطلوبة وأمثلة تعجبك والميزانية والمدة. تجنب إرسال كلمات المرور أو البيانات الحساسة."],
+      ["How long does delivery take?","Timing depends on the project scope and is agreed before work starts. A small prototype generally takes less time than a custom store or full product.","كم يستغرق التنفيذ؟","تعتمد المدة على نطاق المشروع ونتفق عليها قبل البدء. النموذج الأولي الصغير عادة أسرع من متجر مخصص أو منتج كامل."],
+      ["How many revisions are included?","The listed service scope describes the typical revision allowance. Additional revisions or scope changes may affect price and timing.","كم جولة تعديل يشمل العمل؟","يوضح نطاق الخدمة عدد جولات التعديل المعتادة. قد تؤثر التعديلات الإضافية أو تغييرات النطاق على السعر والمدة."],
+      ["Do you work with clients outside Jordan?","Yes. Remote work and online meetings are possible. Estimates are shown in JOD; any payment method or currency is agreed directly.","هل تعمل مع عملاء خارج الأردن؟","نعم. يمكن تنفيذ العمل والاجتماعات عن بُعد. الأسعار بالدينار الأردني، ونتفق مباشرة على العملة وطريقة الدفع."],
+      ["Do you offer ongoing maintenance?","Maintenance and ongoing support can be discussed and priced separately based on the platform and response needs.","هل تقدم صيانة مستمرة؟","يمكن مناقشة الصيانة والدعم المستمر وتسعيرهما بشكل منفصل حسب المنصة واحتياجات الاستجابة."],
+      ["Do you provide hosting or domain names?","Hosting and domains are third-party services. I can advise on setup; recurring provider charges are paid separately by the site owner.","هل توفر الاستضافة واسم النطاق؟","الاستضافة والنطاق خدمات خارجية. يمكنني المساعدة في الإعداد، أما الرسوم المتكررة فيدفعها مالك الموقع لمزود الخدمة."],
+      ["Are AI provider costs included?","No. Usage fees for AI APIs or other paid providers are separate and should be owned and monitored by the client.","هل رسوم مزودي الذكاء الاصطناعي مشمولة؟","لا. رسوم استخدام واجهات AI أو الخدمات المدفوعة منفصلة، ومن الأفضل أن تكون باسم العميل وتحت متابعته."],
+      ["Does this site store my booking or contact details?","No. This static site has no booking database. You review the prepared text and choose whether to send it to WhatsApp.","هل يحفظ الموقع بيانات الحجز أو التواصل؟","لا. هذا الموقع الثابت لا يحتوي قاعدة بيانات للحجوزات. تراجع النص الجاهز وتختار بنفسك إن كنت سترسله عبر واتساب."],
+      ["How can I support your work?","Use the separate Ko-fi support link in the social section. Instagram, TikTok and YouTube are listed there as social channels.","كيف يمكنني دعم عملي؟","استخدم رابط Ko-fi المنفصل في قسم الحسابات. وتجد هناك حساباتي على إنستغرام وتيك توك ويوتيوب."],
+      ["Can you guarantee a site is impossible to hack?","No website can be guaranteed unhackable. This static site minimizes data collection and uses browser security policy, but hosting and account security also depend on the provider and account settings.","هل تضمن أن الموقع لا يمكن اختراقه؟","لا يمكن ضمان أن أي موقع محصن تماماً من الاختراق. يقلل هذا الموقع الثابت جمع البيانات ويستخدم سياسات حماية للمتصفح، لكن أمان الاستضافة والحساب يعتمد أيضاً على المزود وإعدادات الحساب."],
+      ["How do I contact you if my project is unusual?","Choose Other in the booking topics or send a short description through the project request button; I will let you know whether it fits.","كيف أتواصل إذا كان مشروعي مختلفاً؟","اختر غير ذلك في مواضيع الحجز أو أرسل وصفاً مختصراً عبر زر طلب المشروع، وسأخبرك إن كان مناسباً."]
     ];
-    function renderFaq(query=""){const root=$("#faqList");root.replaceChildren();for(const faq of faqs){const question=faq[language==="ar"?2:0],answer=faq[language==="ar"?3:1];if(!`${question} ${answer}`.toLowerCase().includes(query.toLowerCase()))continue;const details=document.createElement("details"),summary=document.createElement("summary"),paragraph=document.createElement("p");summary.textContent=question;paragraph.className="muted";paragraph.textContent=answer;details.append(summary,paragraph);root.append(details);}}
+    function renderFaq(query=""){const root=$("#faqList");root.replaceChildren();let matches=0;for(const faq of faqs){const question=faq[language==="ar"?2:0],answer=faq[language==="ar"?3:1];if(!`${question} ${answer}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))continue;const details=document.createElement("details"),summary=document.createElement("summary"),paragraph=document.createElement("p");summary.textContent=question;paragraph.className="muted";paragraph.textContent=answer;details.append(summary,paragraph);root.append(details);matches++;}if(!matches){const empty=document.createElement("p");empty.className="muted";empty.textContent=language==="ar"?"لا توجد أسئلة تطابق بحثك.":"No questions match your search.";root.append(empty);}}
     $("#faqSearch").addEventListener("input",event=>renderFaq(event.target.value));
     function setSupport(open){$("#supportPanel").hidden=!open;$("#supportOpen").hidden=open;if(open)$("#faqSearch").focus();}
     $("#supportOpen").addEventListener("click",()=>setSupport(true));$("#supportClose").addEventListener("click",()=>setSupport(false));
+    $$("[data-support-close]").forEach(link=>link.addEventListener("click",()=>setSupport(false)));
     $$("[data-support-open]").forEach(button=>button.addEventListener("click",()=>setSupport(true)));
     document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!$("#supportPanel").hidden)setSupport(false);});
     $("#supportForm").addEventListener("submit",event=>{event.preventDefault();const form=event.currentTarget;if(!form.reportValidity())return;const type=$("#supportType").selectedOptions[0].textContent,name=$("#supportName").value.trim(),contact=$("#supportContact").value.trim(),message=$("#supportText").value.trim(),text=`${language==="ar"?"طلب دعم":"Support request"}\n${language==="ar"?"النوع":"Type"}: ${type}\n${language==="ar"?"الاسم":"Name"}: ${name}\n${language==="ar"?"التواصل":"Contact"}: ${contact}\n${language==="ar"?"الرسالة":"Message"}: ${message}`;const link=document.createElement("a");link.className="btn primary";link.target="_blank";link.rel="noopener noreferrer";link.href=`https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`;link.textContent=language==="ar"?"إرسال الطلب عبر واتساب":"Send request on WhatsApp";$("#supportStatus").replaceChildren(link);});
 
-    const canvas=$("#swarmCanvas"),context=canvas.getContext("2d",{alpha:true}),reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const canvas=$("#particleCanvas"),context=canvas.getContext("2d",{alpha:true}),reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
     let particles=[],pointer={x:-9999,y:-9999},frame;
     function resizeCanvas(){const rect=canvas.getBoundingClientRect(),ratio=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.round(rect.width*ratio);canvas.height=Math.round(rect.height*ratio);context.setTransform(ratio,0,0,ratio,0,0);particles=Array.from({length:innerWidth<650?65:115},()=>({x:Math.random()*rect.width,y:Math.random()*rect.height,vx:(Math.random()-.5)*.55,vy:(Math.random()-.5)*.55}));drawParticles();}
     function drawParticles(){const {width,height}=canvas.getBoundingClientRect();context.clearRect(0,0,width,height);for(let i=0;i<particles.length;i++){const point=particles[i],dx=pointer.x-point.x,dy=pointer.y-point.y,distance=Math.hypot(dx,dy);if(distance<110&&distance>0){point.vx-=dx/distance*.035;point.vy-=dy/distance*.035;}point.vx=Math.max(-1.1,Math.min(1.1,point.vx*.992));point.vy=Math.max(-1.1,Math.min(1.1,point.vy*.992));point.x+=point.vx;point.y+=point.vy;if(point.x<0||point.x>width)point.vx*=-1;if(point.y<0||point.y>height)point.vy*=-1;context.fillStyle=i%6===0?"#968bff":"#cdd2e1";context.globalAlpha=.68;context.fillRect(point.x,point.y,2,2);for(let j=i+1;j<particles.length;j++){const other=particles[j],distance=Math.hypot(point.x-other.x,point.y-other.y);if(distance<78){context.strokeStyle="#968bff";context.globalAlpha=(1-distance/78)*.17;context.beginPath();context.moveTo(point.x,point.y);context.lineTo(other.x,other.y);context.stroke();}}}context.globalAlpha=1;if(!reduceMotion)frame=requestAnimationFrame(drawParticles);}
@@ -615,7 +556,7 @@
     if("IntersectionObserver"in window){new IntersectionObserver(entries=>{if(entries[0].isIntersecting&&!reduceMotion&&!frame)drawParticles();else if(!entries[0].isIntersecting){cancelAnimationFrame(frame);frame=undefined;}}).observe($("#home"));}
     resizeCanvas();
     if("IntersectionObserver"in window){const activeNav=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting)$$('#nav a').forEach(link=>link.classList.toggle("active",link.hash===`#${entry.target.id}`));}),{rootMargin:"-42% 0px -52% 0px"});$$("main section").forEach(section=>activeNav.observe(section));}
-    renderContent();renderSocials();renderFaq();
+    renderSocials();renderFaq();
     setLanguage("ar");
   </script>
 </body>
