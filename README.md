@@ -1,8 +1,11 @@
 # FaresBadri
 
-Static, responsive bilingual portfolio. Open `index.html` directly or publish
-the repository with a static host. `_headers` contains security headers for
-hosts that support the Netlify/Cloudflare Pages headers-file format; use HTTPS.
+Static, responsive bilingual portfolio with services, a project builder,
+filterable projects, skills, AI-lab interface demos, tutorials, social links,
+booking calendar, support center, and a browser-only encrypted file vault.
+Open `index.html` locally or publish the repository with a static host.
+`_headers` contains security headers for hosts that support the
+Netlify/Cloudflare Pages headers-file format; use HTTPS.
 
 ## Browser file vault
 
