@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090a0f">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-r6SQw2xP4fiZqUiXiMHUxJ3YebW89z82wr9wdLre6ak='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta name="description" content="المقر الرقمي لفارس بدري — مواقع وتجارب ذكاء اصطناعي وأدوات رقمية آمنة.">
+  <title>فارس بدري — المقر الرقمي</title>
+  <style>
+    :root{color-scheme:dark;--bg:#090a0f;--panel:#12141b;--panel2:#171a23;--fg:#f0f2f7;--muted:#a2a8b7;--line:#2a2e3a;--accent:#968bff;--cyan:#32d7df;--good:#58d69c;--danger:#ff7487;--max:1120px}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:82px}
+    body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+    a{color:inherit}button,input,textarea,select{font:inherit}
+    button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+    .wrap{width:min(var(--max),calc(100% - 36px));margin-inline:auto}
+    .topbar{position:sticky;top:0;z-index:10;background:#090a0fe8;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+    .head{height:68px;display:flex;align-items:center;gap:12px}
+    .brand{display:flex;align-items:center;gap:9px;text-decoration:none;margin-inline-end:auto;font-weight:800;letter-spacing:.04em}
+    .brand i{font-style:normal;display:grid;place-items:center;width:37px;height:37px;background:linear-gradient(140deg,#5146d9,#137f91);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+    nav{display:flex;gap:5px}
+    nav a{padding:7px 10px;text-decoration:none;color:var(--muted);font-size:13px;border-radius:8px}
+    nav a:hover,nav a.active{background:#968bff20;color:var(--fg)}
+    .icon-btn,.btn{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);padding:9px 13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+    .btn.primary{border-color:transparent;background:linear-gradient(120deg,#6255ed,#187d93);color:white;font-weight:700}
+    .btn:disabled{opacity:.55;cursor:wait}
+    #menu{display:none}
+    section{padding:82px 0}
+    .eyebrow{color:var(--cyan);font-size:13px;font-weight:700;letter-spacing:.08em}
+    h1{font-size:clamp(54px,11vw,112px);line-height:.96;letter-spacing:-.055em;margin:12px 0}
+    h2{font-size:clamp(30px,5vw,48px);line-height:1.15;margin:0 0 16px}
+    h3{margin:0 0 8px;line-height:1.35}
+    p{margin:8px 0}
+    .muted{color:var(--muted)}
+    .hero{position:relative;min-height:min(780px,90svh);display:flex;align-items:center;overflow:hidden;padding:70px 0 100px;background-color:#08090e;background-image:linear-gradient(#968bff13 1px,transparent 1px),linear-gradient(90deg,#968bff13 1px,transparent 1px),radial-gradient(ellipse at 70% 40%,#4c43b344,transparent 58%);background-size:42px 42px,42px 42px,100% 100%;clip-path:polygon(0 0,100% 0,100% 92%,50% 100%,0 92%)}
+    #swarmCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+    .hero-inner{position:relative;max-width:760px;text-shadow:0 2px 20px #000}
+    .hero h1 span{color:var(--accent)}
+    .hero p{max-width:600px;color:#c2c8d4;font-size:clamp(17px,2vw,20px)}
+    .hero .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:25px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+    .card{position:relative;isolation:isolate;padding:23px;background:linear-gradient(135deg,#968bff,#32d7df 35%,#34384a 65%,#968bff);clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px)}
+    .card:before{content:"";position:absolute;inset:2px;z-index:-1;background:radial-gradient(circle at 100% 0,#968bff30,transparent 58%),repeating-linear-gradient(135deg,transparent 0 15px,#ffffff05 15px 16px),var(--panel);clip-path:inherit}
+    .card p{color:var(--muted)}
+    .card .symbol{font-size:27px;margin-bottom:12px}
+    .section-head{max-width:700px;margin-bottom:28px}
+    .section-head p{color:var(--muted)}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+    .chips span{padding:4px 10px;border:1px solid var(--line);border-radius:99px;color:var(--muted);font-size:13px}
+    .projects .card{min-height:220px}
+    .project-mark{font-size:24px;font-weight:800;line-height:1.2;margin:18px 0}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+    .statline{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}
+    .statline span{border:1px solid var(--line);padding:8px 11px;border-radius:8px;color:var(--muted);font-size:13px}
+    .security{background:radial-gradient(ellipse at 0 0,#534ac532,transparent 55%),radial-gradient(ellipse at 100% 100%,#32d7df15,transparent 55%)}
+    .vault{padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+    .vault-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+    .badge{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:99px;background:#58d69c18;color:var(--good);font-size:12px}
+    .vault label{display:block;font-weight:650;margin:14px 0 6px}
+    .vault input[type=file],.vault input[type=password],.vault input[type=text],.vault textarea,.contact input,.contact textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:12px;background:#090b11;color:var(--fg)}
+    .vault input[type=file]{padding:10px}
+    .vault .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px}
+    .note{font-size:13px;color:var(--muted)}
+    .status{min-height:26px;margin-top:14px;color:var(--cyan);overflow-wrap:anywhere}
+    .warning{border-inline-start:3px solid #e6b856;padding:10px 13px;background:#e6b85612;color:#e5d7b6;font-size:13px;margin-top:15px}
+    .security-list{counter-reset:layer;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px}
+    .security-list div{counter-increment:layer;border:1px solid var(--line);padding:12px;border-radius:8px;color:var(--muted);background:#101219}
+    .security-list div:before{content:"0" counter(layer);color:var(--cyan);font-weight:800;margin-inline-end:9px}
+    .swarm-panel{border:1px solid var(--line);background:#0d0f15;border-radius:16px;padding:20px}
+    .swarm-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .agent-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:17px}
+    .agent{padding:13px;border:1px solid var(--line);background:var(--panel);border-radius:10px}
+    .agent small{display:block;color:var(--muted)}
+    .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-inline-end:7px;box-shadow:0 0 10px currentColor}
+    .meter{height:7px;background:#252936;border-radius:99px;overflow:hidden;margin-top:12px}
+    .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--cyan));transition:width .5s}
+    .contact form{display:grid;gap:12px}
+    .contact textarea{min-height:120px;resize:vertical}
+    details{border-bottom:1px solid var(--line);padding:13px 0}
+    summary{cursor:pointer;font-weight:700}
+    footer{padding:38px 0 24px;border-top:1px solid var(--line);background:#07080d;color:var(--muted)}
+    .foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .foot a{color:var(--fg);text-decoration:none}
+    [hidden]{display:none!important}
+    @media(max-width:1020px){#menu{display:inline-flex}nav{display:none;position:absolute;top:68px;inset-inline:0;padding:14px;background:#090a0ff5;border-bottom:1px solid var(--line);grid-template-columns:1fr 1fr}nav.open{display:grid}nav a{padding:12px;background:var(--panel)}}
+    @media(max-width:660px){.wrap{width:calc(100% - 28px)}section{padding:62px 0}.two-col{grid-template-columns:1fr}.brand b{font-size:13px}.head{gap:7px}.head .icon-btn{padding:8px}#lang{font-size:12px}.hero{min-height:78svh}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <header class="topbar"><div class="wrap head">
+    <a class="brand" href="#home" aria-label="Fares Badri home"><i>FB</i><b>FARES BADRI</b></a>
+    <nav id="nav" aria-label="Main navigation">
+      <a href="#services" data-en="Services" data-ar="الخدمات">الخدمات</a>
+      <a href="#projects" data-en="Projects" data-ar="المشاريع">المشاريع</a>
+      <a href="#swarm" data-en="AI Lab" data-ar="مختبر الذكاء">مختبر الذكاء</a>
+      <a href="#vault" data-en="File Vault" data-ar="خزنة الملفات">خزنة الملفات</a>
+      <a href="#contact" data-en="Contact" data-ar="تواصل">تواصل</a>
+    </nav>
+    <button class="icon-btn" id="lang" type="button" aria-label="Switch language">English</button>
+    <button class="icon-btn" id="menu" type="button" aria-label="Open menu">☰</button>
+    <a class="btn primary" href="#contact" data-en="Start a project" data-ar="ابدأ مشروعك">ابدأ مشروعك</a>
+  </div></header>
+
+  <main>
+    <section class="hero" id="home"><canvas id="swarmCanvas" aria-hidden="true"></canvas><div class="wrap hero-inner">
+      <span class="eyebrow" data-en="DIGITAL BUILDER · JORDAN" data-ar="صانع تجارب رقمية · الأردن">صانع تجارب رقمية · الأردن</span>
+      <h1>FARES<br><span>BADRI</span></h1>
+      <h2 data-en="Building digital experiences beyond limits." data-ar="أبني تجارب رقمية تتجاوز الحدود.">أبني تجارب رقمية تتجاوز الحدود.</h2>
+      <p data-en="Websites, AI-powered products, and creative technology — thoughtfully designed, tested, and built for real people." data-ar="مواقع ومنتجات مدعومة بالذكاء الاصطناعي وتقنية إبداعية — بتصميم مدروس واختبار حقيقي لخدمة الناس.">مواقع ومنتجات مدعومة بالذكاء الاصطناعي وتقنية إبداعية — بتصميم مدروس واختبار حقيقي لخدمة الناس.</p>
+      <div class="actions"><a class="btn primary" href="#projects" data-en="Explore my work" data-ar="اكتشف أعمالي">اكتشف أعمالي</a><a class="btn" href="#contact" data-en="Build something together" data-ar="لنبدأ مشروعاً معاً">لنبدأ مشروعاً معاً</a></div>
+      <p class="note" data-en="Move your pointer over the particles." data-ar="حرّك المؤشر فوق الجزيئات.">حرّك المؤشر فوق الجزيئات.</p>
+    </div></section>
+
+    <section id="services"><div class="wrap">
+      <div class="section-head"><span class="eyebrow" data-en="WHAT I DO" data-ar="ماذا أقدّم">ماذا أقدّم</span><h2 data-en="Ideas into useful digital products." data-ar="من الفكرة إلى منتج رقمي مفيد.">من الفكرة إلى منتج رقمي مفيد.</h2></div>
+      <div class="grid">
+        <article class="card"><div class="symbol">◈</div><h3 data-en="Web development" data-ar="تطوير المواقع">تطوير المواقع</h3><p data-en="Responsive websites, portfolios, landing pages, stores, and practical web apps." data-ar="مواقع متجاوبة ومعارض أعمال وصفحات هبوط ومتاجر وتطبيقات ويب عملية.">مواقع متجاوبة ومعارض أعمال وصفحات هبوط ومتاجر وتطبيقات ويب عملية.</p><div class="chips"><span>HTML · CSS · JS</span><span>WordPress</span><span>Shopify</span></div></article>
+        <article class="card"><div class="symbol">✳</div><h3 data-en="AI experiences" data-ar="تجارب الذكاء الاصطناعي">تجارب الذكاء الاصطناعي</h3><p data-en="Useful AI interfaces, integrations, and workflow prototypes with clear human oversight." data-ar="واجهات وتكاملات ونماذج سير عمل للذكاء الاصطناعي مع إشراف بشري واضح.">واجهات وتكاملات ونماذج سير عمل للذكاء الاصطناعي مع إشراف بشري واضح.</p><div class="chips"><span>AI UX</span><span>Prototyping</span><span>Automation design</span></div></article>
+        <article class="card"><div class="symbol">⌘</div><h3 data-en="Games & interactive" data-ar="الألعاب والتجارب التفاعلية">الألعاب والتجارب التفاعلية</h3><p data-en="Game concepts, prototypes, interface design, and interactive campaigns." data-ar="أفكار ألعاب ونماذج أولية وتصميم واجهات وحملات تفاعلية.">أفكار ألعاب ونماذج أولية وتصميم واجهات وحملات تفاعلية.</p><div class="chips"><span>2D / 3D</span><span>Game UI</span></div></article>
+        <article class="card"><div class="symbol">▧</div><h3 data-en="Design & content" data-ar="التصميم وصناعة المحتوى">التصميم وصناعة المحتوى</h3><p data-en="Visual systems, UI/UX, video edits, motion concepts, and digital storytelling." data-ar="أنظمة بصرية وواجهات ومونتاج فيديو وأفكار موشن وسرد رقمي.">أنظمة بصرية وواجهات ومونتاج فيديو وأفكار موشن وسرد رقمي.</p><div class="chips"><span>UI/UX</span><span>Video</span><span>Visual design</span></div></article>
+      </div>
+    </div></section>
+
+    <section class="projects" id="projects"><div class="wrap">
+      <div class="section-head"><span class="eyebrow" data-en="SELECTED WORK" data-ar="أعمال مختارة">أعمال مختارة</span><h2 data-en="Building what comes next." data-ar="أبني ما يأتي بعد ذلك.">أبني ما يأتي بعد ذلك.</h2><p data-en="A few concepts and products in progress. Roadmaps are ambitions, not promises of shipped features." data-ar="بعض الأفكار والمنتجات قيد التطوير. الخطط طموحات وليست ادعاءً بإنجاز مزايا غير مكتملة.">بعض الأفكار والمنتجات قيد التطوير. الخطط طموحات وليست ادعاءً بإنجاز مزايا غير مكتملة.</p></div>
+      <div class="grid">
+        <article class="card"><span class="eyebrow">GAME · IN DEVELOPMENT</span><div class="project-mark">STREET<br>RUSH</div><p data-en="A mobile-first 3D endless driving game concept with an arcade feel." data-ar="فكرة لعبة قيادة ثلاثية الأبعاد للموبايل بإيقاع أركيد.">فكرة لعبة قيادة ثلاثية الأبعاد للموبايل بإيقاع أركيد.</p></article>
+        <article class="card"><span class="eyebrow">INTERACTIVE · CONCEPT</span><div class="project-mark">ZERO//TRACE</div><p data-en="A sci-fi mystery concept where recorded movement becomes part of the puzzle." data-ar="فكرة غموض خيال علمي تصبح فيها الحركة المسجلة جزءاً من حل الألغاز.">فكرة غموض خيال علمي تصبح فيها الحركة المسجلة جزءاً من حل الألغاز.</p></article>
+        <article class="card"><span class="eyebrow">COMMERCE · CONCEPT</span><div class="project-mark">AXOVIDEN<br>OMEGA</div><p data-en="An exploratory 3D fashion storefront concept designed for Arabic and English." data-ar="تصور أولي لمتجر أزياء ثلاثي الأبعاد بالعربية والإنجليزية.">تصور أولي لمتجر أزياء ثلاثي الأبعاد بالعربية والإنجليزية.</p></article>
+        <article class="card"><span class="eyebrow">WEB · EXPERIMENT</span><div class="project-mark">NOVA OS</div><p data-en="A browser-based desktop interface experiment focused on useful tools and accessibility." data-ar="تجربة واجهة سطح مكتب داخل المتصفح تركّز على الأدوات المفيدة وإمكانية الوصول.">تجربة واجهة سطح مكتب داخل المتصفح تركّز على الأدوات المفيدة وإمكانية الوصول.</p></article>
+      </div>
+    </div></section>
+
+    <section id="about"><div class="wrap">
+      <div class="section-head"><span class="eyebrow" data-en="ABOUT" data-ar="نبذة">نبذة</span><h2 data-en="More than code. A digital builder." data-ar="أكثر من كتابة الكود؛ صانع تجارب رقمية.">أكثر من كتابة الكود؛ صانع تجارب رقمية.</h2></div>
+      <div class="two-col"><article class="card"><h3 data-en="How I work" data-ar="كيف أعمل">كيف أعمل</h3><p data-en="Understand the problem, shape a small working version, test it with care, and improve from evidence." data-ar="أفهم المشكلة، أبني نسخة أولية عملية، أختبرها بعناية، ثم أحسّنها بناءً على النتائج.">أفهم المشكلة، أبني نسخة أولية عملية، أختبرها بعناية، ثم أحسّنها بناءً على النتائج.</p></article>
+      <article class="card"><h3 data-en="Skills & tools" data-ar="المهارات والأدوات">المهارات والأدوات</h3><div class="chips"><span>Web development</span><span>AI-assisted workflows</span><span>UI/UX</span><span>Video editing</span><span>3D concepts</span><span>Product planning</span><span>Digital strategy</span></div></article></div>
+    </div></section>
+
+    <section class="security" id="swarm"><div class="wrap">
+      <div class="section-head"><span class="eyebrow" data-en="AI LAB · LOCAL DEMO" data-ar="مختبر الذكاء · عرض محلي">مختبر الذكاء · عرض محلي</span><h2 data-en="A coordinated swarm, visualized." data-ar="تصوّر مرئي لتنسيق الوكلاء.">تصوّر مرئي لتنسيق الوكلاء.</h2><p data-en="A transparent UI simulation of specialist roles. It does not connect to AI services, run bots, or send tasks anywhere." data-ar="محاكاة واجهة شفافة لأدوار متخصصة. لا تتصل بخدمات ذكاء اصطناعي ولا تشغّل بوتات ولا ترسل مهاماً إلى أي جهة.">محاكاة واجهة شفافة لأدوار متخصصة. لا تتصل بخدمات ذكاء اصطناعي ولا تشغّل بوتات ولا ترسل مهاماً إلى أي جهة.</p></div>
+      <div class="swarm-panel">
+        <div class="swarm-top"><div><b data-en="Agent orchestration demo" data-ar="عرض تنسيق الوكلاء">عرض تنسيق الوكلاء</b><div class="note" id="swarmStatus" aria-live="polite">المحاكاة متوقفة</div></div><button class="btn primary" id="swarmToggle" type="button" data-en="Run demo" data-ar="تشغيل العرض">تشغيل العرض</button></div>
+        <div class="agent-grid">
+          <div class="agent"><span class="dot"></span><b data-en="Planner" data-ar="المخطط">المخطط</b><small data-en="Breaks work into steps" data-ar="يقسم العمل إلى خطوات">يقسم العمل إلى خطوات</small><div class="meter"><i></i></div></div>
+          <div class="agent"><span class="dot"></span><b data-en="Research" data-ar="الباحث">الباحث</b><small data-en="Collects approved context" data-ar="يجمع السياق المصرح به">يجمع السياق المصرح به</small><div class="meter"><i></i></div></div>
+          <div class="agent"><span class="dot"></span><b data-en="Builder" data-ar="المنفذ">المنفذ</b><small data-en="Produces a draft" data-ar="ينشئ مسودة">ينشئ مسودة</small><div class="meter"><i></i></div></div>
+          <div class="agent"><span class="dot"></span><b data-en="Reviewer" data-ar="المراجع">المراجع</b><small data-en="Checks quality and safety" data-ar="يفحص الجودة والسلامة">يفحص الجودة والسلامة</small><div class="meter"><i></i></div></div>
+        </div>
+      </div>
+    </div></section>
+
+    <section class="security" id="vault"><div class="wrap">
+      <div class="section-head"><span class="eyebrow" data-en="PRIVATE BY DESIGN" data-ar="الخصوصية أساس التصميم">الخصوصية أساس التصميم</span><h2 data-en="Encrypt a file in your browser." data-ar="شفّر ملفاً داخل متصفحك.">شفّر ملفاً داخل متصفحك.</h2><p data-en="Files are processed locally with the Web Crypto API. The page has no upload endpoint and stores no password or file." data-ar="تُعالج الملفات محلياً باستخدام Web Crypto API. لا يوجد رفع للخادم ولا حفظ لكلمة المرور أو الملف.">تُعالج الملفات محلياً باستخدام Web Crypto API. لا يوجد رفع للخادم ولا حفظ لكلمة المرور أو الملف.</p></div>
+      <div class="two-col">
+        <div class="vault">
+          <div class="vault-head"><h3 data-en="Browser file vault" data-ar="خزنة الملفات في المتصفح">خزنة الملفات في المتصفح</h3><span class="badge"><span class="dot"></span>AES-256-GCM</span></div>
+          <label for="vaultFile" data-en="Choose a file" data-ar="اختر ملفاً">اختر ملفاً</label><input id="vaultFile" type="file">
+          <label for="vaultPass" data-en="Passphrase (12+ characters)" data-ar="عبارة المرور (12 حرفاً على الأقل)">عبارة المرور (12 حرفاً على الأقل)</label><input id="vaultPass" type="password" minlength="12" autocomplete="new-password" spellcheck="false" placeholder="••••••••••••">
+          <p class="note" data-en="Use a unique, long passphrase. Losing it means the encrypted file cannot be recovered." data-ar="استخدم عبارة طويلة وفريدة. فقدانها يعني تعذّر استعادة الملف المشفّر.">استخدم عبارة طويلة وفريدة. فقدانها يعني تعذّر استعادة الملف المشفّر.</p>
+          <div class="actions"><button id="encryptFile" type="button" class="btn primary" data-en="Encrypt & download" data-ar="تشفير وتنزيل">تشفير وتنزيل</button><button id="decryptFile" type="button" class="btn" data-en="Decrypt & download" data-ar="فك التشفير والتنزيل">فك التشفير والتنزيل</button></div>
+          <p class="status" id="vaultStatus" role="status" aria-live="polite"></p>
+          <div class="warning" data-en="Encryption protects file contents, not your device, browser, backups, or the website hosting account. Keep a separate backup. This tool reads the whole file into memory; very large files may exceed device limits." data-ar="التشفير يحمي محتوى الملف فقط، ولا يحمي جهازك أو متصفحك أو نسخك الاحتياطية أو حساب استضافة الموقع. احتفظ بنسخة احتياطية منفصلة. تُقرأ الملفات كاملة في الذاكرة؛ وقد تتجاوز الملفات الضخمة قدرة الجهاز.">التشفير يحمي محتوى الملف فقط، ولا يحمي جهازك أو متصفحك أو نسخك الاحتياطية أو حساب استضافة الموقع. احتفظ بنسخة احتياطية منفصلة. تُقرأ الملفات كاملة في الذاكرة؛ وقد تتجاوز الملفات الضخمة قدرة الجهاز.</div>
+        </div>
+        <div>
+          <h3 data-en="10 practical layers, not a magic multiplier" data-ar="عشر طبقات عملية، لا مضاعفاً سحرياً">عشر طبقات عملية، لا مضاعفاً سحرياً</h3>
+          <p class="muted" data-en="Strong security comes from the right controls at each layer—not an arbitrary “10×” claim." data-ar="الأمان القوي يأتي من ضوابط مناسبة بكل طبقة، لا من ادعاء «10×» بلا معنى.">الأمان القوي يأتي من ضوابط مناسبة بكل طبقة، لا من ادعاء «10×» بلا معنى.</p>
+          <div class="security-list">
+            <div data-en="AES-256-GCM authenticated encryption" data-ar="تشفير موثّق AES-256-GCM">تشفير موثّق AES-256-GCM</div>
+            <div data-en="PBKDF2-SHA-256, 600,000 iterations" data-ar="اشتقاق PBKDF2-SHA-256 بعدد 600,000 دورة">اشتقاق PBKDF2-SHA-256 بعدد 600,000 دورة</div>
+            <div data-en="Fresh random salt and IV per file" data-ar="ملح وIV عشوائيان جديدان لكل ملف">ملح وIV عشوائيان جديدان لكل ملف</div>
+            <div data-en="Authentication catches tampering and wrong keys" data-ar="التحقق يكشف العبث وكلمات المرور الخاطئة">التحقق يكشف العبث وكلمات المرور الخاطئة</div>
+            <div data-en="Original filename encrypted inside the payload" data-ar="اسم الملف الأصلي مشفّر ضمن المحتوى">اسم الملف الأصلي مشفّر ضمن المحتوى</div>
+            <div data-en="No network requests from this standalone page" data-ar="الصفحة المستقلة لا تجري اتصالات شبكة">الصفحة المستقلة لا تجري اتصالات شبكة</div>
+            <div data-en="No password or file saved to local storage" data-ar="لا تُحفظ كلمة المرور أو الملفات محلياً">لا تُحفظ كلمة المرور أو الملفات محلياً</div>
+            <div data-en="Secure randomness from Web Crypto" data-ar="عشوائية آمنة عبر Web Crypto">عشوائية آمنة عبر Web Crypto</div>
+            <div data-en="Content Security Policy limits resource loading" data-ar="سياسة أمان المحتوى تقيّد تحميل الموارد">سياسة أمان المحتوى تقيّد تحميل الموارد</div>
+            <div data-en="Hosting security headers in _headers" data-ar="ترويسات أمان الاستضافة في _headers">ترويسات أمان الاستضافة في _headers</div>
+          </div>
+        </div>
+      </div>
+    </div></section>
+
+    <section class="contact" id="contact"><div class="wrap">
+      <div class="section-head"><span class="eyebrow" data-en="LET'S BUILD" data-ar="لنبدأ البناء">لنبدأ البناء</span><h2 data-en="Tell me what you're imagining." data-ar="احكي لي عن فكرتك.">احكي لي عن فكرتك.</h2><p data-en="Prepare your message here, then choose to open WhatsApp. This page does not submit or store your details." data-ar="جهّز رسالتك هنا، ثم اختر فتح واتساب. لا ترسل هذه الصفحة بياناتك ولا تحفظها.">جهّز رسالتك هنا، ثم اختر فتح واتساب. لا ترسل هذه الصفحة بياناتك ولا تحفظها.</p></div>
+      <form class="vault" id="contactForm">
+        <label for="name" data-en="Your name" data-ar="اسمك">اسمك</label><input id="name" name="name" type="text" maxlength="100" autocomplete="name" required>
+        <label for="email" data-en="Your email" data-ar="بريدك الإلكتروني">بريدك الإلكتروني</label><input id="email" name="email" type="email" maxlength="254" autocomplete="email" required>
+        <label for="message" data-en="What would you like to build?" data-ar="ما المشروع الذي تريد تنفيذه؟">ما المشروع الذي تريد تنفيذه؟</label><textarea id="message" name="message" maxlength="3000" required></textarea>
+        <button class="btn primary" type="submit" data-en="Prepare WhatsApp message" data-ar="تجهيز رسالة واتساب">تجهيز رسالة واتساب</button><p class="status" id="contactStatus" role="status" aria-live="polite"></p><a class="btn" id="contactWhatsApp" target="_blank" rel="noopener noreferrer" hidden data-en="Open WhatsApp" data-ar="فتح واتساب">فتح واتساب</a>
+      </form>
+      <div style="max-width:760px;margin-top:32px">      <details><summary data-en="Do you store my files or booking details?" data-ar="هل تحفظون ملفاتي أو بيانات التواصل؟">هل تحفظون ملفاتي أو بيانات التواصل؟</summary><p class="muted" data-en="No. This static page has no backend. The file vault runs locally; you decide whether to open WhatsApp with your message." data-ar="لا. هذه صفحة ثابتة بلا خادم خلفي. تعمل خزنة الملفات محلياً، وأنت تختار إن كنت تريد فتح واتساب برسالتك.">لا. هذه صفحة ثابتة بلا خادم خلفي. تعمل خزنة الملفات محلياً، وأنت تختار إن كنت تريد فتح واتساب برسالتك.</p></details>
+      <details><summary data-en="Is the agent swarm connected to real AI?" data-ar="هل سرب الوكلاء متصل بذكاء اصطناعي حقيقي؟">هل سرب الوكلاء متصل بذكاء اصطناعي حقيقي؟</summary><p class="muted" data-en="No. It is an interface demo only. A real AI service requires a secured backend and secret management; never put API keys in this HTML file." data-ar="لا. إنه عرض واجهة فقط. تتطلب خدمة الذكاء الاصطناعي الحقيقية خادماً آمناً وإدارة أسرار؛ لا تضع مفاتيح API في ملف HTML.">لا. إنه عرض واجهة فقط. تتطلب خدمة الذكاء الاصطناعي الحقيقية خادماً آمناً وإدارة أسرار؛ لا تضع مفاتيح API في ملف HTML.</p></details></div>
+    </div></section>
+  </main>
+  <footer><div class="wrap foot"><span>© <span id="year"></span> Fares Badri</span><span data-en="Designed with care. Built with privacy in mind." data-ar="تصميم بعناية وبمراعاة الخصوصية.">تصميم بعناية وبمراعاة الخصوصية.</span><a href="#home" data-en="Back to top ↑" data-ar="للأعلى ↑">للأعلى ↑</a></div></footer>
+
+  <script>
+    "use strict";
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const labels = [...document.querySelectorAll("[data-en][data-ar]")];
+    let language = "ar";
+    function setLanguage(next) {
+      language = next;
+      document.documentElement.lang = next;
+      document.documentElement.dir = next === "ar" ? "rtl" : "ltr";
+      for (const element of labels) element.textContent = element.dataset[next];
+      $("#lang").textContent = next === "ar" ? "English" : "العربية";
+      $("#lang").setAttribute("aria-label", next === "ar" ? "Switch to English" : "التبديل إلى العربية");
+      $("#swarmStatus").textContent = swarmRunning
+        ? (next === "ar" ? "المحاكاة تعمل محلياً" : "Local simulation running")
+        : (next === "ar" ? "المحاكاة متوقفة" : "Simulation paused");
+    }
+    $("#lang").addEventListener("click", () => setLanguage(language === "ar" ? "en" : "ar"));
+    $("#menu").addEventListener("click", () => $("#nav").classList.toggle("open"));
+    $("#nav").addEventListener("click", event => {
+      if (event.target.closest("a")) $("#nav").classList.remove("open");
+    });
+    $("#year").textContent = String(new Date().getFullYear());
+
+    const swarmAgents = [...document.querySelectorAll(".agent .meter i")];
+    let swarmRunning = false;
+    let swarmTimer;
+    $("#swarmToggle").addEventListener("click", () => {
+      swarmRunning = !swarmRunning;
+      clearInterval(swarmTimer);
+      $("#swarmToggle").textContent = language === "ar"
+        ? (swarmRunning ? "إيقاف العرض" : "تشغيل العرض")
+        : (swarmRunning ? "Pause demo" : "Run demo");
+      $("#swarmStatus").textContent = language === "ar"
+        ? (swarmRunning ? "المحاكاة تعمل محلياً" : "المحاكاة متوقفة")
+        : (swarmRunning ? "Local simulation running" : "Simulation paused");
+      if (!swarmRunning) swarmAgents.forEach(bar => { bar.style.width = "0%"; });
+      else swarmTimer = setInterval(() => {
+        swarmAgents.forEach((bar, index) => {
+          bar.style.width = `${18 + Math.floor(Math.random() * 82)}%`;
+          const agent = bar.closest(".agent");
+          agent.querySelector(".dot").style.opacity = index === 3 ? String(.5 + Math.random() * .5) : "1";
+        });
+      }, 850);
+    });
+
+    const MAGIC = new TextEncoder().encode("FBVAULT1");
+    const KDF_ITERATIONS = 600000;
+    const HEADER_LENGTH = MAGIC.length + 16 + 12;
+    const encoder = new TextEncoder();
+    const decoder = new TextDecoder("utf-8", { fatal: true });
+    function setVaultStatus(message, failed = false) {
+      const status = $("#vaultStatus");
+      status.textContent = message;
+      status.style.color = failed ? "var(--danger)" : "var(--cyan)";
+    }
+    function bytesEqual(left, right) {
+      return left.length === right.length && left.every((value, index) => value === right[index]);
+    }
+    async function deriveKey(passphrase, salt) {
+      const material = await crypto.subtle.importKey("raw", encoder.encode(passphrase), "PBKDF2", false, ["deriveKey"]);
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt, iterations: KDF_ITERATIONS, hash: "SHA-256" },
+        material,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+    function safeFilename(name) {
+      const base = name.split(/[\\/]/).pop().replace(/[\u0000-\u001f\u007f]/g, "").trim();
+      return base && base !== "." && base !== ".." ? base.slice(0, 240) : "decrypted-file";
+    }
+    function packFile(name, type, content) {
+      const nameBytes = encoder.encode(safeFilename(name));
+      const typeBytes = encoder.encode(type.slice(0, 255));
+      if (nameBytes.length > 1024 || typeBytes.length > 1024) throw new Error("Invalid file metadata.");
+      const payload = new Uint8Array(4 + nameBytes.length + typeBytes.length + content.length);
+      const view = new DataView(payload.buffer);
+      view.setUint16(0, nameBytes.length);
+      view.setUint16(2, typeBytes.length);
+      payload.set(nameBytes, 4);
+      payload.set(typeBytes, 4 + nameBytes.length);
+      payload.set(content, 4 + nameBytes.length + typeBytes.length);
+      return payload;
+    }
+    function unpackFile(payload) {
+      if (payload.length < 4) throw new Error("Invalid encrypted file.");
+      const view = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
+      const nameLength = view.getUint16(0);
+      const typeLength = view.getUint16(2);
+      const contentOffset = 4 + nameLength + typeLength;
+      if (!nameLength || contentOffset > payload.length || nameLength > 1024 || typeLength > 1024) {
+        throw new Error("Invalid encrypted file.");
+      }
+      const name = safeFilename(decoder.decode(payload.subarray(4, 4 + nameLength)));
+      const type = decoder.decode(payload.subarray(4 + nameLength, contentOffset)).slice(0, 255);
+      return { name, type, content: payload.slice(contentOffset) };
+    }
+    function download(bytes, filename, type) {
+      const url = URL.createObjectURL(new Blob([bytes], { type }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.hidden = true;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+    async function withVaultButton(button, operation) {
+      const file = $("#vaultFile").files[0];
+      const passphrase = $("#vaultPass").value;
+      if (!file) return setVaultStatus(language === "ar" ? "اختر ملفاً أولاً." : "Choose a file first.", true);
+      if (passphrase.length < 12) return setVaultStatus(language === "ar" ? "استخدم عبارة مرور من 12 حرفاً على الأقل." : "Use a passphrase of at least 12 characters.", true);
+      if (!crypto?.subtle || !crypto.getRandomValues) return setVaultStatus(language === "ar" ? "التشفير غير متاح؛ افتح الصفحة عبر HTTPS أو localhost." : "Crypto is unavailable; open this page over HTTPS or localhost.", true);
+      button.disabled = true;
+      setVaultStatus(language === "ar" ? "جارٍ تنفيذ العملية محلياً..." : "Processing locally...");
+      try {
+        const input = new Uint8Array(await file.arrayBuffer());
+        if (operation === "encrypt") {
+          const salt = crypto.getRandomValues(new Uint8Array(16));
+          const iv = crypto.getRandomValues(new Uint8Array(12));
+          const key = await deriveKey(passphrase, salt);
+          const plain = packFile(file.name, file.type, input);
+          const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, tagLength: 128 }, key, plain));
+          const output = new Uint8Array(HEADER_LENGTH + cipher.length);
+          output.set(MAGIC, 0);
+          output.set(salt, MAGIC.length);
+          output.set(iv, MAGIC.length + salt.length);
+          output.set(cipher, HEADER_LENGTH);
+          download(output, "encrypted.fbvault", "application/octet-stream");
+          setVaultStatus(language === "ar" ? "اكتمل التشفير. احتفظ بالملف وعبارة المرور بأمان." : "Encryption complete. Keep the file and passphrase safe.");
+        } else {
+          if (input.length <= HEADER_LENGTH || !bytesEqual(input.subarray(0, MAGIC.length), MAGIC)) {
+            throw new Error(language === "ar" ? "صيغة الملف غير معروفة أو الملف تالف." : "Unknown or damaged encrypted file.");
+          }
+          const salt = input.slice(MAGIC.length, MAGIC.length + 16);
+          const iv = input.slice(MAGIC.length + 16, HEADER_LENGTH);
+          const key = await deriveKey(passphrase, salt);
+          const plain = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv, tagLength: 128 }, key, input.subarray(HEADER_LENGTH)));
+          const unpacked = unpackFile(plain);
+          download(unpacked.content, unpacked.name, unpacked.type || "application/octet-stream");
+          setVaultStatus(language === "ar" ? "اكتمل فك التشفير والتحقق من سلامة الملف." : "Decryption complete; file authentication succeeded.");
+        }
+      } catch (error) {
+        const message = error instanceof DOMException && error.name === "OperationError"
+          ? (language === "ar" ? "فشل التحقق: كلمة المرور خاطئة أو الملف عُدّل." : "Authentication failed: wrong passphrase or modified file.")
+          : (error instanceof Error ? error.message : "The file operation failed.");
+        setVaultStatus(message, true);
+      } finally {
+        button.disabled = false;
+        $("#vaultPass").value = "";
+      }
+    }
+    $("#encryptFile").addEventListener("click", event => withVaultButton(event.currentTarget, "encrypt"));
+    $("#decryptFile").addEventListener("click", event => withVaultButton(event.currentTarget, "decrypt"));
+    $("#vaultPass").addEventListener("input", () => setVaultStatus(""));
+
+    $("#contactForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      if (!form.reportValidity()) return;
+      const data = new FormData(form);
+      const body = encodeURIComponent(`Name: ${data.get("name")}\nEmail: ${data.get("email")}\n\n${data.get("message")}`);
+      const link = $("#contactWhatsApp");
+      link.href = `https://wa.me/962790025650?text=${body}`;
+      link.hidden = false;
+      $("#contactStatus").textContent = language === "ar"
+        ? "راجع الرسالة، ثم اضغط «فتح واتساب» لإرسالها بنفسك."
+        : "Review the message, then choose “Open WhatsApp” to send it yourself.";
+    });
+
+    const canvas = $("#swarmCanvas");
+    const context = canvas.getContext("2d", { alpha: true });
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let particles = [];
+    let pointer = { x: -1000, y: -1000 };
+    let frame;
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const ratio = Math.min(devicePixelRatio || 1, 1.5);
+      canvas.width = Math.round(rect.width * ratio);
+      canvas.height = Math.round(rect.height * ratio);
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      particles = Array.from({ length: innerWidth < 650 ? 65 : 115 }, () => ({
+        x: Math.random() * rect.width, y: Math.random() * rect.height,
+        vx: (Math.random() - .5) * .55, vy: (Math.random() - .5) * .55
+      }));
+      drawParticles();
+    }
+    function drawParticles() {
+      const { width, height } = canvas.getBoundingClientRect();
+      context.clearRect(0, 0, width, height);
+      for (let i = 0; i < particles.length; i++) {
+        const particle = particles[i];
+        const dx = pointer.x - particle.x, dy = pointer.y - particle.y;
+        const distance = Math.hypot(dx, dy);
+        if (distance < 110 && distance > 0) {
+          particle.vx -= dx / distance * .035;
+          particle.vy -= dy / distance * .035;
+        }
+        particle.vx = Math.max(-1.1, Math.min(1.1, particle.vx * .992));
+        particle.vy = Math.max(-1.1, Math.min(1.1, particle.vy * .992));
+        particle.x += particle.vx; particle.y += particle.vy;
+        if (particle.x < 0 || particle.x > width) particle.vx *= -1;
+        if (particle.y < 0 || particle.y > height) particle.vy *= -1;
+        context.fillStyle = i % 6 === 0 ? "#968bff" : "#cdd2e1";
+        context.globalAlpha = .68;
+        context.fillRect(particle.x, particle.y, 2, 2);
+        for (let j = i + 1; j < particles.length; j++) {
+          const other = particles[j], separation = Math.hypot(particle.x - other.x, particle.y - other.y);
+          if (separation < 78) {
+            context.strokeStyle = "#968bff";
+            context.globalAlpha = (1 - separation / 78) * .17;
+            context.beginPath(); context.moveTo(particle.x, particle.y); context.lineTo(other.x, other.y); context.stroke();
+          }
+        }
+      }
+      context.globalAlpha = 1;
+      if (!reduceMotion) frame = requestAnimationFrame(drawParticles);
+    }
+    $("#home").addEventListener("pointermove", event => {
+      const rect = canvas.getBoundingClientRect();
+      pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    });
+    $("#home").addEventListener("pointerleave", () => { pointer = { x: -1000, y: -1000 }; });
+    addEventListener("resize", () => { cancelAnimationFrame(frame); resizeCanvas(); });
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(entries => {
+        if (entries[0].isIntersecting && !reduceMotion && !frame) drawParticles();
+        else if (!entries[0].isIntersecting) { cancelAnimationFrame(frame); frame = undefined; }
+      });
+      observer.observe($("#home"));
+    }
+    resizeCanvas();
+  </script>
+</body>
+</html>
