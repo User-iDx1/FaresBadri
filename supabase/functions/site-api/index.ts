@@ -131,7 +131,7 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
     const {error}=await sb.from("people").update(v).eq("id",itemId);
     if(error)throw error;
     if(v.name){
-      const {data:pending,error:pe}=await sb.from("notifications").select("id,language,bookings(booking_date,booking_time)").eq("status","pending");
+      const {data:pending,error:pe}=await sb.from("notifications").select("id,language,bookings!inner(booking_date,booking_time,person_id)").eq("status","pending").eq("bookings.person_id",itemId);
       if(pe)throw pe;
       for(const n of (pending||[])){const booking=(n as any).bookings;if(booking){const message=n.language==="en"?`Hi ${v.name}, I received your appointment request for ${booking.booking_date} at ${booking.booking_time}. I will review the details and contact you to confirm. Fares`:`مرحباً ${v.name}، وصلني طلبك لموعد ${booking.booking_date} الساعة ${booking.booking_time}. سأراجع التفاصيل وأتواصل معك لتأكيد الموعد. فارس`;await sb.from("notifications").update({message}).eq("id",n.id);}}
     }
@@ -156,9 +156,13 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
   if (resource === "bookings" && !itemId && method === "POST") {
     const b=await parseBody(req), topics=Array.isArray(b.topics)?b.topics:[];
     if(!b.person_id||!b.booking_date||!validTimes.includes(b.booking_time)||!topics.length||topics.some((x:string)=>!validTopics.includes(x)))fail(400,"Missing or invalid booking fields.");
-    const {data,error}=await sb.from("bookings").insert({person_id:b.person_id,booking_date:b.booking_date,booking_time:b.booking_time,topics_json:topics,meeting_method:b.meeting_method,budget:b.budget||"",details:b.details,status:b.status||"new"}).select("id").single();
+    const {data:errorData,error}=await sb.from("bookings").insert({person_id:b.person_id,booking_date:b.booking_date,booking_time:b.booking_time,topics_json:topics,meeting_method:b.meeting_method,budget:b.budget||"",details:clean(b.details,1200,true),status:b.status||"new"}).select("id,people(name)").single();
     if(error){if(error.code==="23505")fail(409,"That time is already booked.");throw error;}
-    await activity(sb,email,"created","booking",data.id,"Added a booking from the admin dashboard");return json({id:data.id},201);
+    const name=(data as any)?.people?.name||"";
+    const message=b.language==="en"?`Hi ${name}, I received your appointment request for ${b.booking_date} at ${b.booking_time}. I will review the details and contact you to confirm. Fares`:`مرحباً ${name}، تم تسجيل موعدك بتاريخ ${b.booking_date} الساعة ${b.booking_time}. إذا احتجت أي تعديل، أرسل لي رسالة. فارس`;
+    const {error:notificationError}=await sb.from("notifications").insert({booking_id:errorData.id,message,status:"pending",language:b.language==="en"?"en":"ar"});
+    if(notificationError)throw notificationError;
+    await activity(sb,email,"created","booking",errorData.id,"Added a booking from the admin dashboard");return json({id:errorData.id},201);
   }
   if(resource==="notifications"&&itemId&&method==="PATCH"){
     const b=await parseBody(req);if(b.status!=="sent")fail(400,"Only sent status is supported.");
