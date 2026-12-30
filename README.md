@@ -38,13 +38,33 @@ only what is needed, and delete records that are no longer required.
    - `ACCESS_TEAM_DOMAIN`: the Cloudflare Access team domain, without `https://`.
    - `ACCESS_AUD`: the audience tag for the `/api/admin/*` Access application.
    - `ADMIN_EMAIL`: the exact owner email allowed into the dashboard.
-4. In Cloudflare Zero Trust, create self-hosted Access applications for
-   `/admin*` and `/api/admin/*`. Apply an allow policy for the owner email only.
-   Keep `/api/bookings` public so visitors can submit consented requests.
+4. Configure Google sign-in in **Cloudflare Zero Trust → Settings →
+   Authentication → Login methods**:
+   - In Google Cloud Console, create an OAuth client ID for a web application
+     and configure the OAuth consent screen. Add the owner's Google account as
+     a test user if the consent screen is still in testing.
+   - In Cloudflare, add Google as a login method. Use the exact redirect URI
+     shown by Cloudflare when configuring the Google OAuth client, then enter
+     the Google client ID and client secret in Cloudflare's Google provider
+     settings. Do not put either value in this repository, site code, or a
+     public GitHub Actions variable.
+   - In Cloudflare Zero Trust, create self-hosted Access applications for
+     `/admin*` and `/api/admin/*`. Set Google as the login method and apply an
+     allow policy for the single owner email. Do not create a public signup or
+     an allow-all policy. Keep `/api/bookings` public so visitors can submit
+     consented requests.
 5. After deployment, open `https://faresbadri.pages.dev/admin/` (or your
    configured custom domain with `/admin/`). GitHub Pages does not run the D1
    API or protect the admin dashboard; use the Cloudflare Pages domain for the
    working admin system.
+
+There is no separate dashboard username/password or public registration.
+Google authenticates the account through Cloudflare Access; the Access
+application policy and `ADMIN_EMAIL` restrict dashboard use to the owner.
+Cloudflare Access issues the identity token verified by the API, so the app
+does not need a separate Google API key or a password stored in D1. Treat the
+OAuth client secret, Cloudflare API token, and database credentials as secrets;
+rotate them in their provider settings if exposed.
 
 The Cloudflare workflow skips deployment with a notice if the required GitHub
 secrets have not been added. Until Cloudflare setup and Access policies are
