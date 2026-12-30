@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#090a0f">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KSnbG2jgLoCeLXB6QRFkWHUboDJpvNbICAbji153a7I='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Fx6nrgjCwqhVpFzGMkr9LeyMMbJMknybXn39PkL7UdA=' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'self' https://cctfavuavrbhgmlgtahg.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <meta name="description" content="المقر الرقمي لفارس بدري — خدمات ومشاريع وتجارب تقنية بالعربية والإنجليزية.">
   <meta property="og:title" content="Fares Badri — Digital Headquarters">
   <title>فارس بدري — المقر الرقمي</title>
@@ -247,14 +247,17 @@
     <p id="supportStatus" class="status" role="status" aria-live="polite"></p>
   </aside>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     "use strict";
     const $ = (selector, root = document) => root.querySelector(selector);
     const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
     const waNumber = "962790025650";
     let language = "ar";
-    const adminBackendEnabled = location.protocol !== "file:" &&
-      !(location.hostname === "user-idx1.github.io" && location.pathname.startsWith("/FaresBadri"));
+    const adminBackendEnabled = location.protocol !== "file:";
+    const SUPABASE_URL = "https://cctfavuavrbhgmlgtahg.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_hjpAeJNedMGWkRAVQh3Ugg_Wy757Ydk";
+    const SITE_API = SUPABASE_URL + "/functions/v1/site-api";
     const languageItems = $$("[data-en][data-ar]");
     let selectedDay = null;
     let monthView;
@@ -403,7 +406,7 @@
     async function loadPublicCatalog(){
       if(!adminBackendEnabled)return;
       try{
-        const response=await fetch("/api/public/catalog",{cache:"no-store"});
+        const response=await fetch(SITE_API+"/public/catalog",{headers:{apikey:SUPABASE_KEY},cache:"no-store"});
         const data=await response.json();
         if(!response.ok)throw new Error(data.error||"تعذّر تحميل محتوى الموقع.");
         services=data.services.map(item=>({
@@ -557,7 +560,7 @@
       try{
         let message;
         if(adminBackendEnabled){
-          const response=await fetch("/api/bookings",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify({
+          const response=await fetch(SITE_API+"/bookings",{method:"POST",headers:{"content-type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({
             name:data.get("Name"),contact:data.get("Contact"),booking_date:`${selectedDay.getFullYear()}-${String(selectedDay.getMonth()+1).padStart(2,"0")}-${String(selectedDay.getDate()).padStart(2,"0")}`,
             booking_time:data.get("Time"),topics,meeting_method:data.get("Meeting"),budget:data.get("Budget")||"",details:data.get("Details"),
             consent:$("#storageConsent").checked,website:$("#bookingWebsite").value,language
