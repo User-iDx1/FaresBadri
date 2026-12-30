@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VnoBpFRPRXw2s7aRHvkIOFFNN05BiGaltV9oDEH70mY='; style-src 'unsafe-inline'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'self'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6oPDf8yJRgDQB/DjRx5phi00BQQYI9jA83/WV5UjkZI=' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; connect-src 'self' https://cctfavuavrbhgmlgtahg.supabase.co; img-src data:; base-uri 'none'; form-action 'self'; object-src 'none'">
   <meta name="theme-color" content="#090a0f">
   <title>لوحة الإدارة | Fares Badri</title>
   <style>
@@ -17,7 +17,7 @@
 </head>
 <body>
   <div id="loading" class="loading">جارٍ التحقق من صلاحية الدخول وتحميل بيانات اللوحة…</div>
-  <div id="accessError" class="error-box hidden"><h2>تعذّر فتح لوحة الإدارة</h2><p id="accessErrorText">يجب الدخول بحساب الإدارة المعتمد.</p><a class="btn primary" href="/cdn-cgi/access/login">تسجيل الدخول</a><a class="btn" href="/">العودة للموقع</a></div>
+  <div id="accessError" class="error-box hidden"><h2>لوحة الإدارة محمية</h2><p id="accessErrorText">سجّل الدخول بحساب GitHub المصرّح له.</p><button class="btn primary" id="githubLogin" type="button">تسجيل الدخول عبر GitHub</button><a class="btn" href="/FaresBadri/">العودة للموقع</a></div>
   <div id="app" class="shell hidden">
     <aside id="sidebar">
       <div class="brand"><div class="brand-mark">FB</div><div><b>FARES BADRI</b><small>ADMIN CONTROL CENTER</small></div></div>
@@ -31,7 +31,7 @@
         <button data-page="projects"><span class="ico">⌘</span>المشاريع</button>
         <button data-page="activity"><span class="ico">↻</span>سجل النشاط</button>
       </nav>
-      <div class="side-bottom"><b>مركز الإدارة</b><span class="note">البيانات محمية بتسجيل الدخول</span><a href="/cdn-cgi/access/logout">تسجيل الخروج من الحساب</a></div>
+      <div class="side-bottom"><b>مركز الإدارة</b><span class="note">البيانات محمية عبر Supabase Auth</span><button class="btn small" id="signOut" type="button">تسجيل الخروج</button></div>
     </aside>
     <main class="main">
       <header class="top"><div><button class="btn mobile-menu" id="mobileMenu" type="button" aria-label="فتح القائمة">☰</button><h1 id="pageTitle">الرئيسية</h1><p id="pageSubtitle">ملخص شامل لما يحدث في موقعك</p></div><div class="top-actions"><span class="badge"><i class="dot"></i>النظام متصل</span><button class="btn" id="refresh" type="button">↻ تحديث البيانات</button></div></header>
@@ -47,8 +47,11 @@
   </div>
   <dialog id="editor"><div class="dialog-head"><h2 id="editorTitle"></h2><button class="btn small" type="button" id="editorClose">إغلاق ✕</button></div><form id="editorForm"><div class="dialog-body" id="editorBody"></div><div class="dialog-actions"><button class="btn danger hidden" type="button" id="editorDelete">حذف</button><button class="btn primary" type="submit">حفظ التعديلات</button></div></form></dialog>
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     "use strict";
+    const SUPABASE_URL="https://cctfavuavrbhgmlgtahg.supabase.co", SUPABASE_KEY="sb_publishable_hjpAeJNedMGWkRAVQh3Ugg_Wy757Ydk", SITE_API=SUPABASE_URL+"/functions/v1/site-api";
+    const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
     const $=(selector,root=document)=>root.querySelector(selector);
     const $$=(selector,root=document)=>[...root.querySelectorAll(selector)];
     const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
@@ -58,7 +61,7 @@
     const state={summary:{},bookings:[],people:[],notifications:[],services:[],projects:[],activity:[],page:"overview",month:new Date(new Date().getFullYear(),new Date().getMonth(),1),filter:""};
     let toastTimer;
     function toast(message,error=false){const element=$("#toast");element.textContent=message;element.classList.toggle("error",error);element.classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>element.classList.add("hidden"),4200);}
-    async function api(path,options={}){const response=await fetch(`/api/admin/${path}`,{...options,credentials:"same-origin",headers:{"content-type":"application/json",...(options.headers||{})},cache:"no-store"});const data=await response.json().catch(()=>({error:"استجابة غير صالحة من الخادم."}));if(!response.ok){const error=new Error(data.error||`فشل الطلب (${response.status})`);error.status=response.status;throw error;}return data;}
+    async function api(path,options={}){const {data:{session}}=await sb.auth.getSession();if(!session)throw Object.assign(new Error("سجّل الدخول أولاً."),{status:401});const response=await fetch(`${SITE_API}/admin/${path}`,{...options,headers:{"content-type":"application/json","apikey":SUPABASE_KEY,"Authorization":`Bearer ${session.access_token}`,...(options.headers||{})},cache:"no-store"});const data=await response.json().catch(()=>({error:"استجابة غير صالحة من الخادم."}));if(!response.ok){const error=new Error(data.error||`فشل الطلب (${response.status})`);error.status=response.status;throw error;}return data;}
     async function loadData(){const [summary,bookings,people,notifications,services,projects,activity]=await Promise.all(["summary","bookings","people","notifications","services","projects","activity"].map(path=>api(path)));Object.assign(state,{summary,bookings,people,notifications,services,projects,activity});render();}
     function badge(status){return `<span class="pill ${esc(status)}">${esc(statusNames[status]||status)}</span>`;}
     function stat(label,value,note,icon){return `<article class="stat"><div class="stat-label">${icon} ${label}</div><div class="stat-value">${value}</div><div class="stat-foot">${note}</div></article>`;}
@@ -124,7 +127,10 @@
       if(target.dataset.delete){const kind=target.dataset.delete,key=kind==="service"?"services":"projects",item=state[key].find(row=>row.id===target.dataset.id);if(!confirm(`حذف ${kind==="service"?"الخدمة":"المشروع"} «${kind==="service"?item.name_ar:item.title}»؟`))return;try{await api(`${key}/${encodeURIComponent(item.id)}`,{method:"DELETE"});await loadData();toast("تم الحذف.");}catch(error){toast(error.message,true);}return;}
       if(target.dataset.markSent){if(!confirm("هل أرسلت رسالة واتساب فعلياً؟ سيتم تسجيلها كمرسلة."))return;try{await api(`notifications/${encodeURIComponent(target.dataset.markSent)}`,{method:"PATCH",body:JSON.stringify({status:"sent"})});await loadData();toast("تم تسجيل الإشعار كمرسل.");}catch(error){toast(error.message,true);}}
     });
-    async function boot(){try{await loadData();$("#loading").classList.add("hidden");$("#app").classList.remove("hidden");}catch(error){$("#loading").classList.add("hidden");$("#accessError").classList.remove("hidden");$("#accessErrorText").textContent=error.status===401||error.status===403?"سجّل الدخول بعنوان البريد المصرّح به للوحة الإدارة. إذا ظهرت هذه الرسالة بعد الدخول، تحقّق من إعداد Cloudflare Access.":error.message;}}
+    async function showLogin(message){$("#loading").classList.add("hidden");$("#app").classList.add("hidden");$("#accessError").classList.remove("hidden");if(message)$("#accessErrorText").textContent=message;}
+    $("#githubLogin").onclick=async()=>{const {error}=await sb.auth.signInWithOAuth({provider:"github",options:{redirectTo:location.origin+location.pathname}});if(error)showLogin(error.message);};
+    $("#signOut").onclick=async()=>{await sb.auth.signOut();location.reload();};
+    async function boot(){try{const {data:{session},error}=await sb.auth.getSession();if(error)throw error;if(!session){await showLogin();return;}const {data:allowed,error:authError}=await sb.rpc("is_site_admin");if(authError||allowed!==true){await sb.auth.signOut();await showLogin("هذا الحساب غير مضاف إلى قائمة مديري الموقع. تحقق من البريد المصرّح به.");return;}await loadData();$("#loading").classList.add("hidden");$("#app").classList.remove("hidden");}catch(error){await showLogin(error.message||"تعذّر التحقق من تسجيل الدخول.");}}
     boot();
   </script>
 </body>
