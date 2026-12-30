@@ -1,0 +1,219 @@
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const URL = Deno.env.get("SUPABASE_URL")!;
+const KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
+const ALLOWED_ORIGIN = "https://user-idx1.github.io";
+const cors = {
+  "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+  "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
+  "Vary": "Origin",
+};
+const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), {
+  status, headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }
+});
+const fail = (status: number, message: string): never => { throw Object.assign(new Error(message), { status }); };
+const validTopics = ["Website development","Online store","Web application","Mobile application","AI integration","Game development","Video editing","Content creation","UI/UX design","Brand identity","Digital consulting","Technical support","Partnership","Other"];
+const validTimes = ["10:00","12:00","14:00","16:00","18:00","20:00"];
+const clean = (v: unknown, max: number, required = false) => {
+  if (typeof v !== "string") fail(400, "Invalid text value.");
+  const s = v.replace(/[\u0000-\u001f\u007f]/g, "").trim();
+  if ((required && !s) || s.length > max) fail(400, "Invalid text length.");
+  return s;
+};
+const parseBody = async (req: Request) => {
+  const raw = await req.text();
+  if (raw.length > 16000) fail(413, "Request too large.");
+  try { const v = JSON.parse(raw); if (!v || Array.isArray(v) || typeof v !== "object") throw 0; return v as Record<string, any>; }
+  catch { fail(400, "Invalid JSON body."); }
+};
+const client = (token?: string) => createClient(URL, KEY, {
+  auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  global: token ? { headers: { Authorization: `Bearer ${token}` } } : undefined,
+});
+async function adminClient(req: Request) {
+  const auth = req.headers.get("Authorization") || "";
+  const token = auth.match(/^Bearer\s+(.+)$/i)?.[1];
+  if (!token) fail(401, "Sign in with GitHub to continue.");
+  const sb = client(token);
+  const { data: who, error: authError } = await sb.auth.getUser(token);
+  if (authError || !who.user) fail(401, "Your session is invalid or expired.");
+  const { data: allowed, error: allowError } = await sb.rpc("is_site_admin");
+  if (allowError || allowed !== true) fail(403, "This account is not authorized for the admin dashboard.");
+  return { sb, email: who.user.email || "admin" };
+}
+async function activity(sb: any, email: string, action: string, entity: string, entityId: string, summary: string) {
+  const { error } = await sb.from("activity").insert({ actor: email, action, entity, entity_id: entityId, summary });
+  if (error) throw error;
+}
+async function publicBooking(req: Request, sb: any) {
+  const b = await parseBody(req);
+  if (b.website) fail(400, "Invalid request.");
+  if (b.consent !== true) fail(400, "Consent is required.");
+  const name = clean(b.name,100,true), contact = clean(b.contact,254,true);
+  if (contact.length < 7) fail(400,"Invalid contact.");
+  const details = clean(b.details,1200,true), budget = clean(b.budget ?? "",100);
+  const date = clean(b.booking_date,10,true), time = clean(b.booking_time,5,true);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < new Date().toISOString().slice(0,10)) fail(400,"Choose a valid future date.");
+  const d = new Date(date + "T00:00:00Z");
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0,10) !== date || d.getUTCDay() === 5) fail(400,"Choose a valid booking date.");
+  if (!validTimes.includes(time)) fail(400,"Choose a valid time.");
+  if (!Array.isArray(b.topics) || b.topics.length < 1 || b.topics.length > 14 || b.topics.some((x: unknown) => !validTopics.includes(String(x))) || new Set(b.topics).size !== b.topics.length) fail(400,"Choose valid topics.");
+  const meeting = clean(b.meeting_method,30,true);
+  if (!["Google Meet","Zoom","Phone call","Written message"].includes(meeting)) fail(400,"Invalid meeting method.");
+  const language = b.language === "en" ? "en" : "ar";
+  const { data, error } = await sb.from("booking_requests").insert({
+    name, contact, booking_date: date, booking_time: time, topics_json: JSON.stringify(b.topics),
+    meeting_method: meeting, budget, details, consent: true, language
+  }).select("id").single();
+  if (error) {
+    if (error.code === "23505") fail(409,"This contact or time is already in use.");
+    throw error;
+  }
+  const labels = language === "ar" ? ["طلب موعد","التاريخ","الوقت","الاسم","التواصل","الموضوع","طريقة اللقاء","الميزانية","التفاصيل"] : ["Appointment request","Date","Time","Name","Contact","Topics","Meeting","Budget","Details"];
+  const message = [labels[0],`${labels[1]}: ${date}`,`${labels[2]}: ${time}`,`${labels[3]}: ${name}`,`${labels[4]}: ${contact}`,`${labels[5]}: ${b.topics.join(language==="ar"?"، ":", ")}`,`${labels[6]}: ${meeting}`,`${labels[7]}: ${budget||"-"}`,`${labels[8]}: ${details}`].join("\n");
+  return json({ id: data.id, message },201);
+}
+async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
+  const method = req.method, resource = parts[0], itemId = parts[1];
+  if (method === "GET" && resource === "summary") {
+    const [people, bookings, pending, upcoming, recent] = await Promise.all([
+      sb.from("people").select("*",{count:"exact",head:true}),
+      sb.from("bookings").select("*",{count:"exact",head:true}),
+      sb.from("notifications").select("*",{count:"exact",head:true}).eq("status","pending"),
+      sb.from("bookings").select("*",{count:"exact",head:true}).gte("booking_date",new Date().toISOString().slice(0,10)).in("status",["new","confirmed"]),
+      sb.from("activity").select("id,actor,action,entity,entity_id,summary,created_at").order("created_at",{ascending:false}).limit(8)
+    ]);
+    for (const r of [people,bookings,pending,upcoming,recent]) if (r.error) throw r.error;
+    return json({people:people.count||0,bookings:bookings.count||0,pending:pending.count||0,upcoming:upcoming.count||0,activity:recent.data||[]});
+  }
+  if (method === "GET" && resource === "bookings") {
+    const {data,error}=await sb.from("bookings").select("*, people(name,contact)").order("booking_date",{ascending:false}).order("booking_time",{ascending:false}).limit(300);
+    if(error)throw error;
+    return json((data||[]).map((x:any)=>({...x,topics_json:JSON.stringify(x.topics_json||[]),person_name:x.people?.name||"",person_contact:x.people?.contact||"",people:undefined})));
+  }
+  if (method === "GET" && resource === "people") {
+    const [p,b] = await Promise.all([
+      sb.from("people").select("*").order("updated_at",{ascending:false}).limit(300),
+      sb.from("bookings").select("person_id,created_at").order("created_at",{ascending:false}).limit(3000)
+    ]);
+    if(p.error)throw p.error;if(b.error)throw b.error;
+    const stats=new Map();
+    for(const row of (b.data||[])){const x=stats.get(row.person_id)||{booking_count:0,last_booking:row.created_at};x.booking_count++;if(!x.last_booking||row.created_at>x.last_booking)x.last_booking=row.created_at;stats.set(row.person_id,x);}
+    return json((p.data||[]).map((x:any)=>({...x,...(stats.get(x.id)||{booking_count:0,last_booking:null})})));
+  }
+  if (method === "GET" && resource === "notifications") {
+    const {data,error}=await sb.from("notifications").select("*, bookings(booking_date,booking_time,status,people(name,contact))").order("created_at",{ascending:false}).limit(300);
+    if(error)throw error;
+    return json((data||[]).map((x:any)=>({...x,booking_date:x.bookings?.booking_date||"",booking_time:x.bookings?.booking_time||"",booking_status:x.bookings?.status||"",person_name:x.bookings?.people?.name||"",person_contact:x.bookings?.people?.contact||"",bookings:undefined})));
+  }
+  if (method === "GET" && ["services","projects","activity"].includes(resource)) {
+    let q=sb.from(resource).select("*");
+    if(resource==="services"||resource==="projects")q=q.order("sort_order").order("created_at");
+    else q=q.order("created_at",{ascending:false});
+    const {data,error}=await q.limit(resource==="activity"?200:1000);
+    if(error)throw error;
+    return json(data||[]);
+  }
+  if (resource === "people" && !itemId && method === "POST") {
+    const b=await parseBody(req),name=clean(b.name,100,true),contact=clean(b.contact,254,true),notes=clean(b.notes??"",1000);
+    const {data,error}=await sb.from("people").insert({name,contact,contact_key:contact.toLocaleLowerCase(),notes}).select("id").single();
+    if(error){if(error.code==="23505")fail(409,"A customer with these contact details already exists.");throw error;}
+    await activity(sb,email,"created","person",data.id,`Added contact: ${name}`);
+    return json({id:data.id},201);
+  }
+  if (resource === "people" && itemId && method === "PATCH") {
+    const b=await parseBody(req), v:any={};
+    if("name" in b)v.name=clean(b.name,100,true);
+    if("contact" in b)v.contact=clean(b.contact,254,true);
+    if("notes" in b)v.notes=clean(b.notes,2000);
+    v.updated_at=new Date().toISOString();
+    const {error}=await sb.from("people").update(v).eq("id",itemId);
+    if(error)throw error;
+    if(v.name){
+      const {data:pending,error:pe}=await sb.from("notifications").select("id,language,bookings!inner(booking_date,booking_time,person_id)").eq("status","pending").eq("bookings.person_id",itemId);
+      if(pe)throw pe;
+      for(const n of (pending||[])){const booking=(n as any).bookings;if(booking){const message=n.language==="en"?`Hi ${v.name}, I received your appointment request for ${booking.booking_date} at ${booking.booking_time}. I will review the details and contact you to confirm. Fares`:`مرحباً ${v.name}، وصلني طلبك لموعد ${booking.booking_date} الساعة ${booking.booking_time}. سأراجع التفاصيل وأتواصل معك لتأكيد الموعد. فارس`;await sb.from("notifications").update({message}).eq("id",n.id);}}
+    }
+    await activity(sb,email,"updated","person",itemId,"Updated a contact"); return json({ok:true});
+  }
+  if (resource === "people" && itemId && method === "DELETE") {
+    const {error}=await sb.from("people").delete().eq("id",itemId);
+    if(error)throw error; await activity(sb,email,"deleted","person",itemId,"Deleted customer"); return json({ok:true});
+  }
+  if (resource === "bookings" && itemId && method === "PATCH") {
+    const b=await parseBody(req), v:any={};
+    if("status" in b){if(!["new","confirmed","completed","cancelled"].includes(b.status))fail(400,"Invalid status.");v.status=b.status;}
+    if("booking_date" in b){const date=clean(b.booking_date,10,true);if(!/^\d{4}-\d{2}-\d{2}$/.test(date))fail(400,"Invalid date.");v.booking_date=date;}
+    if("booking_time" in b){if(!validTimes.includes(b.booking_time))fail(400,"Invalid time.");v.booking_time=b.booking_time;}
+    if("details" in b)v.details=clean(b.details,1200,true);
+    if("budget" in b)v.budget=clean(b.budget,100);
+    v.updated_at=new Date().toISOString();
+    const {error}=await sb.from("bookings").update(v).eq("id",itemId);
+    if(error){if(error.code==="23505")fail(409,"That time already has a confirmed booking.");throw error;}
+    await activity(sb,email,"updated","booking",itemId,"Updated booking");return json({ok:true});
+  }
+  if (resource === "bookings" && !itemId && method === "POST") {
+    const b=await parseBody(req), topics=Array.isArray(b.topics)?b.topics:[];
+    if(!b.person_id||!b.booking_date||!validTimes.includes(b.booking_time)||!topics.length||topics.some((x:string)=>!validTopics.includes(x)))fail(400,"Missing or invalid booking fields.");
+    const {data:errorData,error}=await sb.from("bookings").insert({person_id:b.person_id,booking_date:b.booking_date,booking_time:b.booking_time,topics_json:topics,meeting_method:b.meeting_method,budget:b.budget||"",details:clean(b.details,1200,true),status:b.status||"new"}).select("id,people(name)").single();
+    if(error){if(error.code==="23505")fail(409,"That time is already booked.");throw error;}
+    const name=(errorData as any)?.people?.name||"";
+    const message=b.language==="en"?`Hi ${name}, I received your appointment request for ${b.booking_date} at ${b.booking_time}. I will review the details and contact you to confirm. Fares`:`مرحباً ${name}، تم تسجيل موعدك بتاريخ ${b.booking_date} الساعة ${b.booking_time}. إذا احتجت أي تعديل، أرسل لي رسالة. فارس`;
+    const {error:notificationError}=await sb.from("notifications").insert({booking_id:errorData.id,message,status:"pending",language:b.language==="en"?"en":"ar"});
+    if(notificationError)throw notificationError;
+    await activity(sb,email,"created","booking",errorData.id,"Added a booking from the admin dashboard");return json({id:errorData.id},201);
+  }
+  if(resource==="notifications"&&itemId&&method==="PATCH"){
+    const b=await parseBody(req);if(b.status!=="sent")fail(400,"Only sent status is supported.");
+    const {error}=await sb.from("notifications").update({status:"sent",sent_at:new Date().toISOString()}).eq("id",itemId);
+    if(error)throw error;await activity(sb,email,"sent","notification",itemId,"Manually marked a WhatsApp message as sent");return json({ok:true});
+  }
+  if(["services","projects"].includes(resource)){
+    const isService=resource==="services";
+    const fields=isService?["icon","name_en","name_ar","summary_en","summary_ar","deliverables_en","deliverables_ar","audience_en","audience_ar","price_en","price_ar","price_note_en","price_note_ar","sort_order","active"]:["title","category","status","description","description_ar","features","features_ar","tools","sort_order","active"];
+    if(method==="POST"&&!itemId){
+      const b=await parseBody(req),v:any={};
+      for(const k of fields)if(k in b)v[k]=k==="active"?Boolean(b[k]):(k==="sort_order"?Number(b[k]):clean(b[k],k.includes("description")||k.includes("deliverables")||k.includes("summary")||k.includes("features")||k.includes("audience")||k.includes("price_note")?1200:500)); 
+      if(isService&&(!v.name_en||!v.name_ar))fail(400,"Service names are required.");
+      if(!isService&&(!v.title||!v.category||!v.status))fail(400,"Project title, category and status are required.");
+      v.id=crypto.randomUUID();v.created_at=new Date().toISOString();v.updated_at=v.created_at;
+      if(v.sort_order===undefined)v.sort_order=0;if(v.active===undefined)v.active=true;
+      const {data,error}=await sb.from(resource).insert(v).select("id").single();if(error)throw error;
+      await activity(sb,email,"created",isService?"service":"project",data.id,"Created catalog item");return json({id:data.id},201);
+    }
+    if(itemId&&method==="PATCH"){
+      const b=await parseBody(req),v:any={};
+      for(const k of fields)if(k in b)v[k]=k==="active"?Boolean(b[k]):(k==="sort_order"?Number(b[k]):clean(b[k],1200));
+      v.updated_at=new Date().toISOString();
+      const {error}=await sb.from(resource).update(v).eq("id",itemId);if(error)throw error;
+      await activity(sb,email,"updated",isService?"service":"project",itemId,"Updated catalog item");return json({ok:true});
+    }
+    if(itemId&&method==="DELETE"){
+      const {error}=await sb.from(resource).delete().eq("id",itemId);if(error)throw error;
+      await activity(sb,email,"deleted",isService?"service":"project",itemId,"Deleted catalog item");return json({ok:true});
+    }
+  }
+  fail(404,"API route not found.");
+}
+Deno.serve(async (req: Request) => {
+  const origin=req.headers.get("Origin");
+  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
+  if(origin && origin!==ALLOWED_ORIGIN && !origin.startsWith("http://localhost:"))return json({error:"Origin not allowed."},403);
+  try {
+    const path=new URL(req.url).pathname.replace(/^\/functions\/v1\/site-api\/?/,"").split("/").filter(Boolean).map(decodeURIComponent);
+    if(path[0]==="public"&&path[1]==="catalog"&&req.method==="GET"){
+      const sb=client();
+      const [s,p]=await Promise.all([sb.from("services").select("*").eq("active",true).order("sort_order"),sb.from("projects").select("*").eq("active",true).order("sort_order")]);
+      if(s.error)throw s.error;if(p.error)throw p.error;return json({services:s.data||[],projects:p.data||[]});
+    }
+    if(path.length===1&&path[0]==="bookings"&&req.method==="POST")return await publicBooking(req,client());
+    if(path[0]!=="admin")fail(404,"API route not found.");
+    const {sb,email}=await adminClient(req);
+    return await adminApi(req,sb,email,path.slice(1));
+  } catch(e) {
+    const status=Number((e as any)?.status)||500;
+    if(status>=500)console.error("site-api error",e);
+    return json({error:status>=500?"The request could not be completed.":(e as Error).message},status);
+  }
+});

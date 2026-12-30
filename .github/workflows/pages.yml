@@ -29,6 +29,7 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html _headers _site/
+          cp -R admin _site/admin
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
