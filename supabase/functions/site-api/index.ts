@@ -92,13 +92,35 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
     if(error)throw error;
     return json((data||[]).map((x:any)=>({...x,topics_json:JSON.stringify(x.topics_json||[]),person_name:x.people?.name||"",person_contact:x.people?.contact||"",people:undefined})));
   }
-  if (method === "GET" && ["people","notifications","services","projects","activity"].includes(resource)) {
+  if (method === "GET" && resource === "people") {
+    const [p,b] = await Promise.all([
+      sb.from("people").select("*").order("updated_at",{ascending:false}).limit(300),
+      sb.from("bookings").select("person_id,created_at").order("created_at",{ascending:false}).limit(3000)
+    ]);
+    if(p.error)throw p.error;if(b.error)throw b.error;
+    const stats=new Map();
+    for(const row of (b.data||[])){const x=stats.get(row.person_id)||{booking_count:0,last_booking:row.created_at};x.booking_count++;if(!x.last_booking||row.created_at>x.last_booking)x.last_booking=row.created_at;stats.set(row.person_id,x);}
+    return json((p.data||[]).map((x:any)=>({...x,...(stats.get(x.id)||{booking_count:0,last_booking:null})})));
+  }
+  if (method === "GET" && resource === "notifications") {
+    const {data,error}=await sb.from("notifications").select("*, bookings(booking_date,booking_time,status,people(name,contact))").order("created_at",{ascending:false}).limit(300);
+    if(error)throw error;
+    return json((data||[]).map((x:any)=>({...x,booking_date:x.bookings?.booking_date||"",booking_time:x.bookings?.booking_time||"",booking_status:x.bookings?.status||"",person_name:x.bookings?.people?.name||"",person_contact:x.bookings?.people?.contact||"",bookings:undefined})));
+  }
+  if (method === "GET" && ["services","projects","activity"].includes(resource)) {
     let q=sb.from(resource).select("*");
     if(resource==="services"||resource==="projects")q=q.order("sort_order").order("created_at");
     else q=q.order("created_at",{ascending:false});
-    const {data,error}=await q.limit(resource==="activity"?500:1000);
+    const {data,error}=await q.limit(resource==="activity"?200:1000);
     if(error)throw error;
     return json(data||[]);
+  }
+  if (resource === "people" && !itemId && method === "POST") {
+    const b=await parseBody(req),name=clean(b.name,100,true),contact=clean(b.contact,254,true),notes=clean(b.notes??"",1000);
+    const {data,error}=await sb.from("people").insert({name,contact,contact_key:contact.toLocaleLowerCase(),notes}).select("id").single();
+    if(error){if(error.code==="23505")fail(409,"A customer with these contact details already exists.");throw error;}
+    await activity(sb,email,"created","person",data.id,`Added contact: ${name}`);
+    return json({id:data.id},201);
   }
   if (resource === "people" && itemId && method === "PATCH") {
     const b=await parseBody(req), v:any={};
@@ -107,7 +129,13 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
     if("notes" in b)v.notes=clean(b.notes,2000);
     v.updated_at=new Date().toISOString();
     const {error}=await sb.from("people").update(v).eq("id",itemId);
-    if(error)throw error; await activity(sb,email,"updated","person",itemId,"Updated customer details"); return json({ok:true});
+    if(error)throw error;
+    if(v.name){
+      const {data:pending,error:pe}=await sb.from("notifications").select("id,language,bookings(booking_date,booking_time)").eq("status","pending");
+      if(pe)throw pe;
+      for(const n of (pending||[])){const booking=(n as any).bookings;if(booking){const message=n.language==="en"?`Hi ${v.name}, I received your appointment request for ${booking.booking_date} at ${booking.booking_time}. I will review the details and contact you to confirm. Fares`:`مرحباً ${v.name}، وصلني طلبك لموعد ${booking.booking_date} الساعة ${booking.booking_time}. سأراجع التفاصيل وأتواصل معك لتأكيد الموعد. فارس`;await sb.from("notifications").update({message}).eq("id",n.id);}}
+    }
+    await activity(sb,email,"updated","person",itemId,"Updated a contact"); return json({ok:true});
   }
   if (resource === "people" && itemId && method === "DELETE") {
     const {error}=await sb.from("people").delete().eq("id",itemId);
@@ -135,7 +163,7 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
   if(resource==="notifications"&&itemId&&method==="PATCH"){
     const b=await parseBody(req);if(b.status!=="sent")fail(400,"Only sent status is supported.");
     const {error}=await sb.from("notifications").update({status:"sent",sent_at:new Date().toISOString()}).eq("id",itemId);
-    if(error)throw error;await activity(sb,email,"updated","notification",itemId,"Marked notification as sent");return json({ok:true});
+    if(error)throw error;await activity(sb,email,"sent","notification",itemId,"Manually marked a WhatsApp message as sent");return json({ok:true});
   }
   if(["services","projects"].includes(resource)){
     const isService=resource==="services";
@@ -145,6 +173,8 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
       for(const k of fields)if(k in b)v[k]=k==="active"?Boolean(b[k]):(k==="sort_order"?Number(b[k]):clean(b[k],k.includes("description")||k.includes("deliverables")||k.includes("summary")||k.includes("features")||k.includes("audience")||k.includes("price_note")?1200:500)); 
       if(isService&&(!v.name_en||!v.name_ar))fail(400,"Service names are required.");
       if(!isService&&(!v.title||!v.category||!v.status))fail(400,"Project title, category and status are required.");
+      v.id=crypto.randomUUID();v.created_at=new Date().toISOString();v.updated_at=v.created_at;
+      if(v.sort_order===undefined)v.sort_order=0;if(v.active===undefined)v.active=true;
       const {data,error}=await sb.from(resource).insert(v).select("id").single();if(error)throw error;
       await activity(sb,email,"created",isService?"service":"project",data.id,"Created catalog item");return json({id:data.id},201);
     }
