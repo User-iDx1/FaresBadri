@@ -158,7 +158,7 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
     if(!b.person_id||!b.booking_date||!validTimes.includes(b.booking_time)||!topics.length||topics.some((x:string)=>!validTopics.includes(x)))fail(400,"Missing or invalid booking fields.");
     const {data:errorData,error}=await sb.from("bookings").insert({person_id:b.person_id,booking_date:b.booking_date,booking_time:b.booking_time,topics_json:topics,meeting_method:b.meeting_method,budget:b.budget||"",details:clean(b.details,1200,true),status:b.status||"new"}).select("id,people(name)").single();
     if(error){if(error.code==="23505")fail(409,"That time is already booked.");throw error;}
-    const name=(data as any)?.people?.name||"";
+    const name=(errorData as any)?.people?.name||"";
     const message=b.language==="en"?`Hi ${name}, I received your appointment request for ${b.booking_date} at ${b.booking_time}. I will review the details and contact you to confirm. Fares`:`مرحباً ${name}، تم تسجيل موعدك بتاريخ ${b.booking_date} الساعة ${b.booking_time}. إذا احتجت أي تعديل، أرسل لي رسالة. فارس`;
     const {error:notificationError}=await sb.from("notifications").insert({booking_id:errorData.id,message,status:"pending",language:b.language==="en"?"en":"ar"});
     if(notificationError)throw notificationError;
