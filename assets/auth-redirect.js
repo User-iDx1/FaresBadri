@@ -1,0 +1,1 @@
+(()=>{const p=new URLSearchParams(location.search);if(p.get("next")==="learn"){location.replace("/FaresBadri/learn/");}})();
