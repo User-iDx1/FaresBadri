@@ -29,6 +29,8 @@ jobs:
         run: |
           node --check assets/site.js
           node --check assets/admin.js
+          node --check assets/admin-platform.js
+          node --check assets/site-insights.js
       - name: Prepare site
         run: |
           mkdir -p _site
