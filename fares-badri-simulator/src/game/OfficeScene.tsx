@@ -1,7 +1,6 @@
 import { Component, type ReactNode } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
-import type { GroupProps } from "@react-three/fiber";
 
 type Agent={id:string;name:string;color:string;status:string;role:string};
 type Props={agents:Agent[];selected:string;onSelect:(id:string)=>void};
