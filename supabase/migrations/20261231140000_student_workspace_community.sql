@@ -89,7 +89,7 @@ as $$
 declare v_role text; v_user_id uuid; v_entitlement_id uuid; v_email text := lower(trim(p_email));
 begin
  v_role := public.current_team_role();
- if v_role not in ('owner','founder','admin','finance') then raise exception 'Not authorized to grant course access' using errcode='42501'; end if;
+ if v_role not in ('owner','founder','admin') then raise exception 'Not authorized to grant course access' using errcode='42501'; end if;
  if v_email is null or v_email !~ '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$' then raise exception 'Invalid student email' using errcode='22023'; end if;
  if p_expires_at is not null and p_expires_at <= now() then raise exception 'Expiry must be in the future' using errcode='22023'; end if;
  select id into v_user_id from auth.users where lower(email)=v_email and email_confirmed_at is not null limit 1;
