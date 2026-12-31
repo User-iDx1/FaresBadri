@@ -1,5 +1,5 @@
 #fares-react-enhancements{font-family:inherit}
-.fb-command-trigger{position:fixed;z-index:9;inset-inline-start:14px;bottom:14px;display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid #a99cff55;border-radius:12px;background:#10121beF;color:#f0f2f7;box-shadow:0 8px 28px #0005;cursor:pointer;font:600 12px/1.2 inherit;backdrop-filter:blur(14px)}
+.fb-command-trigger{position:fixed;z-index:9;inset-inline-start:14px;bottom:14px;display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid #a99cff55;border-radius:12px;background:#10121beF;color:#f0f2f7;box-shadow:0 8px 28px #0005;cursor:pointer;font:inherit;font-size:12px;font-weight:600;backdrop-filter:blur(14px)}
 .fb-command-trigger>span:first-child{font-size:20px;color:#45e3e9}
 .fb-command-trigger kbd,.fb-command-dialog kbd{padding:3px 6px;border:1px solid #ffffff25;border-radius:5px;background:#ffffff0b;color:#b9bfd0;font:11px/1.2 ui-monospace,monospace}
 .fb-command-backdrop{position:fixed;z-index:1000;inset:0;display:grid;place-items:start center;padding:12vh 14px 20px;background:#03040acc;backdrop-filter:blur(8px)}
