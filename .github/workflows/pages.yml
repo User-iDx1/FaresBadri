@@ -25,6 +25,15 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+      - name: Set up Node.js for the 3D simulator
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build Fares Badri 3D Simulator
+        working-directory: fares-badri-simulator
+        run: |
+          npm install
+          npm run build
       - name: Check JavaScript syntax
         run: |
           node --check assets/rooms.js
@@ -53,6 +62,7 @@ jobs:
           cp -R workspace _site/workspace
           cp -R simulator _site/simulator
           cp -R assets _site/assets
+          cp -R fares-badri-simulator/dist _site/fares-badri-simulator
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
