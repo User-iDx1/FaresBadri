@@ -118,8 +118,12 @@ grant select,insert,update,delete on public.community_blocks to authenticated;
 grant select,insert,update on public.community_profiles to authenticated;
 grant select,insert,delete on public.community_post_reactions to authenticated;
 grant select,insert,update on public.community_reports to authenticated;
-grant select,insert,update on public.community_direct_messages to authenticated;
-grant select,update on public.community_notifications to authenticated;
+grant select,insert on public.community_direct_messages to authenticated;
+revoke update on public.community_direct_messages from authenticated;
+grant update(read_at) on public.community_direct_messages to authenticated;
+grant select on public.community_notifications to authenticated;
+revoke update on public.community_notifications from authenticated;
+grant update(read_at) on public.community_notifications to authenticated;
 do $$ begin
  if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='community_post_reactions') then alter publication supabase_realtime add table public.community_post_reactions; end if;
  if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='community_notifications') then alter publication supabase_realtime add table public.community_notifications; end if;
