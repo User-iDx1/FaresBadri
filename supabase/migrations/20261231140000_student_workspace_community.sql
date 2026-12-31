@@ -108,3 +108,30 @@ returns uuid language sql security invoker set search_path = public, private
 as $$ select private.grant_course_access(p_email,p_course_id,p_expires_at); $$;
 revoke all on function public.admin_grant_course_access(text,uuid,timestamptz) from public,anon;
 grant execute on function public.admin_grant_course_access(text,uuid,timestamptz) to authenticated;
+
+create or replace function private.limit_community_posts()
+returns trigger language plpgsql security definer set search_path=pg_catalog,public,private,auth
+as $$
+declare n integer;
+begin
+ if auth.uid() is null or new.user_id<>auth.uid() then raise exception 'Invalid community author' using errcode='42501'; end if;
+ select count(*) into n from public.community_posts where user_id=new.user_id and created_at>now()-interval '1 hour';
+ if n>=10 then raise exception 'Post limit reached. Try again later.' using errcode='P0001'; end if;
+ return new;
+end $$;
+create or replace function private.limit_community_comments()
+returns trigger language plpgsql security definer set search_path=pg_catalog,public,private,auth
+as $$
+declare n integer;
+begin
+ if auth.uid() is null or new.user_id<>auth.uid() then raise exception 'Invalid community author' using errcode='42501'; end if;
+ select count(*) into n from public.community_comments where user_id=new.user_id and created_at>now()-interval '1 hour';
+ if n>=30 then raise exception 'Reply limit reached. Try again later.' using errcode='P0001'; end if;
+ return new;
+end $$;
+revoke all on function private.limit_community_posts() from public,anon,authenticated;
+revoke all on function private.limit_community_comments() from public,anon,authenticated;
+drop trigger if exists community_posts_rate_limit on public.community_posts;
+create trigger community_posts_rate_limit before insert on public.community_posts for each row execute function private.limit_community_posts();
+drop trigger if exists community_comments_rate_limit on public.community_comments;
+create trigger community_comments_rate_limit before insert on public.community_comments for each row execute function private.limit_community_comments();
