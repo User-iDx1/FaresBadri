@@ -5,7 +5,7 @@
     const $$=(selector,root=document)=>[...root.querySelectorAll(selector)];
     const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
     const dateTime=value=>value?new Date(value).toLocaleString("ar-JO",{dateStyle:"medium",timeStyle:"short"}):"—";
-    const statusNames={new:"جديد",confirmed:"مؤكد",completed:"مكتمل",cancelled:"ملغي",pending:"بانتظار الإرسال",sent:"تم الإرسال",active:"ظاهر بالموقع",inactive:"مخفي"};
+    const statusNames={new:"جديد",confirmed:"مؤكد",completed:"مكتمل",cancelled:"ملغي",pending:"بانتظار الإرسال",sent:"تم الإرسال",active:"ظاهر بالموقع",inactive:"مخفي",published:"منشور",draft:"مسودة"};
     const titles={overview:["الرئيسية","ملخص شامل لما يحدث في موقعك"],calendar:["التقويم والمواعيد","تابع مواعيدك وحجوزاتك القادمة"],bookings:["طلبات الحجز","راجع الطلبات وحدّث حالة كل موعد"],people:["العملاء","إدارة معلومات التواصل وسجل الحجوزات"],notifications:["الإشعارات","جهّز الرسائل وتابع حالة إرسالها يدوياً"],services:["الخدمات والأسعار","أدر الخدمات المنشورة على الموقع"],projects:["المشاريع","أدر المشاريع المعروضة في معرض الأعمال"],activity:["سجل النشاط","تاريخ التعديلات والإجراءات في لوحة الإدارة"],articles:["المقالات","اكتب واحفظ مسوداتك وانشرها على الموقع"]};
     const state={summary:{},bookings:[],people:[],notifications:[],services:[],projects:[],articles:[],activity:[],page:"overview",month:new Date(new Date().getFullYear(),new Date().getMonth(),1),filter:""};
     let toastTimer;
