@@ -49,7 +49,9 @@ jobs:
           cp -R academy _site/academy
           cp -R learn _site/learn
           cp -R ai-world _site/ai-world
-          cp -R rooms _site/\n          cp -R workspace _site/workspace\n          cp -R simulator _site/simulatorrooms
+          cp -R rooms _site/rooms
+          cp -R workspace _site/workspace
+          cp -R simulator _site/simulator
           cp -R assets _site/assets
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
