@@ -1,48 +1,39 @@
-import { useRef, useState } from "react";
-import { useGameStore } from "./store/gameStore";
-import GameCanvas from "./game/GameCanvas";
-import HUD from "./components/HUD";
-import Missions from "./components/Missions";
-import MobileControls from "./components/MobileControls";
-
-export default function App() {
-  const [missionsOpen, setMissionsOpen] = useState(false);
-  const [mobileMove, setMobileMove] = useState({ x: 0, y: 0 });
-  const [hasExplored, setHasExplored] = useState(false);
-  const startPosition = useRef<{ x: number; z: number } | null>(null);
-  const reset = useGameStore((state) => state.reset);
-  const recordExplore = useGameStore((state) => state.recordExplore);
-  const performActivity = useGameStore((state) => state.performActivity);
-  const rest = useGameStore((state) => state.rest);
-  const energy = useGameStore((state) => state.stats.energy);
-
-  const handlePosition = (x: number, z: number) => {
-    if (!startPosition.current) startPosition.current = { x, z };
-    const start = startPosition.current;
-    if (!hasExplored && Math.hypot(x - start.x, z - start.z) >= 12) {
-      setHasExplored(true);
-      recordExplore();
-    }
-  };
-
-  return (
-    <main className="game-shell">
-      <GameCanvas mobileMove={mobileMove} onPosition={handlePosition} />
-      <HUD onMissions={() => setMissionsOpen(true)} onReset={() => {
-        if (window.confirm("Reset your local save and start a new game?")) {
-          startPosition.current = null;
-          setHasExplored(false);
-          reset();
-        }
-      }} />
-      <div className="crosshair"><i /><i /></div>
-      <div className="world-label"><span>01</span> CITY CENTER <small>AMMAN / JORDAN</small></div>
-      <MobileControls onMove={setMobileMove} />
-      <button className="interact-button" onClick={energy < 15 ? rest : performActivity}>
-        {energy < 15 ? "REST +35 ENERGY" : "CREATE CONTENT"}
-      </button>
-      {missionsOpen && <Missions onClose={() => setMissionsOpen(false)} />}
-      <div className="build-tag">EARLY ACCESS <b>V0.2.0</b></div>
-    </main>
-  );
-}
+import {useEffect,useMemo,useState} from "react";
+import type {CSSProperties,ReactNode} from "react";
+import {Activity,Bot,BrainCircuit,CheckCircle2,ChevronRight,CirclePause,CirclePlay,LayoutDashboard,ListTodo,Plus,Search,ShieldCheck,Sparkles,Settings2,Workflow,X} from "lucide-react";
+import OfficeScene from "./game/OfficeScene";
+type Status="working"|"idle"|"paused"|"review";
+type Agent={id:string;name:string;role:string;dept:string;color:string;status:Status;task:string;completed:number;efficiency:number};
+type Task={id:number;title:string;agent:string;status:"In progress"|"Completed"|"Queued";time:string};
+const agents0:Agent[]=[
+{id:"A-01",name:"NOVA",role:"Executive Assistant",dept:"Operations",color:"#9b7cff",status:"working",task:"Organizing today's priorities",completed:28,efficiency:96},
+{id:"A-02",name:"ATLAS",role:"Lead Developer",dept:"Development",color:"#55b9ff",status:"working",task:"Reviewing application architecture",completed:41,efficiency:93},
+{id:"A-03",name:"SAGE",role:"Research Analyst",dept:"Research",color:"#54d6b0",status:"review",task:"Preparing market intelligence report",completed:19,efficiency:91},
+{id:"A-04",name:"PIXEL",role:"Creative Director",dept:"Creative",color:"#ffad68",status:"idle",task:"Waiting for a creative brief",completed:34,efficiency:98},
+{id:"A-05",name:"ECHO",role:"Growth Strategist",dept:"Marketing",color:"#f17fae",status:"working",task:"Building a content growth plan",completed:23,efficiency:89},
+{id:"A-06",name:"GUARD",role:"Quality & Security",dept:"Quality",color:"#e7d16b",status:"paused",task:"Security checklist completed",completed:16,efficiency:99}];
+const tasks0:Task[]=[{id:1,title:"Daily operations briefing",agent:"NOVA",status:"In progress",time:"Just now"},{id:2,title:"Audit dashboard components",agent:"ATLAS",status:"In progress",time:"4 min ago"},{id:3,title:"Competitor research summary",agent:"SAGE",status:"Completed",time:"12 min ago"},{id:4,title:"Prepare social content concepts",agent:"ECHO",status:"Queued",time:"Waiting"}];
+const key="fares-ai-office-v1";
+function load(){try{return JSON.parse(localStorage.getItem(key)||"{}")}catch{return {}}}
+export default function App(){
+const saved=useMemo(load,[]);
+const [agents,setAgents]=useState<Agent[]>(saved.agents??agents0),[tasks,setTasks]=useState<Task[]>(saved.tasks??tasks0),[selected,setSelected]=useState("A-01"),[tab,setTab]=useState("overview"),[search,setSearch]=useState(""),[command,setCommand]=useState(""),[logs,setLogs]=useState<string[]>(saved.logs??["NOVA initialized the operations workspace","SAGE completed competitor research","ATLAS started an architecture review","All office systems are operational"]),[modal,setModal]=useState(false);
+useEffect(()=>{localStorage.setItem(key,JSON.stringify({agents,tasks,logs}))},[agents,tasks,logs]);
+const current=agents.find(a=>a.id===selected)??agents[0],active=agents.filter(a=>a.status==="working").length,done=tasks.filter(t=>t.status==="Completed").length;
+const filtered=agents.filter(a=>(a.name+a.role+a.dept).toLowerCase().includes(search.toLowerCase()));
+const log=(s:string)=>setLogs(old=>[s,...old].slice(0,30));
+const toggle=(id:string)=>setAgents(old=>old.map(a=>{if(a.id!==id)return a;const status=a.status==="working"?"paused":"working";log(a.name+" "+(status==="working"?"resumed":"paused"));return {...a,status}}));
+const assign=()=>{if(!command.trim())return;setAgents(old=>old.map(a=>a.id===selected?{...a,status:"working",task:command.trim()}:a));setTasks(old=>[{id:Date.now(),title:command.trim(),agent:current.name,status:"In progress",time:"Just now"},...old]);log("Task assigned to "+current.name+": "+command.trim());setCommand("");setModal(false)};
+const addAgent=()=>{const n=agents.length+1;const a:Agent={id:"A-"+String(n).padStart(2,"0"),name:["ORBIT","LYNX","MINT","KAI"][n%4],role:"Workflow Specialist",dept:"Operations",color:"#a88bff",status:"idle",task:"Waiting for assignment",completed:0,efficiency:90};setAgents(old=>[...old,a]);setSelected(a.id);log(a.name+" joined the team")};
+const finish=(id:number)=>{const t=tasks.find(x=>x.id===id);if(!t)return;setTasks(old=>old.map(x=>x.id===id?{...x,status:"Completed"}:x));setAgents(old=>old.map(a=>a.name===t.agent?{...a,status:"idle",completed:a.completed+1,task:"Waiting for next assignment"}:a));log("Task completed: "+t.title)};
+return <main className="office-app"><aside className="sidebar"><div className="brand"><div className="brand-icon">FB</div><div><b>FARES BADRI</b><small>AI OPERATIONS HQ</small></div></div><div className="workspace-tag">WORKSPACE <span>2027</span></div><nav>{[{id:"overview",label:"Overview",icon:LayoutDashboard},{id:"agents",label:"AI Agents",icon:Bot},{id:"tasks",label:"Task Center",icon:ListTodo},{id:"activity",label:"Activity Log",icon:Activity}].map(x=><button key={x.id} className={tab===x.id?"nav-item active":"nav-item"} onClick={()=>setTab(x.id)}><x.icon size={17}/>{x.label}{x.id==="agents"&&<em>{agents.length}</em>}</button>)}</nav><div className="sidebar-bottom"><div className="secure"><ShieldCheck size={16}/><div><b>Workspace protected</b><small>Local demo environment</small></div></div><div className="profile"><div className="avatar">F</div><div><b>Fares Badri</b><small>Founder / Administrator</small></div><Settings2 size={16}/></div></div></aside>
+<section className="main-area"><header className="header"><div><div className="breadcrumb">WORKSPACE <ChevronRight size={13}/> {tab.toUpperCase()}</div><h1>{tab==="overview"?"Command Center":tab==="agents"?"AI Agent Directory":tab==="tasks"?"Task Center":"Activity Log"}</h1></div><div className="header-right"><div className="system-pill"><i/> SYSTEMS ONLINE</div><button className="primary-btn" onClick={()=>setModal(true)}><Plus size={16}/> Assign task</button></div></header>
+{tab==="overview"&&<div className="content"><div className="welcome"><div><span className="eyebrow"><Sparkles size={13}/> YOUR AI COMPANY, ONE WORKSPACE</span><h2>Good to see you, Fares.</h2><p>Your agents are working across the office. Here's the operational overview.</p></div><div className="welcome-mark"><BrainCircuit size={42}/></div></div><div className="metric-grid"><Metric icon={<Bot/>} label="TOTAL AGENTS" value={agents.length} detail="Registered in workspace"/><Metric icon={<Activity/>} label="ACTIVE NOW" value={active} detail="Currently executing tasks"/><Metric icon={<CheckCircle2/>} label="TASKS COMPLETED" value={done} detail="Tracked in this session"/><Metric icon={<Workflow/>} label="AVG. EFFICIENCY" value={Math.round(agents.reduce((n,a)=>n+a.efficiency,0)/agents.length)+"%"} detail="Agent performance score"/></div><div className="section-heading"><div><h3>Office floor</h3><p>Interactive 3D view · Tap an agent station to inspect</p></div><span className="live-label"><i/> LIVE VIEW</span></div><div className="office-frame"><OfficeScene agents={agents} selected={selected} onSelect={setSelected}/><div className="scene-tip">DRAG TO ROTATE <span>·</span> PINCH TO ZOOM <span>·</span> TAP A DESK</div><div className="scene-title"><b>F.B. OPERATIONS FLOOR</b><small>HEADQUARTERS / LEVEL 01</small></div></div><div className="lower-grid"><div className="panel"><PanelHead title="Agent activity" sub="Current team status" action="View all" onClick={()=>setTab("agents")}/>{agents.slice(0,5).map(a=><AgentRow key={a.id} a={a} selected={selected===a.id} onClick={()=>{setSelected(a.id);setTab("agents")}}/>)}</div><div className="panel"><PanelHead title="Recent activity" sub="Latest workspace events" action="View log" onClick={()=>setTab("activity")}/>{logs.slice(0,5).map((l,i)=><div className="activity-row" key={i}><span className="activity-dot"/><div>{l}<small>{i===0?"Just now":i*3+" min ago"}</small></div></div>)}</div></div></div>}
+{tab==="agents"&&<div className="content"><div className="toolbar"><div className="searchbox"><Search size={16}/><input placeholder="Search agents, roles, departments..." value={search} onChange={e=>setSearch(e.target.value)}/></div><button className="primary-btn" onClick={addAgent}><Plus size={16}/> Add agent</button></div><div className="agent-grid">{filtered.map(a=><div className={selected===a.id?"agent-card chosen":"agent-card"} key={a.id} onClick={()=>setSelected(a.id)}><AgentRow a={a} selected={selected===a.id} onClick={()=>setSelected(a.id)}/><div className="agent-task"><small>CURRENT ASSIGNMENT</small><p>{a.task}</p></div><div className="agent-card-foot"><span>{a.efficiency}% efficiency</span><button onClick={e=>{e.stopPropagation();toggle(a.id)}}>{a.status==="working"?<><CirclePause size={14}/> Pause</>:<><CirclePlay size={14}/> Start</>}</button></div></div>)}</div><div className="panel detail-panel"><PanelHead title={current.name+" · Agent details"} sub={current.role+" / "+current.dept} action="Assign task" onClick={()=>setModal(true)}/><div className="detail-stats"><span><b>{current.completed}</b><small>Completed tasks</small></span><span><b>{current.efficiency}%</b><small>Efficiency</small></span><span><b>{current.status}</b><small>Current status</small></span></div></div></div>}
+{tab==="tasks"&&<div className="content"><div className="toolbar"><p className="muted">Assign work, track execution, and review completed tasks.</p><button className="primary-btn" onClick={()=>setModal(true)}><Plus size={16}/> New task</button></div><div className="panel task-panel"><PanelHead title="All tasks" sub={tasks.length+" tasks in this workspace"}/>{tasks.map(t=><div className="task-row" key={t.id}><div className="task-icon"><Workflow size={17}/></div><div className="task-main"><b>{t.title}</b><small>Assigned to {t.agent} · {t.time}</small></div><span className={"task-status "+t.status.toLowerCase().replace(" ","-")}>{t.status}</span>{t.status!=="Completed"&&<button className="complete-btn" onClick={()=>finish(t.id)}>Mark complete</button>}</div>)}</div></div>}
+{tab==="activity"&&<div className="content"><div className="panel"><PanelHead title="Workspace event stream" sub="Recent actions recorded by the simulator" action="Clear log" onClick={()=>setLogs([])}/>{logs.map((l,i)=><div className="activity-row large" key={i}><span className="activity-dot"/><div>{l}<small>{i===0?"Just now":i*3+" minutes ago"}</small></div></div>)}</div></div>}
+<footer>FARES BADRI AI OFFICE SIMULATOR <span>·</span> 2027 <span>·</span> DEMO MODE</footer></section>
+{modal&&<div className="modal-shade" onClick={()=>setModal(false)}><div className="command-modal" onClick={e=>e.stopPropagation()}><div className="panel-head"><div><span className="eyebrow">TASK ORCHESTRATION</span><h3>Assign a new task</h3><p>Give an instruction to one of your simulated agents.</p></div><button className="close-btn" onClick={()=>setModal(false)}><X size={18}/></button></div><label>SELECT AGENT</label><select value={selected} onChange={e=>setSelected(e.target.value)}>{agents.map(a=><option key={a.id} value={a.id}>{a.name} — {a.role}</option>)}</select><label>INSTRUCTION</label><textarea autoFocus placeholder="Example: Research 5 content ideas about AI tools and prepare a short report..." value={command} onChange={e=>setCommand(e.target.value)}/><div className="modal-note">Demo mode: tasks are tracked locally. No external AI service is connected yet.</div><button className="primary-btn full" onClick={assign} disabled={!command.trim()}>Assign to {current.name} <ChevronRight size={16}/></button></div></div>}</main>}
+function Metric({icon,label,value,detail}:{icon:ReactNode;label:string;value:string|number;detail:string}){return <div className="metric"><div className="metric-top"><span>{icon}</span><small>{label}</small></div><strong>{value}</strong><p>{detail}</p></div>}
+function PanelHead({title,sub,action,onClick}:{title:string;sub:string;action?:string;onClick?:()=>void}){return <div className="panel-head"><div><h3>{title}</h3><p>{sub}</p></div>{action&&<button className="text-btn" onClick={onClick}>{action} <ChevronRight size={14}/></button>}</div>}
+function AgentRow({a,selected,onClick}:{a:Agent;selected:boolean;onClick:()=>void}){return <button className={selected?"agent-row selected":"agent-row"} onClick={onClick}><span className="agent-avatar" style={{"--agent":a.color} as CSSProperties}>{a.name.slice(0,2)}</span><span className="agent-info"><b>{a.name}</b><small>{a.role}</small></span><span className={"status "+a.status}><i/>{a.status}</span></button>}
