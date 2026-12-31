@@ -30,7 +30,7 @@ const SUPABASE_URL="https://cctfavuavrbhgmlgtahg.supabase.co";
 const SUPABASE_KEY="sb_publishable_hjpAeJNedMGWkRAVQh3Ugg_Wy757Ydk";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const gate=document.querySelector("#gate"),gateMsg=document.querySelector("#gateMsg");
-document.querySelector("#login").onclick=async()=>{const {error}=await sb.auth.signInWithOAuth({provider:"github",options:{redirectTo:location.origin+location.pathname}});if(error)gateMsg.textContent=error.message;};
+document.querySelector("#login").onclick=async()=>{const {error}=await sb.auth.signInWithOAuth({provider:"github",options:{redirectTo:location.origin+"/FaresBadri/admin/"}});if(error)gateMsg.textContent=error.message;};
 document.querySelector("#logout").onclick=async()=>{await sb.auth.signOut();location.reload();};
 async function access(){const {data:{session},error}=await sb.auth.getSession();if(error||!session){gateMsg.textContent="سجّل الدخول للمتابعة.";return false;}await sb.rpc("accept_team_invitation");const {data:role,error:roleError}=await sb.rpc("current_team_role");if(roleError||!role){gateMsg.textContent="هذا الحساب غير مضاف إلى فريق الموقع. استخدم حساباً مصرحاً به.";return false;}gate.hidden=true;document.querySelector("#logout").hidden=false;return true;}
 const departments=[
