@@ -348,6 +348,19 @@ Deno.serve(async (req: Request) => {
       const [s,p]=await Promise.all([sb.from("services").select("*").eq("active",true).order("sort_order"),sb.from("projects").select("*").eq("active",true).order("sort_order")]);
       if(s.error)throw s.error;if(p.error)throw p.error;return json({services:s.data||[],projects:p.data||[]});
     }
+    if(path[0]==="public"&&path[1]==="academy"&&req.method==="GET"){
+      const sb=client();
+      const {data:courses,error}=await sb.from("courses").select("id,slug,title_ar,title_en,subtitle_ar,subtitle_en,description_ar,description_en,category,level,access_type,price_minor,currency,cover_image_url,estimated_minutes,published_at").eq("status","published").order("published_at",{ascending:false}).limit(200);
+      if(error)throw error;
+      const ids=(courses||[]).map((x:any)=>x.id);
+      if(!ids.length)return json([]);
+      const {data:sections,error:se}=await sb.from("course_sections").select("id,course_id,title_ar,title_en,description_ar,description_en,sort_order").in("course_id",ids).order("sort_order");
+      if(se)throw se;
+      const sectionIds=(sections||[]).map((x:any)=>x.id);
+      const {data:lessons,error:le}=sectionIds.length?await sb.from("course_lessons").select("id,section_id,title_ar,title_en,summary_ar,summary_en,lesson_type,duration_seconds,is_preview,sort_order").in("section_id",sectionIds).eq("status","published").order("sort_order"):{data:[],error:null};
+      if(le)throw le;
+      return json((courses||[]).map((c:any)=>({...c,sections:(sections||[]).filter((s:any)=>s.course_id===c.id).map((s:any)=>({...s,lessons:(lessons||[]).filter((l:any)=>l.section_id===s.id)}))})));
+    }
     if(path.length===1&&path[0]==="bookings"&&req.method==="POST")return await publicBooking(req,client());
     if(path[0]!=="admin")fail(404,"API route not found.");
     const {sb,email}=await adminClient(req);
