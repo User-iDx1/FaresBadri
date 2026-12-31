@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+
+Sitemap: https://user-idx1.github.io/FaresBadri/sitemap.xml
