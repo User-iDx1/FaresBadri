@@ -1,0 +1,25 @@
+name: Validate platform suite
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check JavaScript syntax
+        run: |
+          node --check assets/site.js
+          node --check assets/admin.js
+          node --check assets/admin-platform.js
+          node --check assets/site-insights.js
+      - name: Check required platform files
+        run: |
+          test -s supabase/functions/site-control/index.ts
+          test -s migrations/0003_platform_suite.sql
+          test -s migrations/0004_fix_newsletter_email_validation.sql
+          grep -q "site-control.js" index.html || grep -q "site-insights.js" index.html
+          grep -q "admin-platform.js" admin/index.html
