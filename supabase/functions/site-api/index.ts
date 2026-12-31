@@ -229,6 +229,107 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
       await activity(sb,email,"deleted",isService?"service":"project",itemId,"Deleted catalog item");return json({ok:true});
     }
   }
+  if (resource === "academy" && method === "GET" && !itemId) {
+    const {data,error}=await sb.from("courses").select("*").order("updated_at",{ascending:false}).limit(500);
+    if(error)throw error;
+    const ids=(data||[]).map((x:any)=>x.id);
+    const [sections,lessons]=ids.length?await Promise.all([
+      sb.from("course_sections").select("id,course_id").in("course_id",ids).order("sort_order"),
+      sb.from("course_lessons").select("id,section_id").limit(5000)
+    ]):[{data:[],error:null},{data:[],error:null}];
+    if(sections.error)throw sections.error;if(lessons.error)throw lessons.error;
+    const sectionRows=sections.data||[], lessonRows=lessons.data||[];
+    return json((data||[]).map((course:any)=>{const own=sectionRows.filter((s:any)=>s.course_id===course.id);const ids2=new Set(own.map((s:any)=>s.id));return {...course,section_count:own.length,lesson_count:lessonRows.filter((l:any)=>ids2.has(l.section_id)).length};}));
+  }
+  if(resource==="academy" && itemId && method==="GET"){
+    const {data:course,error}=await sb.from("courses").select("*").eq("id",itemId).single();if(error)throw error;
+    const {data:sections,error:se}=await sb.from("course_sections").select("*").eq("course_id",itemId).order("sort_order");if(se)throw se;
+    const sectionIds=(sections||[]).map((x:any)=>x.id);
+    const {data:lessons,error:le}=sectionIds.length?await sb.from("course_lessons").select("*").in("section_id",sectionIds).order("sort_order"):{data:[],error:null};if(le)throw le;
+    return json({...course,sections:(sections||[]).map((s:any)=>({...s,lessons:(lessons||[]).filter((l:any)=>l.section_id===s.id)}))});
+  }
+  if(resource==="academy" && !itemId && method==="POST"){
+    const b=await parseBody(req),v:any={};
+    for(const k of ["slug","title_ar","title_en"])v[k]=clean(b[k],k==="slug"?120:180,true);
+    if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v.slug))fail(400,"Use a lowercase URL slug with letters, numbers and hyphens.");
+    for(const k of ["subtitle_ar","subtitle_en"])v[k]=clean(b[k]??"",240);
+    for(const k of ["description_ar","description_en"])v[k]=clean(b[k]??"",7000);
+    v.category=clean(b.category??"general",80)||"general";
+    v.level=["beginner","intermediate","advanced","all"].includes(b.level)?b.level:"all";
+    v.access_type=["free","one_time","subscription"].includes(b.access_type)?b.access_type:"free";
+    v.price_minor=Number.isInteger(b.price_minor)&&b.price_minor>=0?b.price_minor:0;
+    v.currency=/^[A-Z]{3}$/.test(String(b.currency||"JOD"))?String(b.currency||"JOD"):"JOD";
+    v.estimated_minutes=Number.isInteger(b.estimated_minutes)&&b.estimated_minutes>=0?b.estimated_minutes:0;
+    v.status=["draft","published","archived"].includes(b.status)?b.status:"draft";
+    v.cover_image_url=clean(b.cover_image_url??"",1000);
+    v.instructor_email=clean(b.instructor_email??"",254)||null;
+    if(v.status==="published")v.published_at=new Date().toISOString();
+    const {data,error}=await sb.from("courses").insert(v).select("id").single();
+    if(error){if(error.code==="23505")fail(409,"This course slug is already used.");throw error;}
+    await activity(sb,email,"created","course",data.id,"Created course: "+v.title_en);return json({id:data.id},201);
+  }
+  if(resource==="academy" && itemId && method==="PATCH"){
+    const b=await parseBody(req),v:any={};
+    for(const k of ["slug","title_ar","title_en"])if(k in b){v[k]=clean(b[k],k==="slug"?120:180,true);if(k==="slug"&&!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v[k]))fail(400,"Invalid course slug.");}
+    for(const k of ["subtitle_ar","subtitle_en"])if(k in b)v[k]=clean(b[k],240);
+    for(const k of ["description_ar","description_en"])if(k in b)v[k]=clean(b[k],7000);
+    if("category" in b)v.category=clean(b.category,80);
+    if("level" in b){if(!["beginner","intermediate","advanced","all"].includes(b.level))fail(400,"Invalid course level.");v.level=b.level;}
+    if("access_type" in b){if(!["free","one_time","subscription"].includes(b.access_type))fail(400,"Invalid access type.");v.access_type=b.access_type;}
+    if("price_minor" in b){if(!Number.isInteger(b.price_minor)||b.price_minor<0)fail(400,"Invalid price.");v.price_minor=b.price_minor;}
+    if("currency" in b){if(!/^[A-Z]{3}$/.test(b.currency))fail(400,"Invalid currency.");v.currency=b.currency;}
+    if("estimated_minutes" in b){if(!Number.isInteger(b.estimated_minutes)||b.estimated_minutes<0)fail(400,"Invalid duration.");v.estimated_minutes=b.estimated_minutes;}
+    if("status" in b){if(!["draft","published","archived"].includes(b.status))fail(400,"Invalid status.");v.status=b.status;if(b.status==="published")v.published_at=new Date().toISOString();}
+    if("cover_image_url" in b)v.cover_image_url=clean(b.cover_image_url,1000);
+    if("instructor_email" in b)v.instructor_email=clean(b.instructor_email,254)||null;
+    v.updated_at=new Date().toISOString();
+    const {error}=await sb.from("courses").update(v).eq("id",itemId);
+    if(error){if(error.code==="23505")fail(409,"This course slug is already used.");throw error;}
+    await activity(sb,email,"updated","course",itemId,"Updated course");return json({ok:true});
+  }
+  if(resource==="academy" && itemId && method==="DELETE"){
+    const {error}=await sb.from("courses").delete().eq("id",itemId);if(error)throw error;
+    await activity(sb,email,"deleted","course",itemId,"Deleted course");return json({ok:true});
+  }
+  if(resource==="academy-sections" && method==="POST"){
+    const b=await parseBody(req);
+    const {data,error}=await sb.from("course_sections").insert({course_id:clean(b.course_id,64,true),title_ar:clean(b.title_ar,180,true),title_en:clean(b.title_en,180,true),description_ar:clean(b.description_ar??"",1500),description_en:clean(b.description_en??"",1500),sort_order:Number.isInteger(b.sort_order)?b.sort_order:0}).select("id").single();
+    if(error)throw error;await activity(sb,email,"created","course_section",data.id,"Created course section");return json({id:data.id},201);
+  }
+  if(resource==="academy-sections" && itemId && method==="PATCH"){
+    const b=await parseBody(req),v:any={updated_at:new Date().toISOString()};
+    for(const k of ["title_ar","title_en"])if(k in b)v[k]=clean(b[k],180,true);
+    for(const k of ["description_ar","description_en"])if(k in b)v[k]=clean(b[k],1500);
+    if("sort_order" in b){if(!Number.isInteger(b.sort_order))fail(400,"Invalid order.");v.sort_order=b.sort_order;}
+    const {error}=await sb.from("course_sections").update(v).eq("id",itemId);if(error)throw error;
+    await activity(sb,email,"updated","course_section",itemId,"Updated course section");return json({ok:true});
+  }
+  if(resource==="academy-sections" && itemId && method==="DELETE"){
+    const {error}=await sb.from("course_sections").delete().eq("id",itemId);if(error)throw error;
+    await activity(sb,email,"deleted","course_section",itemId,"Deleted course section");return json({ok:true});
+  }
+  if(resource==="academy-lessons" && method==="POST"){
+    const b=await parseBody(req),content=b.content&&typeof b.content==="object"&&!Array.isArray(b.content)?b.content:{};
+    if(JSON.stringify(content).length>9000)fail(413,"Lesson content is too large.");
+    const {data,error}=await sb.from("course_lessons").insert({section_id:clean(b.section_id,64,true),title_ar:clean(b.title_ar,180,true),title_en:clean(b.title_en,180,true),summary_ar:clean(b.summary_ar??"",800),summary_en:clean(b.summary_en??"",800),lesson_type:["video","text","resource","quiz","assignment"].includes(b.lesson_type)?b.lesson_type:"text",content,is_preview:b.is_preview===true,duration_seconds:Number.isInteger(b.duration_seconds)&&b.duration_seconds>=0?b.duration_seconds:0,sort_order:Number.isInteger(b.sort_order)?b.sort_order:0,status:b.status==="published"?"published":"draft"}).select("id").single();
+    if(error)throw error;await activity(sb,email,"created","course_lesson",data.id,"Created course lesson");return json({id:data.id},201);
+  }
+  if(resource==="academy-lessons" && itemId && method==="PATCH"){
+    const b=await parseBody(req),v:any={updated_at:new Date().toISOString()};
+    for(const k of ["title_ar","title_en"])if(k in b)v[k]=clean(b[k],180,true);
+    for(const k of ["summary_ar","summary_en"])if(k in b)v[k]=clean(b[k],800);
+    if("lesson_type" in b){if(!["video","text","resource","quiz","assignment"].includes(b.lesson_type))fail(400,"Invalid lesson type.");v.lesson_type=b.lesson_type;}
+    if("content" in b){if(!b.content||typeof b.content!=="object"||Array.isArray(b.content)||JSON.stringify(b.content).length>9000)fail(400,"Invalid lesson content.");v.content=b.content;}
+    if("is_preview" in b)v.is_preview=b.is_preview===true;
+    for(const k of ["duration_seconds","sort_order"])if(k in b){if(!Number.isInteger(b[k])||b[k]<0)fail(400,"Invalid lesson number.");v[k]=b[k];}
+    if("status" in b){if(!["draft","published"].includes(b.status))fail(400,"Invalid lesson status.");v.status=b.status;}
+    const {error}=await sb.from("course_lessons").update(v).eq("id",itemId);if(error)throw error;
+    await activity(sb,email,"updated","course_lesson",itemId,"Updated course lesson");return json({ok:true});
+  }
+  if(resource==="academy-lessons" && itemId && method==="DELETE"){
+    const {error}=await sb.from("course_lessons").delete().eq("id",itemId);if(error)throw error;
+    await activity(sb,email,"deleted","course_lesson",itemId,"Deleted course lesson");return json({ok:true});
+  }
   fail(404,"API route not found.");
 }
 Deno.serve(async (req: Request) => {
@@ -246,6 +347,19 @@ Deno.serve(async (req: Request) => {
       const sb=client();
       const [s,p]=await Promise.all([sb.from("services").select("*").eq("active",true).order("sort_order"),sb.from("projects").select("*").eq("active",true).order("sort_order")]);
       if(s.error)throw s.error;if(p.error)throw p.error;return json({services:s.data||[],projects:p.data||[]});
+    }
+    if(path[0]==="public"&&path[1]==="academy"&&req.method==="GET"){
+      const sb=client();
+      const {data:courses,error}=await sb.from("courses").select("id,slug,title_ar,title_en,subtitle_ar,subtitle_en,description_ar,description_en,category,level,access_type,price_minor,currency,cover_image_url,estimated_minutes,published_at").eq("status","published").order("published_at",{ascending:false}).limit(200);
+      if(error)throw error;
+      const ids=(courses||[]).map((x:any)=>x.id);
+      if(!ids.length)return json([]);
+      const {data:sections,error:se}=await sb.from("course_sections").select("id,course_id,title_ar,title_en,description_ar,description_en,sort_order").in("course_id",ids).order("sort_order");
+      if(se)throw se;
+      const sectionIds=(sections||[]).map((x:any)=>x.id);
+      const {data:lessons,error:le}=sectionIds.length?await sb.from("course_lessons").select("id,section_id,title_ar,title_en,summary_ar,summary_en,lesson_type,duration_seconds,is_preview,sort_order").in("section_id",sectionIds).eq("status","published").order("sort_order"):{data:[],error:null};
+      if(le)throw le;
+      return json((courses||[]).map((c:any)=>({...c,sections:(sections||[]).filter((s:any)=>s.course_id===c.id).map((s:any)=>({...s,lessons:(lessons||[]).filter((l:any)=>l.section_id===s.id)}))})));
     }
     if(path.length===1&&path[0]==="bookings"&&req.method==="POST")return await publicBooking(req,client());
     if(path[0]!=="admin")fail(404,"API route not found.");
