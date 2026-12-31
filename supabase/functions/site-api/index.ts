@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const URL = Deno.env.get("SUPABASE_URL")!;
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const ALLOWED_ORIGIN = "https://user-idx1.github.io";
 const cors = {
@@ -27,7 +27,7 @@ const parseBody = async (req: Request) => {
   try { const v = JSON.parse(raw); if (!v || Array.isArray(v) || typeof v !== "object") throw 0; return v as Record<string, any>; }
   catch { fail(400, "Invalid JSON body."); }
 };
-const client = (token?: string) => createClient(URL, KEY, {
+const client = (token?: string) => createClient(SUPABASE_URL, KEY, {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   global: token ? { headers: { Authorization: `Bearer ${token}` } } : undefined,
 });
