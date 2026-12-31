@@ -81,3 +81,30 @@ begin
   execute 'alter publication supabase_realtime add table public.community_comments';
  end if;
 end $$;
+
+create or replace function private.grant_course_access(p_email text,p_course_id uuid,p_expires_at timestamptz default null)
+returns uuid language plpgsql security definer
+set search_path = pg_catalog, public, private, auth
+as $$
+declare v_role text; v_user_id uuid; v_entitlement_id uuid; v_email text := lower(trim(p_email));
+begin
+ v_role := public.current_team_role();
+ if v_role not in ('owner','founder','admin','finance') then raise exception 'Not authorized to grant course access' using errcode='42501'; end if;
+ if v_email is null or v_email !~ '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$' then raise exception 'Invalid student email' using errcode='22023'; end if;
+ if p_expires_at is not null and p_expires_at <= now() then raise exception 'Expiry must be in the future' using errcode='22023'; end if;
+ select id into v_user_id from auth.users where lower(email)=v_email and email_confirmed_at is not null limit 1;
+ if v_user_id is null then raise exception 'No confirmed account exists for this email' using errcode='P0002'; end if;
+ if not exists(select 1 from public.courses where id=p_course_id and status='published') then raise exception 'Published course not found' using errcode='P0002'; end if;
+ insert into public.course_entitlements(user_id,course_id,source,active,starts_at,expires_at,granted_by) values(v_user_id,p_course_id,'manual',true,now(),p_expires_at,auth.uid()) returning id into v_entitlement_id;
+ insert into public.course_enrollments(user_id,course_id,status,enrolled_at) values(v_user_id,p_course_id,'active',now()) on conflict(user_id,course_id) do update set status='active',completed_at=null;
+ insert into public.platform_audit_log(actor_user_id,actor_email,action,resource_type,resource_id,details)
+ values(auth.uid(),coalesce((select email from auth.users where id=auth.uid()),''),'grant','course_entitlement',v_entitlement_id::text,jsonb_build_object('student_email',v_email,'course_id',p_course_id,'expires_at',p_expires_at));
+ return v_entitlement_id;
+end $$;
+revoke all on function private.grant_course_access(text,uuid,timestamptz) from public,anon;
+grant execute on function private.grant_course_access(text,uuid,timestamptz) to authenticated;
+create or replace function public.admin_grant_course_access(p_email text,p_course_id uuid,p_expires_at timestamptz default null)
+returns uuid language sql security invoker set search_path = public, private
+as $$ select private.grant_course_access(p_email,p_course_id,p_expires_at); $$;
+revoke all on function public.admin_grant_course_access(text,uuid,timestamptz) from public,anon;
+grant execute on function public.admin_grant_course_access(text,uuid,timestamptz) to authenticated;
