@@ -1,0 +1,2 @@
+export type GameStats = { cash:number; followers:number; reputation:number; energy:number; level:number; xp:number; day:number };
+export type Mission = { id:string; title:string; description:string; reward:number; xp:number; done:boolean };
