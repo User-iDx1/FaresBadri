@@ -25,13 +25,16 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+      - name: Check JavaScript syntax
+        run: |
+          node --check assets/site.js
+          node --check assets/admin.js
       - name: Prepare site
         run: |
           mkdir -p _site
           cp index.html _headers robots.txt sitemap.xml manifest.webmanifest _site/
           cp -R admin _site/admin
-          mkdir -p _site/assets
-          cp assets/icon.svg _site/assets/icon.svg
+          cp -R assets _site/assets
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:

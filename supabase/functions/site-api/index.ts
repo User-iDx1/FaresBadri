@@ -87,6 +87,41 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
     for (const r of [people,bookings,pending,upcoming,recent]) if (r.error) throw r.error;
     return json({people:people.count||0,bookings:bookings.count||0,pending:pending.count||0,upcoming:upcoming.count||0,activity:recent.data||[]});
   }
+  if (method === "GET" && resource === "articles") {
+    const {data,error}=await sb.from("articles").select("*").order("updated_at",{ascending:false}).limit(500);
+    if(error)throw error;
+    return json(data||[]);
+  }
+  if (resource === "articles" && (method==="POST" || method==="PATCH" || method==="DELETE")) {
+    if(method==="DELETE"){
+      if(!itemId)fail(400,"Article id is required.");
+      const {error}=await sb.from("articles").delete().eq("id",itemId);
+      if(error)throw error;
+      await activity(sb,email,"deleted","article",itemId,"Deleted article");
+      return json({ok:true});
+    }
+    const b=await parseBody(req),v:any={};
+    if("slug" in b){const slug=clean(b.slug,100,true).toLowerCase();if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))fail(400,"Use a URL slug with lowercase English letters, numbers and hyphens.");v.slug=slug;}
+    for(const k of ["title_ar","title_en"])if(k in b)v[k]=clean(b[k],180,true);
+    for(const k of ["excerpt_ar","excerpt_en"])if(k in b)v[k]=clean(b[k],500);
+    for(const k of ["body_ar","body_en"])if(k in b)v[k]=clean(b[k],20000);
+    if("status" in b){if(!["draft","published"].includes(b.status))fail(400,"Invalid article status.");v.status=b.status;if(b.status==="published")v.published_at=new Date().toISOString();}
+    v.updated_at=new Date().toISOString();
+    if(method==="POST"){
+      if(!v.slug||!v.title_ar||!v.title_en)fail(400,"Slug and both article titles are required.");
+      if(!v.status)v.status="draft";
+      if(v.status==="published"&&!v.published_at)v.published_at=new Date().toISOString();
+      const {data,error}=await sb.from("articles").insert(v).select("id").single();
+      if(error){if(error.code==="23505")fail(409,"This article slug already exists.");throw error;}
+      await activity(sb,email,"created","article",data.id,"Created article: "+v.title_ar);
+      return json({id:data.id},201);
+    }
+    if(!itemId)fail(400,"Article id is required.");
+    const {error}=await sb.from("articles").update(v).eq("id",itemId);
+    if(error){if(error.code==="23505")fail(409,"This article slug already exists.");throw error;}
+    await activity(sb,email,"updated","article",itemId,"Updated article");
+    return json({ok:true});
+  }
   if (method === "GET" && resource === "bookings") {
     const {data,error}=await sb.from("bookings").select("*, people(name,contact)").order("booking_date",{ascending:false}).order("booking_time",{ascending:false}).limit(300);
     if(error)throw error;
@@ -202,6 +237,11 @@ Deno.serve(async (req: Request) => {
   if(origin && origin!==ALLOWED_ORIGIN && !origin.startsWith("http://localhost:"))return json({error:"Origin not allowed."},403);
   try {
     const path=new URL(req.url).pathname.replace(/^\/functions\/v1\/site-api\/?/,"").split("/").filter(Boolean).map(decodeURIComponent);
+    if(path[0]==="public"&&path[1]==="articles"&&req.method==="GET"){
+      const {data,error}=await client().from("articles").select("id,slug,title_ar,title_en,excerpt_ar,excerpt_en,body_ar,body_en,published_at").eq("status","published").order("published_at",{ascending:false}).limit(100);
+      if(error)throw error;
+      return json(data||[]);
+    }
     if(path[0]==="public"&&path[1]==="catalog"&&req.method==="GET"){
       const sb=client();
       const [s,p]=await Promise.all([sb.from("services").select("*").eq("active",true).order("sort_order"),sb.from("projects").select("*").eq("active",true).order("sort_order")]);
