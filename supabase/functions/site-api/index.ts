@@ -330,6 +330,26 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
     const {error}=await sb.from("course_lessons").delete().eq("id",itemId);if(error)throw error;
     await activity(sb,email,"deleted","course_lesson",itemId,"Deleted course lesson");return json({ok:true});
   }
+  if(resource==="community"){
+    const {data:role,error:roleError}=await sb.rpc("current_team_role");
+    if(roleError)throw roleError;
+    if(!["owner","founder","admin"].includes(role))fail(403,"Community moderation requires owner, founder or admin access.");
+    if(method==="GET"){
+      const [channels,posts,comments]=await Promise.all([
+        sb.from("community_channels").select("id,slug,name_ar,name_en").order("sort_order"),
+        sb.from("community_posts").select("id,channel_id,user_id,body,created_at").is("deleted_at",null).order("created_at",{ascending:false}).limit(300),
+        sb.from("community_comments").select("id,post_id,user_id,body,created_at").is("deleted_at",null).order("created_at",{ascending:false}).limit(500)
+      ]);
+      for(const x of [channels,posts,comments])if(x.error)throw x.error;
+      return json({channels:channels.data||[],posts:posts.data||[],comments:comments.data||[]});
+    }
+    if(itemId&&method==="DELETE"){
+      const {error}=await sb.from("community_posts").delete().eq("id",itemId);
+      if(error)throw error;
+      await activity(sb,email,"moderated","community_post",itemId,"Removed community post");
+      return json({ok:true});
+    }
+  }
   fail(404,"API route not found.");
 }
 
