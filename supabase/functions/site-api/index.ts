@@ -331,12 +331,12 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
     await activity(sb,email,"deleted","course_lesson",itemId,"Deleted course lesson");return json({ok:true});
   }
   if(resource==="entitlements"&&!itemId&&method==="POST"){
-    const b=await parseBody(req),email=clean(b.email,254,true).toLowerCase(),courseId=clean(b.course_id,64,true);
+    const b=await parseBody(req),studentEmail=clean(b.email,254,true).toLowerCase(),courseId=clean(b.course_id,64,true);
     let expiresAt:any=null;
     if(b.expires_at){const d=new Date(b.expires_at);if(Number.isNaN(d.getTime())||d<=new Date())fail(400,"Invalid expiry date.");expiresAt=d.toISOString();}
-    const {data,error}=await sb.rpc("admin_grant_course_access",{p_email:email,p_course_id:courseId,p_expires_at:expiresAt});
+    const {data,error}=await sb.rpc("admin_grant_course_access",{p_email:studentEmail,p_course_id:courseId,p_expires_at:expiresAt});
     if(error){if(error.code==="P0002")fail(404,error.message);if(error.code==="42501")fail(403,"Your role cannot grant course access.");throw error;}
-    await activity(sb,email,"granted","course_entitlement",String(data),"Granted manual course access");
+    await activity(sb,email,"granted","course_entitlement",String(data),"Granted manual course access to "+studentEmail);
     return json({id:data,ok:true},201);
   }
   if(resource==="community"){
