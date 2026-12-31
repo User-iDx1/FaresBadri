@@ -33,6 +33,7 @@ jobs:
           node --check assets/admin-team.js
           node --check assets/admin-academy.js
           node --check assets/admin-community.js
+          node --check assets/admin-payments.js
           node --check assets/academy-public.js
           node --check assets/learn.js
           node --check assets/auth-redirect.js
