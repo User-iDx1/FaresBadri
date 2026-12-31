@@ -1,0 +1,2 @@
+export const VEHICLES=[{id:"compact",name:"City Compact",price:2200,speed:28},{id:"sport",name:"Street Sport",price:6500,speed:48},{id:"luxury",name:"Executive Sedan",price:12000,speed:42}] as const;
+export class VehicleSystem{private owned=new Set<string>();get garage(){return VEHICLES.filter(v=>this.owned.has(v.id));}owns(id:string){return this.owned.has(id);}buy(id:string){const v=VEHICLES.find(x=>x.id===id);if(!v||this.owns(id))return null;this.owned.add(id);return v;}restore(ids:string[]){this.owned=new Set(ids);}save(){return [...this.owned];}}
