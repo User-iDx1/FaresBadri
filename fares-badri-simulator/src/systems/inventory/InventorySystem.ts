@@ -1,0 +1,2 @@
+export const INVENTORY_ITEMS=[{id:"mic-basic",name:"Starter Microphone",price:120,description:"A basic microphone for streams."},{id:"cam-hd",name:"HD Camera",price:450,description:"A better camera for streams."}] as const;
+export class InventorySystem{private owned=new Set<string>();has(id:string){return this.owned.has(id);}list(){return [...this.owned];}add(id:string){this.owned.add(id);}remove(id:string){return this.owned.delete(id);}restore(ids:string[]){this.owned=new Set(ids);}}
