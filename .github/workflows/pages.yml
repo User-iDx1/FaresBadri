@@ -27,7 +27,7 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Check JavaScript syntax
         run: |
-          node --check assets/site.js
+          node --check assets/rooms.js\n          node --check assets/site.js
           node --check assets/admin.js
           node --check assets/admin-platform.js
           node --check assets/admin-team.js
@@ -41,7 +41,7 @@ jobs:
       - name: Prepare site
         run: |
           mkdir -p _site
-          cp index.html _headers robots.txt sitemap.xml manifest.webmanifest _site/
+          cp index.html 404.html _headers robots.txt sitemap.xml manifest.webmanifest .nojekyll _site/
           cp -R admin _site/admin
           cp -R academy _site/academy
           cp -R learn _site/\n          cp -R ai-world _site/\n          cp -R rooms _site/learn
