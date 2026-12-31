@@ -27,6 +27,7 @@ const parseBody = async (req: Request) => {
   try { const v = JSON.parse(raw); if (!v || Array.isArray(v) || typeof v !== "object") throw 0; return v as Record<string, any>; }
   catch { fail(400, "Invalid JSON body."); }
 };
+const serviceDb = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
 const client = (token?: string) => createClient(SUPABASE_URL, KEY, {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   global: token ? { headers: { Authorization: `Bearer ${token}` } } : undefined,
@@ -86,6 +87,11 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
     ]);
     for (const r of [people,bookings,pending,upcoming,recent]) if (r.error) throw r.error;
     return json({people:people.count||0,bookings:bookings.count||0,pending:pending.count||0,upcoming:upcoming.count||0,activity:recent.data||[]});
+  }
+  if(method==="GET"&&resource==="payments"){
+    const {data,error}=await sb.from("payment_transactions").select("id,user_id,course_id,paypal_order_id,status,jod_amount_minor,usd_amount_cents,fx_jod_per_usd,payer_email,created_at,paid_at,courses(title_ar,title_en,slug)").order("created_at",{ascending:false}).limit(500);
+    if(error)throw error;
+    return json(data||[]);
   }
   if (method === "GET" && resource === "articles") {
     const {data,error}=await sb.from("articles").select("*").order("updated_at",{ascending:false}).limit(500);
@@ -339,18 +345,30 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
     await activity(sb,email,"granted","course_entitlement",String(data),"Granted manual course access to "+studentEmail);
     return json({id:data,ok:true},201);
   }
+  if(resource==="community-reports"&&itemId&&method==="PATCH"){
+    const b=await parseBody(req);
+    if(!["reviewing","resolved","dismissed","open"].includes(b.status))fail(400,"Invalid report status.");
+    const v:any={status:b.status};
+    if(b.status==="resolved"||b.status==="dismissed"){v.resolved_at=new Date().toISOString();v.resolved_by=(await sb.auth.getUser()).data.user?.id||null;}
+    else {v.resolved_at=null;v.resolved_by=null;}
+    const {error}=await sb.from("community_reports").update(v).eq("id",itemId);
+    if(error)throw error;
+    await activity(sb,email,"moderated","community_report",itemId,"Updated community report status");
+    return json({ok:true});
+  }
   if(resource==="community"){
     const {data:role,error:roleError}=await sb.rpc("current_team_role");
     if(roleError)throw roleError;
     if(!["owner","founder","admin"].includes(role))fail(403,"Community moderation requires owner, founder or admin access.");
     if(method==="GET"){
-      const [channels,posts,comments]=await Promise.all([
+      const [channels,posts,comments,reports]=await Promise.all([
         sb.from("community_channels").select("id,slug,name_ar,name_en").order("sort_order"),
         sb.from("community_posts").select("id,channel_id,user_id,body,created_at").is("deleted_at",null).order("created_at",{ascending:false}).limit(300),
-        sb.from("community_comments").select("id,post_id,user_id,body,created_at").is("deleted_at",null).order("created_at",{ascending:false}).limit(500)
+        sb.from("community_comments").select("id,post_id,user_id,body,created_at").is("deleted_at",null).order("created_at",{ascending:false}).limit(500),
+        sb.from("community_reports").select("id,reporter_id,post_id,comment_id,reason,status,created_at").order("created_at",{ascending:false}).limit(300)
       ]);
-      for(const x of [channels,posts,comments])if(x.error)throw x.error;
-      return json({channels:channels.data||[],posts:posts.data||[],comments:comments.data||[]});
+      for(const x of [channels,posts,comments,reports])if(x.error)throw x.error;
+      return json({channels:channels.data||[],posts:posts.data||[],comments:comments.data||[],reports:reports.data||[]});
     }
     if(itemId&&method==="DELETE"){
       const {error}=await sb.from("community_posts").delete().eq("id",itemId);
@@ -405,15 +423,90 @@ async function studentApi(req:Request,sb:any,user:any,parts:string[]) {
   fail(404,"Student route not found.");
 }
 async function communityApi(req:Request,sb:any,user:any,parts:string[]){
-  const [resource]=parts;
+  const [resource,itemId]=parts;
+  if(resource==="profile"&&req.method==="GET"){
+    const {data,error}=await sb.from("community_profiles").select("user_id,display_name,avatar_url,bio,updated_at").eq("user_id",user.id).maybeSingle();
+    if(error)throw error;if(data)return json(data);
+    const name=String(user.user_metadata?.full_name||user.user_metadata?.name||user.email?.split("@")[0]||"Member").slice(0,60);
+    const {data:created,error:ce}=await sb.from("community_profiles").upsert({user_id:user.id,display_name:name,avatar_url:user.user_metadata?.avatar_url||user.user_metadata?.picture||null}).select("user_id,display_name,avatar_url,bio,updated_at").single();
+    if(ce)throw ce;return json(created);
+  }
+  if(resource==="profile"&&req.method==="PATCH"){
+    const b=await parseBody(req),v:any={updated_at:new Date().toISOString()};
+    if("display_name" in b)v.display_name=clean(b.display_name,60,true);
+    if("bio" in b)v.bio=clean(b.bio,500);
+    if("avatar_url" in b){const u=clean(b.avatar_url,1000);if(u&&!/^https:\/\//i.test(u))fail(400,"Avatar URL must use HTTPS.");v.avatar_url=u||null;}
+    const {data,error}=await sb.from("community_profiles").upsert({user_id:user.id,...v}).select("user_id,display_name,avatar_url,bio,updated_at").single();
+    if(error)throw error;return json(data);
+  }
+  if(resource==="users"&&req.method==="GET"){
+    const {data,error}=await sb.from("community_profiles").select("user_id,display_name,avatar_url,bio").order("display_name").limit(200);
+    if(error)throw error;return json(data||[]);
+  }
+  if(resource==="reactions"&&req.method==="POST"){
+    const b=await parseBody(req),postId=clean(b.post_id,64,true),reaction=clean(b.reaction,20,true);
+    if(!["like","love","insightful","helpful"].includes(reaction))fail(400,"Invalid reaction.");
+    const {data:post,error:pe}=await sb.from("community_posts").select("id,user_id").eq("id",postId).is("deleted_at",null).maybeSingle();
+    if(pe)throw pe;if(!post)fail(404,"Post not found.");
+    const {data:existing,error:ee}=await sb.from("community_post_reactions").select("id").eq("post_id",postId).eq("user_id",user.id).eq("reaction",reaction).maybeSingle();
+    if(ee)throw ee;
+    if(existing){const {error}=await sb.from("community_post_reactions").delete().eq("id",existing.id);if(error)throw error;return json({active:false});}
+    const {error}=await sb.from("community_post_reactions").insert({post_id:postId,user_id:user.id,reaction});if(error)throw error;
+    if(post.user_id!==user.id)await serviceDb.from("community_notifications").insert({recipient_id:post.user_id,actor_id:user.id,kind:"reaction",entity_id:postId,body:"Someone reacted to your post."});
+    return json({active:true},201);
+  }
+  if(resource==="messages"&&req.method==="GET"){
+    const other=new URL(req.url).searchParams.get("with")||"";
+    if(!/^[0-9a-f-]{36}$/i.test(other)||other===user.id)fail(400,"Choose a valid member.");
+    const {data,error}=await sb.from("community_direct_messages").select("id,sender_id,recipient_id,body,read_at,created_at").or("and(sender_id.eq."+user.id+",recipient_id.eq."+other+"),and(sender_id.eq."+other+",recipient_id.eq."+user.id+")").is("deleted_at",null).order("created_at").limit(200);
+    if(error)throw error;
+    await sb.from("community_direct_messages").update({read_at:new Date().toISOString()}).eq("sender_id",other).eq("recipient_id",user.id).is("read_at",null);
+    return json(data||[]);
+  }
+  if(resource==="messages"&&req.method==="POST"){
+    const b=await parseBody(req),recipient=clean(b.recipient_id,64,true),body=clean(b.body,3000,true);
+    if(recipient===user.id||!/^[0-9a-f-]{36}$/i.test(recipient))fail(400,"Invalid recipient.");
+    const {data,error}=await sb.from("community_direct_messages").insert({sender_id:user.id,recipient_id:recipient,body}).select("id,sender_id,recipient_id,body,created_at").single();
+    if(error){if(error.code==="42501")fail(403,"This member has blocked messages.");throw error;}
+    await serviceDb.from("community_notifications").insert({recipient_id:recipient,actor_id:user.id,kind:"message",entity_id:data.id,body:"You received a new message."});
+    return json(data,201);
+  }
+  if(resource==="notifications"&&req.method==="GET"){
+    const {data,error}=await sb.from("community_notifications").select("id,actor_id,kind,entity_id,body,read_at,created_at").eq("recipient_id",user.id).order("created_at",{ascending:false}).limit(100);
+    if(error)throw error;return json(data||[]);
+  }
+  if(resource==="notifications"&&itemId&&req.method==="PATCH"){
+    const {error}=await sb.from("community_notifications").update({read_at:new Date().toISOString()}).eq("id",itemId).eq("recipient_id",user.id);
+    if(error)throw error;return json({ok:true});
+  }
+  if(resource==="reports"&&req.method==="POST"){
+    const b=await parseBody(req),reason=clean(b.reason,500,true),postId=b.post_id?clean(b.post_id,64,true):null,commentId=b.comment_id?clean(b.comment_id,64,true):null;
+    if(Boolean(postId)===Boolean(commentId))fail(400,"Report exactly one post or comment.");
+    const {data,error}=await sb.from("community_reports").insert({reporter_id:user.id,post_id:postId,comment_id:commentId,reason}).select("id").single();
+    if(error)throw error;return json({ok:true,id:data.id},201);
+  }
+  if(resource==="blocks"&&req.method==="POST"){
+    const b=await parseBody(req),blocked=clean(b.user_id,64,true);
+    if(blocked===user.id||!/^[0-9a-f-]{36}$/i.test(blocked))fail(400,"Invalid member.");
+    const {error}=await sb.from("community_blocks").upsert({blocker_id:user.id,blocked_id:blocked});
+    if(error)throw error;return json({ok:true});
+  }
+  if(resource==="blocks"&&req.method==="DELETE"){
+    const b=await parseBody(req),blocked=clean(b.user_id,64,true);
+    const {error}=await sb.from("community_blocks").delete().eq("blocker_id",user.id).eq("blocked_id",blocked);
+    if(error)throw error;return json({ok:true});
+  }
+
   if(req.method==="GET"&&!resource){
-    const [channels,posts,comments]=await Promise.all([
+    const [channels,posts,comments,profiles,reactions]=await Promise.all([
       sb.from("community_channels").select("id,slug,name_ar,name_en,description_ar,description_en,sort_order").eq("active",true).order("sort_order"),
       sb.from("community_posts").select("id,channel_id,user_id,body,created_at").is("deleted_at",null).order("created_at",{ascending:false}).limit(100),
-      sb.from("community_comments").select("id,post_id,user_id,body,created_at").is("deleted_at",null).order("created_at").limit(300)
+      sb.from("community_comments").select("id,post_id,user_id,body,created_at").is("deleted_at",null).order("created_at").limit(300),
+      sb.from("community_profiles").select("user_id,display_name,avatar_url").limit(300),
+      sb.from("community_post_reactions").select("id,post_id,user_id,reaction").limit(1000)
     ]);
-    for(const x of [channels,posts,comments])if(x.error)throw x.error;
-    return json({channels:channels.data||[],posts:posts.data||[],comments:comments.data||[],user_id:user.id});
+    for(const x of [channels,posts,comments,profiles,reactions])if(x.error)throw x.error;
+    return json({channels:channels.data||[],posts:posts.data||[],comments:comments.data||[],profiles:profiles.data||[],reactions:reactions.data||[],user_id:user.id});
   }
   if(resource==="posts"&&req.method==="POST"){
     const b=await parseBody(req),body=clean(b.body,3000,true),channelId=clean(b.channel_id,64,true);
@@ -423,7 +516,10 @@ async function communityApi(req:Request,sb:any,user:any,parts:string[]){
   if(resource==="comments"&&req.method==="POST"){
     const b=await parseBody(req),body=clean(b.body,1500,true),postId=clean(b.post_id,64,true);
     const {data,error}=await sb.from("community_comments").insert({post_id:postId,user_id:user.id,body}).select("id,post_id,user_id,body,created_at").single();
-    if(error)throw error;return json(data,201);
+    if(error)throw error;
+    const {data:post}=await sb.from("community_posts").select("user_id").eq("id",postId).maybeSingle();
+    if(post&&post.user_id!==user.id)await serviceDb.from("community_notifications").insert({recipient_id:post.user_id,actor_id:user.id,kind:"comment",entity_id:postId,body:"Someone replied to your post."});
+    return json(data,201);
   }
   fail(404,"Community route not found.");
 }
