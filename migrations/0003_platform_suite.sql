@@ -16,7 +16,7 @@ grant select on public.testimonials to anon,authenticated;
 grant insert,update,delete on public.testimonials to authenticated;
 create policy "Public reads approved testimonials" on public.testimonials for select to anon,authenticated using(status='approved');
 create policy "Admins manage testimonials" on public.testimonials for all to authenticated using(public.is_site_admin()) with check(public.is_site_admin());
-create table if not exists public.newsletter_subscribers (id uuid primary key default gen_random_uuid(),email text not null unique check(email=lower(email) and email ~ '^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$'),status text not null default 'subscribed' check(status in ('subscribed','unsubscribed')),source text not null default 'website' check(char_length(source)<=80),created_at timestamptz not null default now(),updated_at timestamptz not null default now());
+create table if not exists public.newsletter_subscribers (id uuid primary key default gen_random_uuid(),email text not null unique check(email=lower(email) and email ~ '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$'),status text not null default 'subscribed' check(status in ('subscribed','unsubscribed')),source text not null default 'website' check(char_length(source)<=80),created_at timestamptz not null default now(),updated_at timestamptz not null default now());
 create index if not exists newsletter_status_created_idx on public.newsletter_subscribers(status,created_at desc);
 alter table public.newsletter_subscribers enable row level security;
 revoke all on public.newsletter_subscribers from anon,authenticated;
