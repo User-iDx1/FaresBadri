@@ -44,7 +44,7 @@ jobs:
           cp index.html _headers robots.txt sitemap.xml manifest.webmanifest _site/
           cp -R admin _site/admin
           cp -R academy _site/academy
-          cp -R learn _site/learn
+          cp -R learn _site/\n          cp -R ai-world _site/\n          cp -R rooms _site/learn
           cp -R assets _site/assets
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
