@@ -334,7 +334,7 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
 }
 
 async function signedInClient(req: Request) {
-  const auth=req.headers.get("Authorization")||"",token=auth.match(/^Bearer\\s+(.+)$/i)?.[1];
+  const auth=req.headers.get("Authorization")||"",token=auth.match(/^Bearer\s+(.+)$/i)?.[1];
   if(!token)fail(401,"Sign in to continue.");
   const sb=client(token),{data,error}=await sb.auth.getUser(token);
   if(error||!data.user)fail(401,"Your session is invalid or expired.");
