@@ -6,7 +6,7 @@ export default defineConfig({
     outDir: "dist",
     emptyOutDir: true,
     lib: {
-      entry: resolve(__dirname, "src/main.tsx"),
+      entry: resolve(process.cwd(), "src/main.tsx"),
       name: "FaresBadriEnhancements",
       formats: ["iife"],
       fileName: () => "react-enhancements.js"
