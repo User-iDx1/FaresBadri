@@ -42,7 +42,7 @@ jobs:
       - name: Prepare site
         run: |
           mkdir -p _site
-          cp index.html 404.html _headers robots.txt sitemap.xml manifest.webmanifest .nojekyll _site/
+          cp index.html 404.html robots.txt sitemap.xml manifest.webmanifest .nojekyll _site/
           cp -R admin _site/admin
           cp -R academy _site/academy
           cp -R learn _site/learn
