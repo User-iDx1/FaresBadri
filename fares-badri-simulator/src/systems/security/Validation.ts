@@ -1,0 +1,1 @@
+export function validPositiveAmount(value:number){return Number.isFinite(value)&&value>0&&value<=1_000_000;}export function safeText(value:string,maxLength=120){return value.replace(/[<>]/g,"").trim().slice(0,maxLength);}export function clamp(value:number,min:number,max:number){return Math.min(max,Math.max(min,value));}
