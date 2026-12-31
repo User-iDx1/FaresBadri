@@ -28,6 +28,7 @@
       renderServices();
       renderSocials();
       renderFaq($("#faqSearch").value);
+      loadPublicArticles();
       $("#selectedDate").textContent = selectedDay ? formatDate(selectedDay) : "";
     }
     $("#lang").addEventListener("click", () => setLanguage(language === "ar" ? "en" : "ar"));
