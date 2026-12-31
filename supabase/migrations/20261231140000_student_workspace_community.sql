@@ -40,7 +40,7 @@ using(user_id=(select auth.uid()) or (select public.current_team_role()) in ('ow
 with check(user_id=(select auth.uid()) or (select public.current_team_role()) in ('owner','founder','admin','moderator'));
 create policy community_posts_owner_delete on public.community_posts for delete to authenticated
 using(user_id=(select auth.uid()) or (select public.current_team_role()) in ('owner','founder','admin','moderator'));
-create policy community_comments_member_read on public.community_comments for select to authenticated using(deleted_at is null);
+create policy community_comments_member_read on public.community_comments for select to authenticated using(deleted_at is null and exists(select 1 from public.community_posts p where p.id=post_id and p.deleted_at is null));
 create policy community_comments_owner_insert on public.community_comments for insert to authenticated
 with check(user_id=(select auth.uid()) and exists(select 1 from public.community_posts p where p.id=post_id and p.deleted_at is null));
 create policy community_comments_owner_update on public.community_comments for update to authenticated
