@@ -38,8 +38,8 @@ if(btn)btn.addEventListener("click",open);
 if(!full){document.querySelectorAll('[data-platform-page="newsletter"],[data-platform-page="settings"]').forEach(x=>x.hidden=true);}
 if(!["owner","founder"].includes(role)&&btn)btn.hidden=true;
 if(role==="viewer"){document.querySelectorAll('[data-platform-page="media"],[data-platform-page="testimonials"]').forEach(x=>{if(x.dataset.platformPage==="media")x.hidden=true;});const st=document.createElement("style");st.textContent='[data-new],[data-edit],[data-delete],[data-toggle],[data-mark-sent],#platform-dialog,#testimonial-add,[data-test-edit],[data-test-delete]{display:none!important}';document.head.append(st);}
-if(editor){const st=document.createElement("style");st.textContent='[data-edit="booking"],[data-edit="person"],[data-new="booking"],[data-new="person"],[data-delete="booking"],[data-delete="person"]{display:none!important}';document.head.append(st);}
+if(editor){const st=document.createElement("style");st.textContent='[data-edit="booking"],[data-edit="person"],[data-new="booking"],[data-new="person"],[data-delete="booking"],[data-delete="person"],[data-mark-sent]{display:none!important}';document.head.append(st);}
 }
 window.addEventListener("team-role-ready",init);
 if(window.CURRENT_TEAM_ROLE)init();
-})();;
+})();
