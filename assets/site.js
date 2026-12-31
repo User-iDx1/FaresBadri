@@ -16,7 +16,8 @@
       document.documentElement.lang = next;
       document.documentElement.dir = next === "ar" ? "rtl" : "ltr";
       for (const element of languageItems) element.textContent = element.dataset[next];
-      $("#lang").textContent = next === "ar" ? "English" : "العربية";
+      $("#langLabel").textContent = next === "ar" ? "EN" : "AR";
+      $("#lang").setAttribute("title", next === "ar" ? "Switch to English" : "التبديل إلى العربية");
       $("#lang").setAttribute("aria-label", next === "ar" ? "Switch to English" : "التبديل إلى العربية");
       $("#supportOpen").textContent = next === "ar" ? "🎧 الدعم" : "🎧 Support";
       $("#storageConsentField").hidden = !adminBackendEnabled;
@@ -52,6 +53,28 @@
       }
     });
     $("#year").textContent = String(new Date().getFullYear());
+
+    // Lightweight reveal motion; content remains visible when motion is reduced or observers are unavailable.
+    if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("reveal-ready");
+      const revealObserver = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            revealObserver.unobserve(entry.target);
+          }
+        }
+      }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
+      $("main section, footer .footer-card, footer .footer-title").forEach((element, index) => {
+        element.classList.add("reveal-on-scroll");
+        element.style.transitionDelay = (index % 3) * 70 + "ms";
+        revealObserver.observe(element);
+      });
+    }
+
+    // Keep the login destination predictable and same-origin.
+    const loginLink = document.querySelector(".login-button");
+    if (loginLink) loginLink.href = "/FaresBadri/admin/";
 
     let projects = [
       { title:"STREET RUSH", category:"Games", status:"In development", description:"Original 3D endless car runner, Android first.", description_ar:"لعبة سيارات ثلاثية الأبعاد بلا نهاية، للأندرويد أولاً.", features:"Three lanes, car upgrades, missions and unlockable worlds.", features_ar:"ثلاثة مسارات وتطوير سيارات ومهمات وعوالم قابلة للفتح.", tools:"3D · Mobile" },
