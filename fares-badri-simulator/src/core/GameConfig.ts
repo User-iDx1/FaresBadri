@@ -1,0 +1,1 @@
+export const GAME_CONFIG={title:"FARES BADRI 3D SIMULATOR",version:"0.2.0",startingCash:250,startingFollowers:12,startingEnergy:100,maxEnergy:100,xpPerLevel:100,streamDurationMinutes:60,saveKey:"fares-sim-save-v2",autosaveIntervalMs:15000,world:{startHour:8,minutesPerRealSecond:2,maxDistrictRadius:120},economy:{dailyLivingCost:8,streamBaseIncome:12,followerValue:0.15}} as const;
