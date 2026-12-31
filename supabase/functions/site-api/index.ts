@@ -398,7 +398,7 @@ async function communityApi(req:Request,sb:any,user:any,parts:string[]){
   }
   fail(404,"Community route not found.");
 }
-\nDeno.serve(async (req: Request) => {
+Deno.serve(async (req: Request) => {
   const origin=req.headers.get("Origin");
   if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
   if(origin && origin!==ALLOWED_ORIGIN && !origin.startsWith("http://localhost:"))return json({error:"Origin not allowed."},403);
