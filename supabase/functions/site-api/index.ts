@@ -104,7 +104,7 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
     if("slug" in b){const slug=clean(b.slug,100,true).toLowerCase();if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))fail(400,"Use a URL slug with lowercase English letters, numbers and hyphens.");v.slug=slug;}
     for(const k of ["title_ar","title_en"])if(k in b)v[k]=clean(b[k],180,true);
     for(const k of ["excerpt_ar","excerpt_en"])if(k in b)v[k]=clean(b[k],500);
-    for(const k of ["body_ar","body_en"])if(k in b)v[k]=clean(b[k],20000);
+    for(const k of ["body_ar","body_en"])if(k in b)v[k]=clean(b[k],7000);
     if("status" in b){if(!["draft","published"].includes(b.status))fail(400,"Invalid article status.");v.status=b.status;if(b.status==="published")v.published_at=new Date().toISOString();}
     v.updated_at=new Date().toISOString();
     if(method==="POST"){
