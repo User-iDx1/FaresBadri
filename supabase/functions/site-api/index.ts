@@ -332,7 +332,73 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
   }
   fail(404,"API route not found.");
 }
-Deno.serve(async (req: Request) => {
+
+async function signedInClient(req: Request) {
+  const auth=req.headers.get("Authorization")||"",token=auth.match(/^Bearer\\s+(.+)$/i)?.[1];
+  if(!token)fail(401,"Sign in to continue.");
+  const sb=client(token),{data,error}=await sb.auth.getUser(token);
+  if(error||!data.user)fail(401,"Your session is invalid or expired.");
+  return {sb,user:data.user};
+}
+async function studentApi(req:Request,sb:any,user:any,parts:string[]) {
+  const [resource,itemId]=parts;
+  if(resource==="overview"&&req.method==="GET"){
+    const [enrollments,entitlements,progress]=await Promise.all([
+      sb.from("course_enrollments").select("id,course_id,status,enrolled_at,completed_at").eq("user_id",user.id),
+      sb.from("course_entitlements").select("course_id,source,expires_at").eq("user_id",user.id).eq("active",true).lte("starts_at",new Date().toISOString()),
+      sb.from("lesson_progress").select("lesson_id,completed,last_position_seconds,updated_at").eq("user_id",user.id)
+    ]);
+    for(const x of [enrollments,entitlements,progress])if(x.error)throw x.error;
+    const ids=[...new Set([...(enrollments.data||[]).map((x:any)=>x.course_id),...(entitlements.data||[]).filter((x:any)=>!x.expires_at||new Date(x.expires_at)>new Date()).map((x:any)=>x.course_id)])];
+    if(!ids.length)return json({user:{id:user.id,email:user.email},courses:[],progress:progress.data||[]});
+    const {data:courses,error}=await sb.from("courses").select("id,slug,title_ar,title_en,subtitle_ar,subtitle_en,description_ar,description_en,access_type,price_minor,currency,cover_image_url,estimated_minutes").in("id",ids).eq("status","published");
+    if(error)throw error;
+    const {data:sections,error:se}=await sb.from("course_sections").select("id,course_id,title_ar,title_en,sort_order").in("course_id",ids).order("sort_order");
+    if(se)throw se;
+    const sectionIds=(sections||[]).map((x:any)=>x.id);
+    const {data:lessons,error:le}=sectionIds.length?await sb.from("course_lessons").select("id,section_id,title_ar,title_en,summary_ar,summary_en,lesson_type,content,is_preview,duration_seconds,sort_order").in("section_id",sectionIds).eq("status","published").order("sort_order"):{data:[],error:null};
+    if(le)throw le;
+    return json({user:{id:user.id,email:user.email},courses:(courses||[]).map((c:any)=>({...c,enrollment:(enrollments.data||[]).find((x:any)=>x.course_id===c.id)||null,entitlement:(entitlements.data||[]).find((x:any)=>x.course_id===c.id)||null,sections:(sections||[]).filter((x:any)=>x.course_id===c.id).map((sec:any)=>({...sec,lessons:(lessons||[]).filter((l:any)=>l.section_id===sec.id)}))})),progress:progress.data||[]});
+  }
+  if(resource==="enroll"&&req.method==="POST"){
+    const b=await parseBody(req),courseId=clean(b.course_id,64,true);
+    const {data:course,error}=await sb.from("courses").select("id,access_type,status").eq("id",courseId).maybeSingle();
+    if(error)throw error;if(!course||course.status!=="published"||course.access_type!=="free")fail(403,"Only published free courses can be self-enrolled.");
+    const {data,error:enrollError}=await sb.from("course_enrollments").insert({user_id:user.id,course_id:courseId,status:"active"}).select("id").single();
+    if(enrollError&&enrollError.code!=="23505")throw enrollError;
+    return json({ok:true,id:data?.id||null});
+  }
+  if(resource==="progress"&&req.method==="POST"){
+    const b=await parseBody(req),lessonId=clean(b.lesson_id,64,true),position=Math.max(0,Math.min(86400,Math.floor(Number(b.last_position_seconds)||0))),completed=b.completed===true;
+    const {data,error}=await sb.from("lesson_progress").upsert({user_id:user.id,lesson_id:lessonId,completed,last_position_seconds:position,completed_at:completed?new Date().toISOString():null,updated_at:new Date().toISOString()},{onConflict:"user_id,lesson_id"}).select("id,completed,last_position_seconds").single();
+    if(error)throw error;return json(data);
+  }
+  fail(404,"Student route not found.");
+}
+async function communityApi(req:Request,sb:any,user:any,parts:string[]){
+  const [resource]=parts;
+  if(req.method==="GET"&&!resource){
+    const [channels,posts,comments]=await Promise.all([
+      sb.from("community_channels").select("id,slug,name_ar,name_en,description_ar,description_en,sort_order").eq("active",true).order("sort_order"),
+      sb.from("community_posts").select("id,channel_id,user_id,body,created_at").is("deleted_at",null).order("created_at",{ascending:false}).limit(100),
+      sb.from("community_comments").select("id,post_id,user_id,body,created_at").is("deleted_at",null).order("created_at").limit(300)
+    ]);
+    for(const x of [channels,posts,comments])if(x.error)throw x.error;
+    return json({channels:channels.data||[],posts:posts.data||[],comments:comments.data||[],user_id:user.id});
+  }
+  if(resource==="posts"&&req.method==="POST"){
+    const b=await parseBody(req),body=clean(b.body,3000,true),channelId=clean(b.channel_id,64,true);
+    const {data,error}=await sb.from("community_posts").insert({channel_id:channelId,user_id:user.id,body}).select("id,channel_id,user_id,body,created_at").single();
+    if(error)throw error;return json(data,201);
+  }
+  if(resource==="comments"&&req.method==="POST"){
+    const b=await parseBody(req),body=clean(b.body,1500,true),postId=clean(b.post_id,64,true);
+    const {data,error}=await sb.from("community_comments").insert({post_id:postId,user_id:user.id,body}).select("id,post_id,user_id,body,created_at").single();
+    if(error)throw error;return json(data,201);
+  }
+  fail(404,"Community route not found.");
+}
+\nDeno.serve(async (req: Request) => {
   const origin=req.headers.get("Origin");
   if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
   if(origin && origin!==ALLOWED_ORIGIN && !origin.startsWith("http://localhost:"))return json({error:"Origin not allowed."},403);
@@ -360,6 +426,14 @@ Deno.serve(async (req: Request) => {
       const {data:lessons,error:le}=sectionIds.length?await sb.from("course_lessons").select("id,section_id,title_ar,title_en,summary_ar,summary_en,lesson_type,duration_seconds,is_preview,sort_order").in("section_id",sectionIds).eq("status","published").order("sort_order"):{data:[],error:null};
       if(le)throw le;
       return json((courses||[]).map((c:any)=>({...c,sections:(sections||[]).filter((s:any)=>s.course_id===c.id).map((s:any)=>({...s,lessons:(lessons||[]).filter((l:any)=>l.section_id===s.id)}))})));
+    }
+    if(path[0]==="student"){
+      const {sb,user}=await signedInClient(req);
+      return await studentApi(req,sb,user,path.slice(1));
+    }
+    if(path[0]==="community"){
+      const {sb,user}=await signedInClient(req);
+      return await communityApi(req,sb,user,path.slice(1));
     }
     if(path.length===1&&path[0]==="bookings"&&req.method==="POST")return await publicBooking(req,client());
     if(path[0]!=="admin")fail(404,"API route not found.");
