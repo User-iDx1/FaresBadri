@@ -87,33 +87,25 @@ grant select on public.courses,public.course_sections,public.course_lessons to a
 grant select on public.course_entitlements,public.course_enrollments,public.lesson_progress,public.platform_audit_log to authenticated;
 grant insert,update on public.lesson_progress to authenticated;
 
-create policy courses_public_read on public.courses for select to anon using(status='published');
-create policy courses_authenticated_read on public.courses for select to authenticated
+create policy courses_public_or_staff_read on public.courses for select to anon,authenticated
 using(status='published' or (select public.current_team_role()) in ('owner','founder','admin','editor'));
 create policy courses_staff_manage on public.courses for all to authenticated
 using((select public.current_team_role()) in ('owner','founder','admin','editor'))
 with check((select public.current_team_role()) in ('owner','founder','admin','editor'));
 
-create policy sections_public_read on public.course_sections for select to anon
-using(exists(select 1 from public.courses c where c.id=course_id and c.status='published'));
-create policy sections_authenticated_read on public.course_sections for select to authenticated
+create policy sections_public_or_staff_read on public.course_sections for select to anon,authenticated
 using(exists(select 1 from public.courses c where c.id=course_id and
 (c.status='published' or (select public.current_team_role()) in ('owner','founder','admin','editor'))));
 create policy sections_staff_manage on public.course_sections for all to authenticated
 using((select public.current_team_role()) in ('owner','founder','admin','editor'))
 with check((select public.current_team_role()) in ('owner','founder','admin','editor'));
 
-create policy lessons_public_preview_read on public.course_lessons for select to anon
-using(status='published' and is_preview=true and exists(
-select 1 from public.course_sections s join public.courses c on c.id=s.course_id
-where s.id=section_id and c.status='published'));
-create policy lessons_authenticated_read on public.course_lessons for select to authenticated
-using((select public.current_team_role()) in ('owner','founder','admin','editor') or
-(status='published' and exists(
-select 1 from public.course_sections s join public.courses c on c.id=s.course_id
-where s.id=section_id and c.status='published' and
-(is_preview=true or exists(select 1 from public.course_entitlements e where e.user_id=auth.uid()
-and e.course_id=c.id and e.active=true and e.starts_at<=now() and (e.expires_at is null or e.expires_at>now()))))));
+create policy lessons_access_read on public.course_lessons for select to anon,authenticated
+using(status='published' and exists(select 1 from public.course_sections s join public.courses c on c.id=s.course_id
+where s.id=section_id and c.status='published' and (is_preview=true or (auth.uid() is not null and exists(
+select 1 from public.course_entitlements e where e.user_id=auth.uid() and e.course_id=c.id
+and e.active=true and e.starts_at<=now() and (e.expires_at is null or e.expires_at>now())))))
+or (select public.current_team_role()) in ('owner','founder','admin','editor'));
 create policy lessons_staff_manage on public.course_lessons for all to authenticated
 using((select public.current_team_role()) in ('owner','founder','admin','editor'))
 with check((select public.current_team_role()) in ('owner','founder','admin','editor'));
