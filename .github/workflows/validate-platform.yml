@@ -19,6 +19,7 @@ jobs:
           node --check assets/admin-academy.js
           node --check assets/academy-public.js
           node --check assets/site-insights.js
+          node --input-type=module --check < assets/ai-world.js
       - name: Check required platform files
         run: |
           test -s supabase/functions/site-control/index.ts
@@ -28,3 +29,11 @@ jobs:
           grep -q "admin-platform.js" admin/index.html
           grep -q "admin-academy.js" admin/index.html
           test -s academy/index.html
+          test -s ai-world/index.html
+          grep -q 'current_team_role' assets/ai-world.js
+          grep -q 'three.module.js' assets/ai-world.js
+          grep -q 'ai_system_tasks' supabase/migrations/20261231122302_create_ai_mega_system_core.sql
+          grep -q 'ai_system_approvals' supabase/migrations/20261231122302_create_ai_mega_system_core.sql
+          grep -q 'ai_system_task_events' supabase/migrations/20261231122302_create_ai_mega_system_core.sql
+          test -s supabase/migrations/20261231122418_enable_ai_mega_realtime.sql
+          grep -q 'current_team_role' assets/ai-world.js
