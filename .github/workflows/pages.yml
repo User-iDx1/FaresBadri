@@ -27,7 +27,8 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Check JavaScript syntax
         run: |
-          node --check assets/rooms.js\n          node --check assets/site.js
+          node --check assets/rooms.js
+          node --check assets/site.js
           node --check assets/admin.js
           node --check assets/admin-platform.js
           node --check assets/admin-team.js
@@ -44,7 +45,9 @@ jobs:
           cp index.html 404.html _headers robots.txt sitemap.xml manifest.webmanifest .nojekyll _site/
           cp -R admin _site/admin
           cp -R academy _site/academy
-          cp -R learn _site/\n          cp -R ai-world _site/\n          cp -R rooms _site/learn
+          cp -R learn _site/learn
+          cp -R ai-world _site/ai-world
+          cp -R rooms _site/rooms
           cp -R assets _site/assets
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
