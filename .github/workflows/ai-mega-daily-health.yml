@@ -13,13 +13,13 @@ jobs:
       - name: Check public 3D headquarters
         env:
           PAGE_URL: https://user-idx1.github.io/FaresBadri/ai-world/
-          SCRIPT_URL: https://user-idx1.github.io/FaresBadri/assets/ai-world.js
+          SCRIPT_URL: https://user-idx1.github.io/FaresBadri/assets/ai-world.js\n          ROOMS_URL: https://user-idx1.github.io/FaresBadri/rooms/
         run: |
           set -euo pipefail
           curl --retry 3 --retry-delay 5 --fail --silent --show-error "$PAGE_URL" -o /tmp/ai-world.html
           grep -q "AI MEGA SYSTEM" /tmp/ai-world.html
           curl --retry 3 --retry-delay 5 --fail --silent --show-error "$SCRIPT_URL" -o /tmp/ai-world.js
-          grep -q "ai_system_tasks" /tmp/ai-world.js
+          grep -q "ai_system_tasks" /tmp/ai-world.js\n          curl --retry 3 --retry-delay 5 --fail --silent --show-error "$ROOMS_URL" -o /tmp/rooms.html\n          grep -q "غرفك الخاصة" /tmp/rooms.html
           echo "AI MEGA route and application module are reachable."
       - name: Open one issue if health check fails
         if: failure()
