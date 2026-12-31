@@ -1,0 +1,2 @@
+export const PROPERTIES=[{id:"room",name:"Starter Room",price:0,comfort:1},{id:"apartment",name:"City Apartment",price:9500,comfort:3},{id:"villa",name:"Modern Villa",price:65000,comfort:5}] as const;
+export class HousingSystem{private homeId="room";get home(){return PROPERTIES.find(p=>p.id===this.homeId)??PROPERTIES[0];}buy(id:string){const p=PROPERTIES.find(x=>x.id===id);if(!p||p.price===0)return null;this.homeId=id;return p;}restore(id:string){if(PROPERTIES.some(p=>p.id===id))this.homeId=id;}}

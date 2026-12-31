@@ -1,0 +1,4 @@
+export type GameEventMap={"economy:changed":{cash:number;reason:string};"player:level-up":{level:number};"stream:started":{title:string};"stream:ended":{viewers:number;earned:number;gainedFollowers:number};"mission:completed":{id:string;reward:number;xp:number};"world:day-changed":{day:number;hour:number};"notification":{message:string;kind:"info"|"success"|"warning"}};
+type Listener<T>=(payload:T)=>void;
+class EventBus{private listeners=new Map<keyof GameEventMap,Set<Listener<never>>>();on<K extends keyof GameEventMap>(event:K,listener:Listener<GameEventMap[K]>){const set=this.listeners.get(event)??new Set();set.add(listener as Listener<never>);this.listeners.set(event,set);return()=>set.delete(listener as Listener<never>);}emit<K extends keyof GameEventMap>(event:K,payload:GameEventMap[K]){this.listeners.get(event)?.forEach(fn=>fn(payload as never));}clear(){this.listeners.clear();}}
+export const events=new EventBus();
