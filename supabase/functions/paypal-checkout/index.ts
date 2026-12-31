@@ -67,7 +67,7 @@ async function captureOrder(user:any,body:any) {
   if(error) throw error;
   if(!tx) fail(404,"Payment order not found.");
   if(tx.status==="paid"){
-    const {data:existing,error:existingError}=await service.from("course_entitlements").select("id").eq("user_id",user.id).eq("course_id",tx.course_id).eq("active",true).maybeSingle();
+    const {data:existing,error:existingError}=await service.from("course_entitlements").select("id").eq("user_id",user.id).eq("course_id",tx.course_id).eq("active",true).limit(1).maybeSingle();
     if(existingError)throw existingError;
     if(!existing){const {error:entError}=await service.from("course_entitlements").insert({user_id:user.id,course_id:tx.course_id,source:"paypal",source_ref:orderId,active:true,starts_at:tx.paid_at||new Date().toISOString()});if(entError)throw entError;}
     const {error:enrollError}=await service.from("course_enrollments").upsert({user_id:user.id,course_id:tx.course_id,status:"active",enrolled_at:tx.paid_at||new Date().toISOString()},{onConflict:"user_id,course_id"});
@@ -95,7 +95,7 @@ async function captureOrder(user:any,body:any) {
   const paidAt=new Date().toISOString();
   const {error:updateError}=await service.from("payment_transactions").update({status:"paid",paypal_capture_id:capture.id,payer_email:data.payer?.email_address||null,raw_capture:data,paid_at:paidAt,updated_at:paidAt}).eq("id",tx.id).neq("status","paid");
   if(updateError) throw updateError;
-  const {data:existing,error:existingError}=await service.from("course_entitlements").select("id").eq("user_id",user.id).eq("course_id",tx.course_id).eq("active",true).maybeSingle();
+  const {data:existing,error:existingError}=await service.from("course_entitlements").select("id").eq("user_id",user.id).eq("course_id",tx.course_id).eq("active",true).limit(1).maybeSingle();
   if(existingError) throw existingError;
   if(!existing) {
     const {error:entError}=await service.from("course_entitlements").insert({user_id:user.id,course_id:tx.course_id,source:"paypal",source_ref:orderId,active:true,starts_at:paidAt});
