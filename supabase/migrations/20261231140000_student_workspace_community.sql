@@ -71,3 +71,13 @@ where l.id=lesson_id and c.status='published' and (c.access_type='free' or exist
 grant insert on public.course_enrollments to authenticated;
 create policy enrollments_free_self_enroll on public.course_enrollments for insert to authenticated
 with check(user_id=auth.uid() and status='active' and exists(select 1 from public.courses c where c.id=course_id and c.status='published' and c.access_type='free'));
+
+do $$
+begin
+ if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='community_posts') then
+  execute 'alter publication supabase_realtime add table public.community_posts';
+ end if;
+ if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='community_comments') then
+  execute 'alter publication supabase_realtime add table public.community_comments';
+ end if;
+end $$;
