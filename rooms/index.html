@@ -1,4 +1,82 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090a10"><title>غرف العملاء والطلاب | Fares Badri</title><style>
-:root{color-scheme:dark;--bg:#090a10;--panel:#141722;--line:#2a2e3d;--fg:#f4f5fa;--muted:#a3a9b8;--accent:#9386ff;--cyan:#38d5de}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#5c4bdd26,transparent 35%),var(--bg);color:var(--fg);font:15px/1.7 system-ui,sans-serif}.wrap{width:min(1120px,calc(100% - 28px));margin:auto}.top{display:flex;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--line)}a{color:inherit;text-decoration:none}.brand{font-weight:900;letter-spacing:1px}.btn{border:1px solid var(--line);border-radius:10px;background:#1a1d29;color:var(--fg);padding:9px 13px;cursor:pointer}.primary{background:linear-gradient(120deg,#6254df,#177d8d);border:0;font-weight:700}.hero{padding:30px 0 20px}.eyebrow{color:var(--cyan);letter-spacing:2px;font-size:12px}.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.2;margin:7px 0}.muted{color:var(--muted)}.panel{border:1px solid var(--line);border-radius:15px;background:var(--panel);padding:16px;margin:12px 0}.grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px}.field{width:100%;padding:11px;margin:5px 0;border:1px solid var(--line);border-radius:10px;background:#0b0d15;color:var(--fg);font:inherit}.room{width:100%;display:block;text-align:right;padding:12px;margin:7px 0;border:1px solid var(--line);border-radius:10px;background:#0d1019;color:var(--fg);cursor:pointer}.room.active{border-color:var(--accent);background:#6254df20}.room small{display:block;color:var(--muted)}.messages{height:48vh;min-height:280px;overflow:auto;padding:8px}.msg{padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;background:#0d1019;overflow-wrap:anywhere}.msg.mine{border-color:#6254df80;margin-inline-start:8%}.msg small{display:block;color:var(--muted);font-size:11px}.composer{display:flex;gap:8px}.composer input{flex:1}.hidden{display:none!important}.notice{color:#eac36e;font-size:12px}.auth{text-align:center;padding:36px 12px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}@media(max-width:760px){.grid{grid-template-columns:1fr}.messages{height:42vh}.top{gap:8px;align-items:flex-start}.composer{flex-direction:column}}
-</style><link rel="stylesheet" href="/FaresBadri/assets/platform.css">
-</head><body><header class="wrap top"><a class="brand" href="/FaresBadri/">FARES BADRI</a><div class="row"><a class="btn" href="/FaresBadri/academy/">الأكاديمية</a><a class="btn" href="/FaresBadri/learn/">مساحة الطالب</a><button class="btn" id="logout" hidden>خروج</button></div></header><main class="wrap"><section class="hero"><div class="eyebrow">PRIVATE CLIENT & STUDENT PORTAL</div><h1>غرفك الخاصة</h1><p class="muted">مساحات منفصلة للعملاء وطلاب الدورات، مع محادثات وملفات متابعة لكل غرفة.</p></section><section id="auth" class="panel auth"><h2>تسجيل الدخول</h2><p class="muted">استخدم حسابك للوصول إلى الغرف المضافة لك.</p><div class="row" style="justify-content:center"><button class="btn primary" id="google">المتابعة باستخدام Google</button><button class="btn" id="github">تسجيل الدخول عبر GitHub</button></div><p id="authmsg" class="notice"></p></section><section id="app" class="hidden"><div class="grid"><aside><section class="panel"><h2>غرفي</h2><div id="room-list" class="muted">تحميل…</div></section><section id="admin" class="panel hidden"><h3>إدارة الغرف</h3><input class="field" id="room-title" maxlength="140" placeholder="اسم الغرفة"><textarea class="field" id="room-desc" maxlength="1200" placeholder="وصف الغرفة"></textarea><select class="field" id="room-course"><option value="">اختر الدورة المرتبطة (اختياري لغير غرف الدورات)</option></select><select class="field" id="room-type"><option value="client">غرفة عميل</option><option value="course">غرفة دورة</option><option value="student">غرفة طلاب</option><option value="community">غرفة مجتمع</option></select><button class="btn primary" id="create-room">إنشاء غرفة</button><hr style="border-color:var(--line);margin:16px 0"><h3>إضافة عضو للغرفة المختارة</h3><input class="field" id="member-email" type="email" placeholder="البريد الإلكتروني"><select class="field" id="member-role"><option value="member">عضو</option><option value="moderator">مشرف</option></select><button class="btn" id="add-member">إرسال دعوة / إضافة عضو</button><p id="admin-msg" class="notice"></p></section></aside><section class="panel"><div class="row" style="justify-content:space-between"><div><h2 id="room-heading">اختر غرفة</h2><p id="room-description" class="muted"></p></div><span id="room-kind" class="eyebrow"></span></div><div id="messages" class="messages"><p class="muted">اختر إحدى الغرف لعرض المحادثة.</p></div><div class="composer"><input class="field" id="message" maxlength="4000" placeholder="اكتب رسالة للغرفة…" disabled><button class="btn primary" id="send" disabled>إرسال</button></div><p class="notice">الوصول محكوم بعضوية الغرفة في قاعدة البيانات؛ لا تظهر غرف الآخرين أو رسائلهم.</p></section></div></section></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/FaresBadri/assets/rooms.js"></script></body></html>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#202127"><title>المجتمع | Fares Badri</title>
+<link rel="stylesheet" href="/FaresBadri/assets/platform.css">
+<link rel="stylesheet" href="/FaresBadri/assets/community-discord.css">
+</head>
+<body class="community-page">
+<section id="auth" class="auth-screen">
+  <div class="auth-card">
+    <a class="auth-brand" href="/FaresBadri/">FARES BADRI <span>COMMUNITY</span></a>
+    <div class="auth-mark">FB</div>
+    <h1>مجتمع Fares Badri</h1>
+    <p>مساحة واحدة للتعلّم، النقاش، ومتابعة مشاريعك مع المجتمع.</p>
+    <button class="auth-provider" id="google"><span class="provider-icon">G</span> المتابعة باستخدام Google</button>
+    <button class="auth-provider secondary" id="github"><span class="provider-icon">⌘</span> تسجيل الدخول عبر GitHub</button>
+    <p id="authmsg" class="auth-message" role="status"></p>
+    <a class="back-link" href="/FaresBadri/">العودة إلى الموقع الرئيسي</a>
+  </div>
+</section>
+<div id="app" class="discord-shell hidden">
+  <aside class="server-rail" aria-label="التنقل الرئيسي">
+    <a class="server-logo active" href="/FaresBadri/" title="Fares Badri">FB</a>
+    <span class="rail-separator"></span>
+    <button class="server-logo community-logo active" title="المجتمع">✦</button>
+    <a class="server-logo" href="/FaresBadri/academy/" title="الأكاديمية">▤</a>
+    <a class="server-logo" href="/FaresBadri/learn/" title="مساحة الطالب">⌂</a>
+    <span class="rail-spacer"></span>
+    <button class="server-logo rail-logout" id="logout" title="تسجيل الخروج" aria-label="تسجيل الخروج">↪</button>
+  </aside>
+  <aside class="channel-sidebar" id="channel-sidebar">
+    <header class="workspace-head"><div><strong>Fares Badri</strong><small>COMMUNITY SPACE</small></div><span class="workspace-status"></span></header>
+    <div class="sidebar-search"><span>⌕</span><input id="room-search" type="search" placeholder="ابحث في الغرف…" aria-label="ابحث في الغرف"></div>
+    <div class="sidebar-section-head"><span>مساحاتك</span><span class="section-count" id="room-count">0</span></div>
+    <div id="room-list" class="channel-list" aria-label="قائمة الغرف"><p class="sidebar-loading">جارٍ تحميل الغرف…</p></div>
+    <details id="admin" class="admin-drawer hidden">
+      <summary><span>⚙</span> إدارة المجتمع</summary>
+      <div class="admin-drawer-body">
+        <label>اسم المساحة<input class="field" id="room-title" maxlength="140" placeholder="مثال: مجتمع المطورين"></label>
+        <label>الوصف<textarea class="field" id="room-desc" maxlength="1200" placeholder="وصف المساحة"></textarea></label>
+        <label>الدورة المرتبطة<select class="field" id="room-course"><option value="">بدون دورة</option></select></label>
+        <label>نوع المساحة<select class="field" id="room-type"><option value="community">مجتمع</option><option value="course">غرفة دورة</option><option value="student">غرفة طلاب</option><option value="client">غرفة عميل</option></select></label>
+        <button class="admin-action" id="create-room">＋ إنشاء مساحة</button>
+        <hr>
+        <label>بريد العضو<input class="field" id="member-email" type="email" placeholder="name@example.com"></label>
+        <label>رتبة الغرفة<select class="field" id="member-role"><option value="member">عضو</option><option value="moderator">مشرف</option></select></label>
+        <button class="admin-action secondary" id="add-member">إضافة عضو للمساحة الحالية</button>
+        <p id="admin-msg" class="notice" role="status"></p>
+      </div>
+    </details>
+    <footer class="sidebar-user">
+      <div class="user-avatar" id="self-avatar">FB</div><div class="user-meta"><strong id="self-name">حسابك</strong><small id="self-role">عضو المجتمع</small></div>
+      <button class="user-settings" id="user-logout" title="تسجيل الخروج" aria-label="تسجيل الخروج">⋯</button>
+    </footer>
+  </aside>
+  <main class="chat-workspace">
+    <header class="chat-topbar">
+      <button class="mobile-menu" id="mobile-menu" aria-label="فتح قائمة الغرف">☰</button>
+      <div class="channel-title"><span class="hash-mark">#</span><div><h1 id="room-heading">اختر مساحة</h1><small id="room-description">مساحة المجتمع الخاصة بك</small></div></div>
+      <div class="chat-tools"><span class="online-indicator"></span><span id="room-kind">COMMUNITY</span><button id="refresh-room" title="تحديث المحادثة" aria-label="تحديث المحادثة">↻</button><button id="logout-top" title="تسجيل الخروج" aria-label="تسجيل الخروج">⇥</button></div>
+    </header>
+    <section class="chat-feed" id="messages" aria-live="polite"><div class="welcome-state"><div class="welcome-symbol">#</div><h2>أهلاً بك في مجتمع Fares Badri</h2><p>اختر مساحة من القائمة وابدأ المشاركة.</p></div></section>
+    <form class="message-composer" id="composer-form">
+      <button type="button" class="composer-plus" id="composer-plus" title="إضافة مرفق" aria-label="إضافة مرفق" disabled>＋</button>
+      <input id="message" maxlength="4000" autocomplete="off" placeholder="اكتب رسالة…" disabled aria-label="اكتب رسالة">
+      <span class="composer-hint">Enter للإرسال</span>
+      <button class="send-button" id="send" type="submit" disabled aria-label="إرسال الرسالة">➤</button>
+    </form>
+    <div class="mobile-backdrop" id="mobile-backdrop"></div>
+  </main>
+  <aside class="member-sidebar" id="member-sidebar">
+    <div class="member-head"><span class="member-head-icon">♙</span><strong>تفاصيل المساحة</strong></div>
+    <div class="space-card"><div class="space-cover"><span>FB</span></div><h2 id="side-room-title">Fares Badri Community</h2><p id="side-room-description">مساحة للنقاش والتعلّم والعمل المشترك.</p><div class="space-stats"><div><b id="side-room-type">COMMUNITY</b><small>النوع</small></div><div><b>PRIVATE</b><small>الوصول</small></div></div></div>
+    <div class="member-section"><div class="member-section-title">حول المساحة</div><p>تُعرض الغرف والرسائل وفق عضويتك وصلاحيات حسابك.</p><div class="member-security">◈ الوصول محمي بعضوية المساحة</div></div>
+    <a class="sidebar-link" href="/FaresBadri/academy/">▤ <span>استكشف الأكاديمية</span> ↗</a>
+    <a class="sidebar-link" href="/FaresBadri/learn/">⌂ <span>مساحة الطالب</span> ↗</a>
+  </aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/FaresBadri/assets/rooms.js"></script>
+</body></html>
