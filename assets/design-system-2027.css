@@ -17,3 +17,25 @@ a{color:inherit}button,input,textarea,select{font:inherit}
 ::selection{background:#dce5e8;color:#0b1113}
 @media(max-width:700px){:where(.wrap){width:calc(100% - 24px)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Auth + social workspace refinement */
+.auth-screen{background:radial-gradient(ellipse at 50% 0,rgba(205,220,226,.12),transparent 42%),#080b0d!important}
+.auth-card{background:linear-gradient(150deg,#182125,#0d1214)!important;border:1px solid rgba(224,234,238,.18)!important;border-radius:22px!important;box-shadow:0 28px 90px #0009!important}
+.auth-mark{background:linear-gradient(145deg,#e9eff1,#85969d)!important;color:#0a1012!important;border-radius:18px!important;box-shadow:0 12px 36px #0006}
+.auth-provider{min-height:48px;border:1px solid rgba(224,234,238,.2)!important}
+.auth-provider.secondary{background:#1b2428!important;color:#edf3f5!important}
+.auth-message.is-error{color:#ff9b9b!important}
+.auth-provider:disabled{opacity:.65;cursor:progress;transform:none}
+.discord-shell{background:#0b1012!important}
+.server-rail{background:#080c0e!important;border-color:var(--fb-line)!important}
+.channel-sidebar,.member-sidebar{background:linear-gradient(180deg,#11181b,#0c1113)!important;border-color:var(--fb-line)!important}
+.workspace-head,.chat-topbar{border-color:var(--fb-line)!important}
+.room{background:transparent!important;border-color:transparent!important}
+.room.active{background:#e3eaed14!important;border-color:#dce5e82b!important}
+.chat-feed{background:radial-gradient(ellipse at 50% 0,#dce5e808,transparent 55%)!important}
+.message-composer{border:1px solid var(--fb-line)!important;background:#151d20!important;border-radius:14px!important}
+.chat-tools button,.composer-plus,.send-button{border-radius:9px!important}
+.community-tools-panel{background:#11191c!important;border-color:var(--fb-line-strong)!important;border-radius:16px!important}
+.feature-message{background:#1b2529!important;border:1px solid #ffffff0b}
+.feature-message.mine{background:#202d32!important}
+@media(max-width:680px){.channel-sidebar{right:54px;left:auto;transform:translateX(110%)}.discord-shell.menu-open .channel-sidebar{transform:translateX(0)}.chat-tools #room-kind{display:none}}
