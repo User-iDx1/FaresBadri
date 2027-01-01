@@ -70,7 +70,8 @@
     $("#nav").addEventListener("click",event=>{const button=event.target.closest("[data-page]");if(button)showPage(button.dataset.page);});
     $("#mobileMenu").onclick=()=>$("#sidebar").classList.toggle("open");
     $("#refresh").onclick=async()=>{try{await loadData();toast("تم تحديث البيانات.");}catch(error){toast(error.message,true);}};
-    document.addEventListener("click",async event=>{const target=event.target.closest("[data-google-connect],[data-go],[data-edit],[data-new],[data-toggle],[data-delete],[data-mark-sent]");if(!target)return;\n      if(target.dataset.googleConnect!==undefined){try{const result=await api("google-calendar/connect",{method:"POST"});location.href=result.url;}catch(error){toast(error.message,true);}return;}
+    document.addEventListener("click",async event=>{const target=event.target.closest("[data-google-connect],[data-go],[data-edit],[data-new],[data-toggle],[data-delete],[data-mark-sent]");if(!target)return;
+      if(target.dataset.googleConnect!==undefined){try{const result=await api("google-calendar/connect",{method:"POST"});location.href=result.url;}catch(error){toast(error.message,true);}return;}
       if(target.dataset.go){showPage(target.dataset.go);return;}
       if(target.dataset.new){const kind=target.dataset.new;openEditor(kind);return;}
       if(target.dataset.edit){const kind=target.dataset.edit,id=target.dataset.id,collection={booking:state.bookings,person:state.people,service:state.services,project:state.projects,article:state.articles}[kind],item=collection.find(row=>row.id===id);if(item)openEditor(kind,item);return;}
