@@ -11,7 +11,7 @@ const FX_JOD_PER_USD = 0.709;
 const ORIGIN = "https://user-idx1.github.io";
 const cors = { "Access-Control-Allow-Origin": ORIGIN, "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" };
 const reply = (data: unknown, status=200) => new Response(JSON.stringify(data), {status,headers:{...cors,"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
-const fail = (status:number,message:string):never => { throw Object.assign(new Error(message),{status}); };
+function fail(status:number,message:string):never { throw Object.assign(new Error(message),{status}); }
 const service = createClient(SUPABASE_URL,SERVICE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
 const userClient = (token:string) => createClient(SUPABASE_URL,ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:"Bearer "+token}}});
 
