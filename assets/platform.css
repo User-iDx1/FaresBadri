@@ -1,0 +1,43 @@
+/* Fares Badri — shared professional member experience */
+:root{
+  color-scheme:dark;
+  --fb-bg:#080a0b;--fb-surface:#101416;--fb-surface-raised:#171c1f;
+  --fb-line:rgba(224,232,236,.14);--fb-line-strong:rgba(224,232,236,.27);
+  --fb-text:#f2f5f6;--fb-muted:#a8b1b6;--fb-silver:#dce2e5;--fb-radius:16px;
+}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{background:radial-gradient(ellipse at 82% -8%,rgba(202,214,220,.075),transparent 38%),linear-gradient(145deg,#080a0b,#0c1113 58%,#080a0b)!important;color:var(--fb-text)}
+a{color:inherit}
+button,input,textarea,select{font:inherit}
+:where(a,button,input,textarea,select,[tabindex]):focus-visible{outline:2px solid #e4eaed!important;outline-offset:3px}
+:where(.top,.foot){border-color:var(--fb-line)!important}
+:where(.panel,.card,.course,.catalog-card){border:1px solid var(--fb-line)!important;border-radius:var(--fb-radius)!important;background:linear-gradient(145deg,rgba(27,34,37,.98),rgba(12,16,18,.98))!important;box-shadow:0 18px 48px rgba(0,0,0,.24)}
+:where(.panel,.card,.course,.catalog-card){transition:border-color .18s ease,transform .18s ease}
+:where(.panel,.card,.course,.catalog-card):hover{border-color:var(--fb-line-strong)!important}
+:where(.btn,.room,.lesson){border:1px solid var(--fb-line-strong)!important;border-radius:11px!important;background:linear-gradient(145deg,#1b2225,#101416)!important;color:var(--fb-text)!important;transition:background .18s,border-color .18s,transform .18s}
+:where(.btn,.room,.lesson):hover{border-color:rgba(226,235,239,.48)!important;transform:translateY(-1px)}
+:where(.btn.primary,.primary){background:linear-gradient(115deg,#edf1f3,#9ba8ae)!important;border-color:transparent!important;color:#080b0d!important;font-weight:750}
+:where(input,textarea,select,.field){border:1px solid var(--fb-line-strong)!important;border-radius:11px!important;background:#0b1012!important;color:var(--fb-text)!important}
+:where(input,textarea,select)::placeholder{color:#7f8a90}
+:where(.muted,.sub,.note,.foot){color:var(--fb-muted)!important}
+:where(.eyebrow,.pill){letter-spacing:.035em}
+:where(.pill){border-color:var(--fb-line-strong)!important;background:#ffffff08!important;color:#d4dcdf!important}
+:where(.progress){height:8px;border-radius:99px;background:#252d31;overflow:hidden}
+:where(.progress>i){background:linear-gradient(90deg,#e2e8eb,#89979e)!important;border-radius:99px}
+:where(.messages){scrollbar-color:#58646a #101416;scrollbar-width:thin}
+:where(dialog){border:1px solid var(--fb-line-strong)!important;border-radius:18px!important;background:#111719!important;color:var(--fb-text)!important;box-shadow:0 28px 90px #000b}
+:where(dialog)::backdrop{background:rgba(0,0,0,.76);backdrop-filter:blur(7px)}
+:where(.hero){position:relative}
+:where(.hero h1){letter-spacing:-.035em}
+:where(.grid){align-items:stretch}
+@media(max-width:760px){
+  :where(.wrap){width:min(100% - 24px,1120px)}
+  :where(.top){gap:10px;flex-wrap:wrap}
+  :where(.hero){padding-top:28px}
+  :where(.panel,.card,.course,.catalog-card){border-radius:14px!important}
+  :where(.composer){gap:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
