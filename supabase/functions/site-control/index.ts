@@ -6,8 +6,8 @@ const cors={"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Headers":
 const reply=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{...cors,"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
 const bad=(status:number,message:string):never=>{throw Object.assign(new Error(message),{status});};
 const client=(token?:string)=>createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:token?{headers:{Authorization:"Bearer "+token}}:undefined});
-async function body(req:Request):Promise<Record<string,any>>{const raw=await req.text();if(raw.length>12000)bad(413,"Payload too large.");try{const v=JSON.parse(raw);if(!v||Array.isArray(v)||typeof v!=="object")throw 0;return v as Record<string,any>;}catch{return bad(400,"Invalid JSON.");}}
-const text=(v:unknown,max:number,required=false)=>{if(typeof v!=="string")return bad(400,"Invalid text.");const s=(v as string).trim();if((required&&!s)||s.length>max)bad(400,"Invalid text length.");return s;};
+async function body(req:Request):Promise<Record<string,any>>{const raw=await req.text();if(raw.length>12000)return bad(413,"Payload too large.");try{const v=JSON.parse(raw);if(!v||Array.isArray(v)||typeof v!=="object")throw 0;return v as Record<string,any>;}catch{return bad(400,"Invalid JSON.");}}
+const text=(v:unknown,max:number,required=false)=>{if(typeof v!=="string")return bad(400,"Invalid text.");const s=(v as string).trim();if((required&&!s)||s.length>max)return bad(400,"Invalid text length.");return s;};
 async function admin(req:Request){const token=(req.headers.get("Authorization")||"").match(/^Bearer\s+(.+)$/i)?.[1];if(!token)return bad(401,"Sign in first.");const sb=client(token);const {data,error}=await sb.auth.getUser(token);if(error||!data.user)return bad(401,"Session expired.");const {data:ok,error:e}=await sb.rpc("is_site_admin");if(e||ok!==true)return bad(403,"Not authorized.");const {data:role,error:roleError}=await sb.rpc("current_team_role");if(roleError||typeof role!=="string"||!["owner","founder","admin","editor","viewer"].includes(role))return bad(403,"No active team role.");return {sb,role};}
 async function route(req:Request,parts:string[]):Promise<Response>{
  const method=req.method,resource=parts[0],id=parts[1];
@@ -21,7 +21,7 @@ async function route(req:Request,parts:string[]):Promise<Response>{
  }
  if(resource==="newsletter"&&method==="POST"){
   const b=await body(req),email=text(b.email,254,true).toLowerCase();
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))bad(400,"Enter a valid email address.");
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return bad(400,"Enter a valid email address.");
   const {error}=await client().from("newsletter_subscribers").insert({email,source:"website",status:"subscribed"});
   if(error?.code==="23505")return reply({ok:true,message:"Already subscribed."});
   if(error)throw error;return reply({ok:true},201);
@@ -34,10 +34,10 @@ async function route(req:Request,parts:string[]):Promise<Response>{
  const elevated=["owner","founder","admin"].includes(role);
  const editorAllowed=role==="editor"&&resource==="testimonials"&&["GET","POST","PATCH","DELETE"].includes(method);
  const viewerAllowed=role==="viewer"&&((resource==="analytics"&&method==="GET")||(resource==="testimonials"&&method==="GET"));
- if(!elevated&&!editorAllowed&&!viewerAllowed)bad(403,"Your team role does not permit this action.");
+ if(!elevated&&!editorAllowed&&!viewerAllowed)return bad(403,"Your team role does not permit this action.");
  if(resource==="team"){
   if(!["owner","founder"].includes(role))return bad(403,"Only the owner or founder can manage team members.");
-  const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";
   if(!serviceKey)bad(503,"Team management is not configured: service role key is unavailable.");
   const privileged=createClient(SUPABASE_URL,serviceKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
   const actorEmail=String((await sb.auth.getUser()).data.user?.email||"").toLowerCase();
@@ -52,7 +52,7 @@ async function route(req:Request,parts:string[]):Promise<Response>{
   }
   if(method==="POST"&&!id){
    const b=await body(req),email=text(b.email,254,true).toLowerCase(),requested=text(b.role,20,true);
-   if(!/^[^@\s]+@[^@\s]+\\.[^@\s]+$/.test(email))bad(400,"Enter a valid email address.");
+   if(!/^[^@\s]+@[^@\s]+\\.[^@\s]+$/.test(email))return bad(400,"Enter a valid email address.");
    if(protectedEmail(email))return bad(409,"The primary owner cannot be invited again.");
    const allowed=isOwner?["founder","admin","editor","viewer"]:["admin","editor","viewer"];
    if(!allowed.includes(requested))return bad(403,"You cannot assign this role.");
@@ -70,7 +70,7 @@ async function route(req:Request,parts:string[]):Promise<Response>{
   }
   if(id&&(method==="PATCH"||method==="DELETE")){
    let email="";try{email=decodeURIComponent(id).trim().toLowerCase();}catch{return bad(400,"Invalid member email.");}
-   if(!/^[^@\s]+@[^@\s]+\\.[^@\s]+$/.test(email))bad(400,"Invalid member email.");
+   if(!/^[^@\s]+@[^@\s]+\\.[^@\s]+$/.test(email))return bad(400,"Invalid member email.");
    if(protectedEmail(email))return bad(403,"The primary owner cannot be changed or removed.");
    const {data:target,error:targetError}=await privileged.from("team_members").select("email,role,status").eq("email",email).maybeSingle();
    if(targetError)throw targetError;if(!target)return bad(404,"Team member not found.");
