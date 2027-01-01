@@ -90,7 +90,7 @@ async function publicBooking(req: Request, sb: any) {
 
 const GOOGLE_REDIRECT_URI = SUPABASE_URL + "/functions/v1/site-api/google-calendar/callback";
 async function googleConnection() {
-  const {data,error}=await serviceDb.schema("private").from("google_calendar_connections").select("*").eq("id",true).maybeSingle();
+  const {data,error}=await serviceDb.from("google_calendar_connections").select("*").eq("id",true).maybeSingle();
   if(error)throw error;return data;
 }
 async function googleToken() {
@@ -125,14 +125,14 @@ async function googleCalendarCallback(req:Request,url:URL) {
   const code=url.searchParams.get("code"),state=url.searchParams.get("state"),error=url.searchParams.get("error");
   if(error)return new Response("Google authorization was cancelled.",{status:400});
   if(!code||!state)return new Response("Missing OAuth code or state.",{status:400});
-  const {data:record,error:stateError}=await serviceDb.schema("private").from("google_calendar_oauth_states").select("*").eq("state",state).gt("expires_at",new Date().toISOString()).maybeSingle();
+  const {data:record,error:stateError}=await serviceDb.from("google_calendar_oauth_states").select("*").eq("state",state).gt("expires_at",new Date().toISOString()).maybeSingle();
   if(stateError||!record)return new Response("This Google connection request expired. Return to admin and try again.",{status:400});
   const cid=Deno.env.get("GOOGLE_CLIENT_ID"),secret=Deno.env.get("GOOGLE_CLIENT_SECRET");if(!cid||!secret)return new Response("Google OAuth secrets are missing in Supabase.",{status:503});
   const tokenResponse=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({code,client_id:cid,client_secret:secret,redirect_uri:GOOGLE_REDIRECT_URI,grant_type:"authorization_code"})});
   const tokens=await tokenResponse.json();if(!tokenResponse.ok||!tokens.refresh_token)return new Response("Google did not return offline access. Reconnect and approve access.",{status:400});
   const profileResponse=await fetch("https://www.googleapis.com/oauth2/v2/userinfo",{headers:{Authorization:"Bearer "+tokens.access_token}}),profile=await profileResponse.json();
-  const {error:saveError}=await serviceDb.schema("private").from("google_calendar_connections").upsert({id:true,refresh_token:tokens.refresh_token,google_email:profile.email||null,connected_at:new Date().toISOString(),updated_at:new Date().toISOString()});if(saveError)throw saveError;
-  await serviceDb.schema("private").from("google_calendar_oauth_states").delete().eq("state",state);
+  const {error:saveError}=await serviceDb.from("google_calendar_connections").upsert({id:true,refresh_token:tokens.refresh_token,google_email:profile.email||null,connected_at:new Date().toISOString(),updated_at:new Date().toISOString()});if(saveError)throw saveError;
+  await serviceDb.from("google_calendar_oauth_states").delete().eq("state",state);
   return new Response("<!doctype html><meta charset=utf-8><title>Google connected</title><body style='font:16px system-ui;background:#111;color:white;padding:40px'><h2>Google Calendar connected</h2><p>You can close this tab and return to your admin dashboard.</p></body>",{headers:{"Content-Type":"text/html; charset=utf-8"}});
 }
 \nasync function adminApi(req: Request, sb: any, email: string, parts: string[]) {
@@ -141,7 +141,7 @@ async function googleCalendarCallback(req:Request,url:URL) {
   if(method==="POST"&&resource==="google-calendar"&&parts[1]==="connect"){
     const cid=Deno.env.get("GOOGLE_CLIENT_ID"),secret=Deno.env.get("GOOGLE_CLIENT_SECRET");if(!cid||!secret)fail(503,"Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to Supabase Edge Function secrets first.");
     const state=crypto.randomUUID()+crypto.randomUUID();
-    const {error}=await serviceDb.schema("private").from("google_calendar_oauth_states").insert({state,admin_email:email,expires_at:new Date(Date.now()+600000).toISOString()});if(error)throw error;
+    const {error}=await serviceDb.from("google_calendar_oauth_states").insert({state,admin_email:email,expires_at:new Date(Date.now()+600000).toISOString()});if(error)throw error;
     const params=new URLSearchParams({client_id:cid,redirect_uri:GOOGLE_REDIRECT_URI,response_type:"code",scope:"openid email https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/gmail.send",access_type:"offline",prompt:"consent",state});
     return json({url:"https://accounts.google.com/o/oauth2/v2/auth?"+params.toString()});
   }
