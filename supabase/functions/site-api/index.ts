@@ -96,7 +96,7 @@ function base64UrlUtf8(value: string) {
   const bytes = new TextEncoder().encode(value);
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+  return btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
 }
 async function sendOwnerNotification(subject: string, body: string) {
   const result: { email: string; sms: string } = { email: "skipped", sms: "skipped" };
@@ -153,7 +153,7 @@ async function syncGoogleBooking(bookingId:string) {
   if(contact.includes("@")){
     const raw="To: "+contact+"\\r\\nSubject: Appointment confirmed with Fares Badri\\r\\nContent-Type: text/plain; charset=UTF-8\\r\\n\\r\\nYour appointment is confirmed.\\nDate: "+booking.booking_date+"\\nTime: "+booking.booking_time+" (Amman)\\nGoogle Meet: "+meet;
     const bytes=new TextEncoder().encode(raw);let binary="";for(const byte of bytes)binary+=String.fromCharCode(byte);
-    const encoded=btoa(binary).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");
+    const encoded=btoa(binary).replaceAll("+","-").replaceAll("/","_").replaceAll("=","");
     const mail=await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({raw:encoded})});
     if(!mail.ok){const detail=await mail.text();await serviceDb.from("bookings").update({calendar_sync_status:"synced_email_failed",calendar_sync_error:detail.slice(0,500)}).eq("id",bookingId);}
   }
@@ -307,7 +307,7 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
     if (v.status === "confirmed" || v.status === "cancelled") {
       const { data: bookingInfo } = await serviceDb.from("bookings").select("booking_date,booking_time,meeting_method,meeting_url,people(name,contact)").eq("id",itemId).maybeSingle();
       if (bookingInfo) await sendOwnerNotification(v.status === "confirmed" ? "تم تأكيد حجز - Fares Badri" : "تم إلغاء حجز - Fares Badri",
-        [`العميل: ${bookingInfo.people?.name || "-"}`,`التواصل: ${bookingInfo.people?.contact || "-"}`,`التاريخ: ${bookingInfo.booking_date}`,`الوقت: ${bookingInfo.booking_time} (عمّان)`,`الاجتماع: ${bookingInfo.meeting_method || "-"}`,`الرابط: ${bookingInfo.meeting_url || "-"}`,`رقم الطلب: ${itemId}`].join("\\n"));
+        [`العميل: ${bookingInfo.people?.[0]?.name || "-"}`,`التواصل: ${bookingInfo.people?.[0]?.contact || "-"}`,`التاريخ: ${bookingInfo.booking_date}`,`الوقت: ${bookingInfo.booking_time} (عمّان)`,`الاجتماع: ${bookingInfo.meeting_method || "-"}`,`الرابط: ${bookingInfo.meeting_url || "-"}`,`رقم الطلب: ${itemId}`].join("\\n"));
     }
     await activity(sb,email,"updated","booking",itemId,"Updated booking"+(calendar?" and synced Google Calendar":""));return json({ok:true,calendar});
   }
