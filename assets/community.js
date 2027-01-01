@@ -5,6 +5,33 @@ const $=s=>document.querySelector(s),esc=v=>String(v??"").replace(/[&<>"']/g,c=>
 let session=null,me=null,data=null,profile=null,channelId=null,activeDm=null,lang="ar",presenceChannel=null,presence={};
 const t=(ar,en)=>lang==="ar"?ar:en;
 const setStatus=(id,msg)=>{const e=$(id);if(e)e.textContent=msg;};
+function applyLanguage(){
+document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+document.title=lang==="ar"?"المجتمع | Fares Badri":"Community | Fares Badri";
+const text=(sel,ar,en)=>{const e=$(sel);if(e)e.textContent=t(ar,en)};
+const ph=(sel,ar,en)=>{const e=$(sel);if(e)e.placeholder=t(ar,en)};
+$("#language").textContent=lang==="ar"?"EN":"عربي";
+text('.top a[href="/FaresBadri/learn/"]',"مساحة التعلّم","My Learning");
+text("#auth h1","مجتمع Fares Badri","Fares Badri Community");
+text("#auth>p.muted","سجّل الدخول للمشاركة في النقاشات والتواصل مع الأعضاء.","Sign in to join discussions and connect with members.");
+text("#google","المتابعة عبر Google","Continue with Google");text("#github","المتابعة عبر GitHub","Continue with GitHub");
+text("#auth>p.small","أو استخدم بريدك الإلكتروني","Or use your email");
+const al=$("#auth").querySelectorAll("label");if(al[0])al[0].textContent=t("البريد الإلكتروني","Email address");if(al[1])al[1].textContent=t("كلمة المرور","Password");
+text("#signin","تسجيل الدخول","Sign in");text("#signup","إنشاء حساب","Create account");
+const side=$("#left").querySelectorAll(":scope > .side-title");if(side[0])side[0].textContent=t("قنوات المجتمع","COMMUNITY CHANNELS");if(side[1])side[1].textContent=t("حسابك","YOUR ACCOUNT");
+text("#edit-profile","◉ "+t("ملفي الشخصي","My profile"));text("#open-notifications","◌ "+t("الإشعارات","Notifications"));
+const links=$("#left").querySelectorAll("a.channel");if(links[0])links[0].textContent=t("▤ الأكاديمية","▤ Academy");if(links[1])links[1].textContent=t("⌂ مساحة التعلّم","⌂ Learning space");
+text("#mobile-channels","القنوات","Channels");
+text(".composer .muted.small","شارك فكرة أو سؤالاً أو إنجازاً","Share an idea, question or achievement");
+ph("#post-body","ما الذي تريد مشاركته مع المجتمع؟","What would you like to share with the community?");
+text("#composer-status","احترم قواعد المجتمع وخصوصية الأعضاء.","Respect community rules and member privacy.");
+text("#publish","نشر المنشور","Publish post");ph("#post-search","ابحث في منشورات القناة…","Search channel posts…");text("#refresh","تحديث","Refresh");
+const rh=$("#right").querySelectorAll(".right-block h3");if(rh[0])rh[0].textContent=t("الأعضاء","Members");if(rh[1])rh[1].textContent=t("المحادثات الخاصة","Direct messages");if(rh[2])rh[2].textContent=t("الإشعارات","Notifications");
+ph("#member-search","ابحث عن عضو…","Search members…");const opt=$("#dm-user").options[0];if(opt)opt.textContent=t("اختر عضواً","Choose a member");
+$("#dm-thread").textContent=t("اختر عضواً لعرض المحادثة.","Choose a member to view the conversation.");ph("#dm-body","اكتب رسالة…","Write a message…");text("#dm-send","إرسال الرسالة","Send message");
+text("#profile-modal h2","ملفي الشخصي","My profile");const pl=$("#profile-modal").querySelectorAll("label");if(pl[0])pl[0].textContent=t("اسم العرض","Display name");if(pl[1])pl[1].textContent=t("رابط الصورة (HTTPS)","Avatar URL (HTTPS)");if(pl[2])pl[2].textContent=t("نبذة","Bio");text("#save-profile","حفظ التغييرات","Save changes");text("#notifications-modal h2","الإشعارات","Notifications");
+document.querySelectorAll("[data-close]").forEach(b=>b.textContent=t("إغلاق","Close"));text("#logout","تسجيل الخروج","Sign out");
+}
 async function api(path="",opts={}){if(!session?.access_token)throw Error(t("سجّل الدخول أولاً.","Please sign in first."));const r=await fetch(URL+"/functions/v1/site-api/community"+(path?"/"+path:""),{method:opts.method||"GET",headers:{"apikey":KEY,"Authorization":"Bearer "+session.access_token,"Content-Type":"application/json"},body:opts.body?JSON.stringify(opts.body):undefined,cache:"no-store"});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||"HTTP "+r.status);return d;}
 function avatar(p,size=""){const name=esc(p?.display_name||"M"),url=p?.avatar_url;return '<span class="avatar '+size+'">'+(url?'<img src="'+esc(url)+'" alt="">':name.slice(0,1).toUpperCase())+'</span>';}
 function profileOf(id){return (data?.profiles||[]).find(p=>p.user_id===id)|| (id===me?.id?profile:null)||{display_name:t("عضو","Member")};}
@@ -20,7 +47,7 @@ async function openDm(id){const other=id||$("#dm-user").value;if(!other||other==
 async function sendDm(){const body=$("#dm-body").value.trim(),recipient=$("#dm-user").value;if(!recipient||!body)return;$("#dm-send").disabled=true;try{await api("messages",{method:"POST",body:{recipient_id:recipient,body}});$("#dm-body").value="";await openDm(recipient);}catch(e){setStatus("#composer-status",e.message)}finally{$("#dm-send").disabled=false;}}
 function startPresence(){presenceChannel=sb.channel("faresbadri-presence",{config:{presence:{key:me.id}}}).on("presence",{event:"sync"},()=>{presence={};const state=presenceChannel.presenceState();for(const [key,items] of Object.entries(state)){for(const item of items){if(item.user_id)presence[item.user_id]=true;}}const count=Object.keys(presence).length;$("#online-count").textContent="● "+count+" "+t("متصل","online");renderMembers();}).on("broadcast",{event:"typing"},({payload})=>{if(payload?.user_id!==me.id)setStatus("#composer-status",(payload?.name||t("عضو","Member"))+" "+t("يكتب الآن…","is typing…"));}).subscribe(async status=>{if(status==="SUBSCRIBED"){await presenceChannel.track({user_id:me.id,online_at:new Date().toISOString(),display_name:profile?.display_name||"Member"});}});}
 function startRealtime(){const ch=sb.channel("faresbadri-community-live").on("postgres_changes",{event:"*",schema:"public",table:"community_posts"},()=>refresh()).on("postgres_changes",{event:"*",schema:"public",table:"community_comments"},()=>refresh()).on("postgres_changes",{event:"*",schema:"public",table:"community_post_reactions"},()=>refresh()).on("postgres_changes",{event:"*",schema:"public",table:"community_notifications",filter:"recipient_id=eq."+me.id},()=>loadNotifications().catch(()=>{})).on("postgres_changes",{event:"*",schema:"public",table:"community_direct_messages",filter:"recipient_id=eq."+me.id},()=>{if(activeDm)openDm(activeDm);}).subscribe();startPresence();return ch;}
-async function boot(){const {data:{session:s}}=await sb.auth.getSession();session=s;me=s?.user||null;if(!me){showAuth(true);return;}showAuth(false);$("#logout").hidden=false;$("#logout").textContent=t("تسجيل الخروج","Sign out");await loadAll();startRealtime();}
+async function boot(){applyLanguage();const {data:{session:s}}=await sb.auth.getSession();session=s;me=s?.user||null;if(!me){showAuth(true);return;}showAuth(false);$("#logout").hidden=false;$("#logout").textContent=t("تسجيل الخروج","Sign out");await loadAll();startRealtime();}
 $("#google").onclick=()=>sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+BASE+"community/"}});
 $("#github").onclick=()=>sb.auth.signInWithOAuth({provider:"github",options:{redirectTo:location.origin+BASE+"community/"}});
 $("#signin").onclick=async()=>{setStatus("#auth-status",t("جارٍ تسجيل الدخول…","Signing in…"));const {error}=await sb.auth.signInWithPassword({email:$("#email").value.trim(),password:$("#password").value});setStatus("#auth-status",error?.message||t("تم تسجيل الدخول.","Signed in."));if(!error)location.reload();};
@@ -37,7 +64,7 @@ $("#edit-profile").onclick=()=>$("#profile-modal").classList.remove("hidden");$(
 $("#open-notifications").onclick=()=>$("#notifications-modal").classList.remove("hidden");$("#notifications").onclick=handleRead;$("#notifications-full").onclick=handleRead;
 async function handleRead(e){const b=e.target.closest("[data-read]");if(!b)return;try{await api("notifications/"+b.dataset.read,{method:"PATCH"});await loadNotifications();}catch(err){setStatus("#composer-status",err.message);}}
 document.body.onclick=e=>{const b=e.target.closest("[data-close]");if(b)$("#"+b.dataset.close).classList.add("hidden");};
-$("#language").onclick=()=>{lang=lang==="ar"?"en":"ar";document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$("#language").textContent=lang==="ar"?"EN":"عربي";if(data){renderChannels();renderMembers();renderFeed();}};
+$("#language").onclick=()=>{lang=lang==="ar"?"en":"ar";applyLanguage();if(data){renderChannels();renderMembers();renderFeed();}};
 $("#menu").onclick=()=>$("#left").classList.toggle("open");$("#mobile-channels").onclick=()=>$("#left").classList.toggle("open");
 $("#year").textContent=new Date().getFullYear();
 sb.auth.onAuthStateChange((_event,s)=>{session=s;me=s?.user||null;});
