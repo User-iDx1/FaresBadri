@@ -6,7 +6,7 @@ $("#mobile-menu")?.addEventListener("click",()=>shell?.classList.toggle("menu-op
 $("#mobile-backdrop")?.addEventListener("click",()=>shell?.classList.remove("menu-open"));
 search?.addEventListener("input",()=>{const q=search.value.trim().toLocaleLowerCase();document.querySelectorAll("#room-list [data-room]").forEach(b=>b.hidden=!b.textContent.toLocaleLowerCase().includes(q));});
 $("#user-logout")?.addEventListener("click",async()=>{await client.auth.signOut();location.reload();});
-$("#logout-top")?.addEventListener("click",async()=>{await sb.auth.signOut();location.reload();});
+$("#logout-top")?.addEventListener("click",async()=>{await client.auth.signOut();location.reload();});
 const client=window.supabase?.createClient("https://cctfavuavrbhgmlgtahg.supabase.co","sb_publishable_hjpAeJNedMGWkRAVQh3Ugg_Wy757Ydk",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let userId=null,channel=null,currentRoom=null;
 const paint=rows=>{const root=$("#messages");if(!root)return;root.innerHTML=rows.length?rows.map(m=>'<article class="msg '+(m.user_id===userId?"mine":"")+'"><div class="post-body">'+esc(m.body)+'</div><small>'+(m.user_id===userId?"أنت":"عضو")+' · '+new Date(m.created_at).toLocaleString("ar-JO")+'</small></article>').join(""):'<div class="welcome-state"><div class="welcome-symbol">#</div><h2>بداية محادثة جديدة</h2><p>شارك أول رسالة في هذه المساحة.</p></div>';root.scrollTop=root.scrollHeight;};
