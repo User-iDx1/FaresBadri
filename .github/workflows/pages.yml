@@ -52,7 +52,7 @@ jobs:
       - name: Verify public entry points
         run: |
           set -euo pipefail
-          for page in academy admin ai-world learn rooms simulator test-simulator workspace; do
+          for page in academy admin ai-world community learn rooms simulator test-simulator workspace; do
             test -s "$page/index.html"
           done
           test -s index.html
@@ -68,7 +68,7 @@ jobs:
           set -euo pipefail
           mkdir -p _site
           cp index.html 404.html .nojekyll manifest.webmanifest robots.txt sitemap.xml _site/
-          cp -R academy admin ai-world assets learn rooms simulator test-simulator workspace _site/
+          cp -R academy admin ai-world community assets learn rooms simulator test-simulator workspace _site/
 
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
