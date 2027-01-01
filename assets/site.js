@@ -369,7 +369,7 @@
         $("#bookingMessage").value=message;
         $("#bookingWhatsApp").href=`https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`;
         $("#bookingForm").hidden=true;$("#bookingDone").hidden=false;
-        $$$(".steps span").forEach((step,index)=>step.classList.toggle("active",index<3));
+        $(".steps span").forEach((step,index)=>step.classList.toggle("active",index<3));
       }catch(error){$("#bookingError").textContent=error instanceof Error?error.message:(language==="ar"?"تعذّر حفظ الطلب. حاول مرة أخرى.":"Could not save your request. Please try again.");}
       finally{button.disabled=false;}
     });
