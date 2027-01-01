@@ -33,6 +33,10 @@ jobs:
         run: |
           test -s supabase/functions/site-control/index.ts
           test -s assets/platform.css
+          test -s assets/community-discord.css
+          test -s assets/community-ui.js
+          grep -q 'community-discord.css' rooms/index.html
+          grep -q 'community-ui.js' rooms/index.html
           for page in academy/index.html learn/index.html rooms/index.html; do
             grep -q 'assets/platform.css' "$page"
           done
