@@ -1,0 +1,1 @@
+create unique index if not exists site_reviews_one_per_user_idx on public.site_reviews(user_id) where user_id is not null;

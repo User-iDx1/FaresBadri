@@ -234,22 +234,52 @@ footer:before{background:linear-gradient(120deg,transparent 30%,#ffffff08 50%,tr
 @media(max-width:1120px){nav{background:#080a0bf7;border-color:#ffffff20}nav a{background:#111517}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 
+
+/* Accessible full-screen navigation modal */
+#menu{display:inline-flex;align-items:center;gap:8px;padding-inline:14px}
+.nav-backdrop[hidden]{display:none}
+.nav-backdrop{position:fixed;z-index:80;inset:0;background:#020304c9;backdrop-filter:blur(9px);opacity:0;transition:opacity .24s}
+.nav-backdrop.open{opacity:1}
+nav.nav-modal{display:none;position:fixed;z-index:81;inset:clamp(12px,4vh,42px) clamp(12px,5vw,72px);width:auto;max-width:1080px;max-height:92svh;margin:auto;padding:clamp(20px,4vw,46px);overflow:auto;grid-template-rows:auto 1fr auto;gap:26px;border:1px solid #ffffff27;border-radius:26px;background:radial-gradient(ellipse at 90% 0,#cbd2d616,transparent 45%),linear-gradient(145deg,#171c20f7,#090c0efc);box-shadow:0 35px 120px #000b;transform:translateY(16px) scale(.985);opacity:0;transition:transform .25s ease,opacity .25s ease}
+nav.nav-modal.open{display:grid;transform:translateY(0) scale(1);opacity:1}
+.nav-modal .nav-modal-links a{display:grid}.chips label.unavailable{opacity:.45;cursor:not-allowed}.chips label.unavailable span{text-decoration:line-through}.availability-note{min-height:22px;color:#aeb8bf;font-size:12px;margin:4px 0 8px}
+.nav-modal-head{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.nav-modal-head small{display:block;color:#aeb8bf;font-size:11px;letter-spacing:.2em}
+.nav-modal-head b{display:block;margin-top:5px;font-size:clamp(22px,4vw,38px)}
+.nav-close{width:46px;height:46px;border-radius:50%;font-size:27px}
+.nav-modal-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.nav-modal-links a{display:grid;grid-template-columns:42px 1fr 24px;align-items:center;gap:12px;min-height:100px;padding:18px;border:1px solid #ffffff19;border-radius:16px;background:linear-gradient(135deg,#ffffff09,#ffffff03);text-decoration:none;transition:transform .2s,border-color .2s,background .2s}
+.nav-modal-links a:hover,.nav-modal-links a:focus-visible{transform:translateY(-3px);border-color:#cbd2d67a;background:#cbd2d60d}
+.nav-modal-links a span{color:#87939b;font-size:12px;font-variant-numeric:tabular-nums}
+.nav-modal-links a b{font-size:clamp(17px,2.4vw,25px)}
+.nav-modal-links a i{font-style:normal;color:#cbd2d6;font-size:20px}
+.nav-modal-foot{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding-top:18px;border-top:1px solid #ffffff1b;color:#aeb8bf;font-size:13px}
+.nav-modal-foot a{color:#f3f5f6;text-decoration:none;border-bottom:1px solid #aeb8bf;padding-bottom:4px}
+body.nav-open{overflow:hidden}
+@media(max-width:620px){nav.nav-modal{inset:8px;border-radius:20px;padding:20px 16px;gap:18px} .nav-modal-links{grid-template-columns:1fr;gap:8px}.nav-modal-links a{min-height:68px;padding:12px 14px}.nav-modal-foot{font-size:12px}}
+@media(prefers-reduced-motion:reduce){nav.nav-modal,.nav-backdrop,.nav-modal-links a{transition:none}}
+
 </style>
 </head>
 <body>
   <header class="topbar"><div class="wrap head">
     <a class="logo" href="#home" aria-label="Fares Badri"><i>FB</i><b>FARES BADRI</b></a>
-    <nav id="nav" aria-label="التنقل">
-      <a href="#about" data-en="About me" data-ar="عني">عني</a>
-      <a href="#services" data-en="Services" data-ar="الخدمات">الخدمات</a>
-      <a href="#academy" data-en="Academy" data-ar="الأكاديمية">الأكاديمية</a>
-      <a href="#calendar" data-en="Calendar" data-ar="التقويم">التقويم</a>
-      <a href="#articles" data-en="Blogs" data-ar="المدونة">المدونة</a>
-      <a href="#reviews" data-en="Reviews" data-ar="التقييمات">التقييمات</a>
+    <div class="nav-backdrop" id="navBackdrop" hidden></div>
+    <nav id="nav" class="nav-modal" aria-label="التنقل" aria-hidden="true">
+      <div class="nav-modal-head"><div><small>FARES BADRI / 2027</small><b data-en="Explore the platform" data-ar="استكشف المنصة">استكشف المنصة</b></div><button class="icon-btn nav-close" id="navClose" type="button" aria-label="إغلاق القائمة">×</button></div>
+      <div class="nav-modal-links">
+        <a href="#about"><span>01</span><b data-en="About me" data-ar="عني">عني</b><i>↗</i></a>
+        <a href="#services"><span>02</span><b data-en="Services" data-ar="الخدمات">الخدمات</b><i>↗</i></a>
+        <a href="#academy"><span>03</span><b data-en="Academy" data-ar="الأكاديمية">الأكاديمية</b><i>↗</i></a>
+        <a href="#calendar"><span>04</span><b data-en="Calendar & booking" data-ar="التقويم والحجز">التقويم والحجز</b><i>↗</i></a>
+        <a href="#articles"><span>05</span><b data-en="Blogs" data-ar="المدونة">المدونة</b><i>↗</i></a>
+        <a href="#reviews"><span>06</span><b data-en="Reviews" data-ar="التقييمات">التقييمات</b><i>↗</i></a>
+      </div>
+      <div class="nav-modal-foot"><span data-en="Build. Learn. Evolve." data-ar="ابنِ. تعلّم. تطوّر.">ابنِ. تعلّم. تطوّر.</span><a href="/FaresBadri/admin/" data-en="Member / Admin login ↗" data-ar="دخول الأعضاء والإدارة ↗">دخول الأعضاء والإدارة ↗</a></div>
     </nav>
     <button class="icon-btn language-toggle" id="lang" type="button" aria-label="Switch language"><span class="language-icon" aria-hidden="true">◎</span><span id="langLabel">EN</span></button>
     <a class="btn primary login-button" href="/FaresBadri/admin/" data-en="Login" data-ar="تسجيل الدخول"><span aria-hidden="true">↗</span> <span data-en="Login" data-ar="تسجيل الدخول">تسجيل الدخول</span></a>
-    <button class="icon-btn" id="menu" type="button" aria-label="القائمة">☰</button>
+    <button class="icon-btn menu-trigger" id="menu" type="button" aria-label="فتح القائمة" aria-haspopup="dialog" aria-controls="nav">☰ <span data-en="Menu" data-ar="القائمة">القائمة</span></button>
   </div></header>
 
   <main>
@@ -285,7 +315,7 @@ footer:before{background:linear-gradient(120deg,transparent 30%,#ffffff08 50%,tr
         <div><div class="steps"><span class="active" data-en="1. Day" data-ar="1. اليوم">1. اليوم</span><span data-en="2. Details" data-ar="2. البيانات">2. البيانات</span><span data-en="3. Send" data-ar="3. الإرسال">3. الإرسال</span></div>
           <p id="pickMessage" data-en="Choose a day on the calendar to open the booking form." data-ar="اختر يوماً من التقويم لفتح نموذج الحجز.">اختر يوماً من التقويم لفتح نموذج الحجز.</p>
           <form id="bookingForm" hidden>
-            <h3 id="selectedDate"></h3><p data-en="Preferred time" data-ar="الوقت المفضل">الوقت المفضل</p><div class="chips" id="timeChoices"></div>
+            <h3 id="selectedDate"></h3><p data-en="Preferred time" data-ar="الوقت المفضل">الوقت المفضل</p><p class="availability-note" id="availabilityNote" role="status" aria-live="polite">اختر يوماً للتحقق من الأوقات المتاحة.</p><div class="chips" id="timeChoices"></div>
             <label class="form-label" for="bookingName" data-en="Your name" data-ar="اسمك">اسمك</label><input id="bookingName" name="Name" maxlength="100" required>
             <label class="form-label" for="bookingContact" data-en="Email or phone number" data-ar="الإيميل أو رقم الهاتف">الإيميل أو رقم الهاتف</label><input id="bookingContact" name="Contact" minlength="7" maxlength="254" required>
             <p data-en="What is it about? Choose one or more." data-ar="ما موضوع الموعد؟ اختر واحداً أو أكثر.">ما موضوع الموعد؟ اختر واحداً أو أكثر.</p><div class="chips" id="topicChoices"></div>

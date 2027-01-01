@@ -27,21 +27,27 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Validate JavaScript
+      - name: Validate all JavaScript
         run: |
-          node --check assets/site.js
-          node --check assets/site-insights.js
-          node --check assets/admin.js
-          node --check assets/admin-platform.js
-          node --check assets/admin-team.js
-          node --check assets/admin-academy.js
-          node --check assets/admin-community.js
-          node --check assets/admin-payments.js
-          node --check assets/academy-public.js
-          node --check assets/learn.js
-          node --check assets/rooms.js
-          node --check assets/workspace.js
-          node --input-type=module --check < assets/ai-world.js
+          set -euo pipefail
+          for file in assets/*.js; do
+            if [ "$file" = "assets/ai-world.js" ]; then
+              node --input-type=module --check < "$file"
+            else
+              node --check "$file"
+            fi
+          done
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Type-check all Supabase Edge Functions
+        run: |
+          deno check supabase/functions/site-api/index.ts
+          deno check supabase/functions/site-control/index.ts
+          deno check supabase/functions/paypal-checkout/index.ts
 
       - name: Verify public entry points
         run: |
@@ -54,6 +60,8 @@ jobs:
           test -s manifest.webmanifest
           test -s robots.txt
           test -s sitemap.xml
+          test -s assets/admin-reviews.js
+          grep -q "admin-reviews.js" admin/index.html
 
       - name: Prepare complete static site
         run: |

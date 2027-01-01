@@ -19,11 +19,14 @@
       $("#langLabel").textContent = next === "ar" ? "EN" : "AR";
       $("#lang").setAttribute("title", next === "ar" ? "Switch to English" : "التبديل إلى العربية");
       $("#lang").setAttribute("aria-label", next === "ar" ? "Switch to English" : "التبديل إلى العربية");
+      $("#menu").setAttribute("aria-label",next==="ar"?"فتح القائمة":"Open menu");
+      $("#navClose").setAttribute("aria-label",next==="ar"?"إغلاق القائمة":"Close menu");
       $("#supportOpen").textContent = next === "ar" ? "🎧 الدعم" : "🎧 Support";
       $("#storageConsentField").hidden = !adminBackendEnabled;
       $("#storageConsent").required = adminBackendEnabled;
       renderCalendar();
       renderBookingChoices();
+      if(selectedDay)loadAvailability(selectedDay);
       renderBuilder();
       renderProjects(currentFilter);
       renderServices();
@@ -33,25 +36,28 @@
       $("#selectedDate").textContent = selectedDay ? formatDate(selectedDay) : "";
     }
     $("#lang").addEventListener("click", () => setLanguage(language === "ar" ? "en" : "ar"));
-    $("#menu").setAttribute("aria-expanded","false");
-    $("#menu").addEventListener("click", () => {
-      const open = $("#nav").classList.toggle("open");
-      $("#menu").setAttribute("aria-expanded",String(open));
-      $("#menu").setAttribute("aria-label",language==="ar"?(open?"إغلاق القائمة":"فتح القائمة"):(open?"Close navigation":"Open navigation"));
-    });
-    $("#nav").addEventListener("click", event => {
-      if(event.target.closest("a")) {
-        $("#nav").classList.remove("open");
-        $("#menu").setAttribute("aria-expanded","false");
-      }
-    });
-    document.addEventListener("keydown",event=>{
-      if(event.key==="Escape"&&$("#nav").classList.contains("open")){
-        $("#nav").classList.remove("open");
-        $("#menu").setAttribute("aria-expanded","false");
-        $("#menu").focus();
-      }
-    });
+    const nav=$("#nav"),navBackdrop=$("#navBackdrop"),menuButton=$("#menu");
+    function closeNavigation(restoreFocus=false){
+      nav.classList.remove("open");navBackdrop.classList.remove("open");
+      nav.setAttribute("aria-hidden","true");menuButton.setAttribute("aria-expanded","false");
+      document.body.classList.remove("nav-open");
+      window.setTimeout(()=>{navBackdrop.hidden=true;},260);
+      if(restoreFocus)menuButton.focus();
+    }
+    function openNavigation(){
+      navBackdrop.hidden=false;
+      requestAnimationFrame(()=>navBackdrop.classList.add("open"));
+      nav.classList.add("open");nav.setAttribute("aria-hidden","false");
+      menuButton.setAttribute("aria-expanded","true");document.body.classList.add("nav-open");
+      $("#navClose").focus();
+    }
+    menuButton.setAttribute("aria-expanded","false");
+    menuButton.addEventListener("click",()=>nav.classList.contains("open")?closeNavigation():openNavigation());
+    $("#navClose").addEventListener("click",()=>closeNavigation(true));
+    navBackdrop.addEventListener("click",()=>closeNavigation(true));
+    nav.addEventListener("click",event=>{if(event.target.closest("a"))closeNavigation(false);});
+    document.addEventListener("keydown",event=>{if(event.key==="Escape"&&nav.classList.contains("open"))closeNavigation(true);});
+    window.addEventListener("resize",()=>{if(nav.classList.contains("open")&&window.innerWidth>0)nav.style.maxHeight="92svh";});
     $("#year").textContent = String(new Date().getFullYear());
 
     // Lightweight reveal motion; content remains visible when motion is reduced or observers are unavailable.
@@ -65,7 +71,7 @@
           }
         }
       }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
-      $("main section, footer .footer-card, footer .footer-title").forEach((element, index) => {
+      $$("main section, footer .footer-card, footer .footer-title").forEach((element, index) => {
         element.classList.add("reveal-on-scroll");
         element.style.transitionDelay = (index % 3) * 70 + "ms";
         revealObserver.observe(element);
@@ -320,6 +326,7 @@
     }
 
     const closedDays=[5],appointmentTimes=["10:00","12:00","14:00","16:00","18:00","20:00"];
+    let unavailableTimes=new Set(),availabilityRequest=0;
     const appointmentTopics=["Website development","Online store","Web application","Mobile application","AI integration","Game development","Video editing","Content creation","UI/UX design","Brand identity","Digital consulting","Technical support","Partnership","Other"];
     const topicsAr=["تطوير موقع","متجر إلكتروني","تطبيق ويب","تطبيق موبايل","تكامل ذكاء اصطناعي","تطوير ألعاب","مونتاج فيديو","صناعة محتوى","تصميم UI/UX","هوية بصرية","استشارة رقمية","دعم فني","شراكة","غير ذلك"];
     const today=new Date();today.setHours(0,0,0,0);
@@ -328,8 +335,9 @@
     function formatDate(date){return date.toLocaleDateString(dateLocale(),{weekday:"long",day:"numeric",month:"long",year:"numeric"});}
     function renderCalendar(){const year=monthView.getFullYear(),month=monthView.getMonth();$("#monthLabel").textContent=monthView.toLocaleDateString(dateLocale(),{month:"long",year:"numeric"});const days=$("#days");days.replaceChildren();const weekdayLabels=language==="ar"?["ح","ن","ث","ر","خ","ج","س"]:["Su","Mo","Tu","We","Th","Fr","Sa"];for(const weekday of weekdayLabels){const label=document.createElement("b");label.textContent=weekday;days.append(label);}for(let blank=0;blank<new Date(year,month,1).getDay();blank++)days.append(document.createElement("span"));for(let number=1;number<=new Date(year,month+1,0).getDate();number++){const date=new Date(year,month,number),button=document.createElement("button");button.type="button";button.textContent=String(number);button.disabled=date<today||closedDays.includes(date.getDay());button.className=selectedDay&&date.toDateString()===selectedDay.toDateString()?"selected":"";button.setAttribute("aria-label",formatDate(date));button.addEventListener("click",()=>selectDay(date));days.append(button);}$("#prevMonth").disabled=monthView.getFullYear()===today.getFullYear()&&monthView.getMonth()<=today.getMonth();const maxMonth=new Date(today.getFullYear()+1,today.getMonth(),1);$("#nextMonth").disabled=monthView>=maxMonth;}
     function makeAppointmentChip(type,name,value,labelText){const label=document.createElement("label"),input=document.createElement("input"),span=document.createElement("span");input.type=type;input.name=name;input.value=value;span.textContent=labelText;label.append(input,span);return label;}
-    function renderBookingChoices(){const selectedTime=$("#timeChoices input:checked")?.value,selectedTopics=new Set($$("#topicChoices input:checked").map(input=>input.value)),timeRoot=$("#timeChoices"),topicRoot=$("#topicChoices");timeRoot.replaceChildren();topicRoot.replaceChildren();appointmentTimes.forEach((time,index)=>{const chip=makeAppointmentChip("radio","Time",time,language==="ar"?["10:00 ص","12:00 م","2:00 م","4:00 م","6:00 م","8:00 م"][index]:time);chip.querySelector("input").checked=time===selectedTime;timeRoot.append(chip);});appointmentTopics.forEach((topic,index)=>{const chip=makeAppointmentChip("checkbox","Topic",topic,language==="ar"?topicsAr[index]:topic);chip.querySelector("input").checked=selectedTopics.has(topic);topicRoot.append(chip);});}
-    function selectDay(date){selectedDay=date;$("#pickMessage").hidden=true;$("#bookingDone").hidden=true;$("#bookingForm").hidden=false;$("#selectedDate").textContent=formatDate(date);$$(".steps span").forEach((step,index)=>step.classList.toggle("active",index<2));renderCalendar();$("#bookingForm").scrollIntoView({block:"nearest",behavior:"smooth"});}
+    function renderBookingChoices(){const selectedTime=$("#timeChoices input:checked")?.value,selectedTopics=new Set($$("#topicChoices input:checked").map(input=>input.value)),timeRoot=$("#timeChoices"),topicRoot=$("#topicChoices");timeRoot.replaceChildren();topicRoot.replaceChildren();appointmentTimes.forEach((time,index)=>{const chip=makeAppointmentChip("radio","Time",time,language==="ar"?["10:00 ص","12:00 م","2:00 م","4:00 م","6:00 م","8:00 م"][index]:time),input=chip.querySelector("input");input.disabled=unavailableTimes.has(time);input.checked=time===selectedTime&&!input.disabled;chip.classList.toggle("unavailable",input.disabled);if(input.disabled)chip.querySelector("span").textContent+=" · "+(language==="ar"?"محجوز":"Booked");timeRoot.append(chip);});appointmentTopics.forEach((topic,index)=>{const chip=makeAppointmentChip("checkbox","Topic",topic,language==="ar"?topicsAr[index]:topic);chip.querySelector("input").checked=selectedTopics.has(topic);topicRoot.append(chip);});}
+    async function loadAvailability(date){const request=++availabilityRequest;unavailableTimes=new Set();renderBookingChoices();const note=$("#availabilityNote");note.textContent=language==="ar"?"جارٍ التحقق من الأوقات المتاحة…":"Checking available times…";try{const iso=`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;const response=await fetch(`${SITE_API}/public/availability?date=${encodeURIComponent(iso)}`,{headers:{apikey:SUPABASE_KEY},cache:"no-store"});const data=await response.json();if(!response.ok)throw new Error(data.error||"Availability unavailable");if(request!==availabilityRequest)return;unavailableTimes=new Set(Array.isArray(data.bookedTimes)?data.bookedTimes:[]);renderBookingChoices();const free=appointmentTimes.filter(time=>!unavailableTimes.has(time));note.textContent=free.length?(language==="ar"?`متاح ${free.length} أوقات. الأوقات المحجوزة معطّلة.`:`${free.length} times available. Booked times are disabled.`):(language==="ar"?"كل الأوقات محجوزة لهذا اليوم. اختر يوماً آخر.":"All times are booked for this day. Choose another date.");}catch(error){if(request!==availabilityRequest)return;note.textContent=language==="ar"?"تعذّر تحديث التوفر الآن؛ سيتحقق النظام من التعارض عند إرسال الطلب.":"Live availability is temporarily unavailable; the server will validate the slot when you submit.";console.warn("Availability lookup failed",error);}}
+    function selectDay(date){selectedDay=date;unavailableTimes=new Set();$("#pickMessage").hidden=true;$("#bookingDone").hidden=true;$("#bookingForm").hidden=false;$("#selectedDate").textContent=formatDate(date);$$(".steps span").forEach((step,index)=>step.classList.toggle("active",index<2));renderCalendar();loadAvailability(date);$("#bookingForm").scrollIntoView({block:"nearest",behavior:"smooth"});}
     $("#prevMonth").addEventListener("click",()=>{monthView=new Date(monthView.getFullYear(),monthView.getMonth()-1,1);renderCalendar();});
     $("#nextMonth").addEventListener("click",()=>{monthView=new Date(monthView.getFullYear(),monthView.getMonth()+1,1);renderCalendar();});
     renderCalendar();renderBookingChoices();
@@ -361,7 +369,7 @@
         $("#bookingMessage").value=message;
         $("#bookingWhatsApp").href=`https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`;
         $("#bookingForm").hidden=true;$("#bookingDone").hidden=false;
-        $$(".steps span").forEach((step,index)=>step.classList.toggle("active",index<3));
+        $$$(".steps span").forEach((step,index)=>step.classList.toggle("active",index<3));
       }catch(error){$("#bookingError").textContent=error instanceof Error?error.message:(language==="ar"?"تعذّر حفظ الطلب. حاول مرة أخرى.":"Could not save your request. Please try again.");}
       finally{button.disabled=false;}
     });

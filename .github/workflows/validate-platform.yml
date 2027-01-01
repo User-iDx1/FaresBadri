@@ -10,27 +10,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check JavaScript syntax
+      - name: Check all JavaScript syntax
         run: |
-          node --check assets/site.js
-          node --check assets/site-insights.js
-          node --check assets/admin.js
-          node --check assets/admin-platform.js
-          node --check assets/admin-team.js
-          node --check assets/admin-academy.js
-          node --check assets/admin-community.js
-          node --check assets/admin-payments.js
-          node --check assets/academy-public.js
-          node --check assets/learn.js
-          node --check assets/rooms.js
-          node --check assets/workspace.js
-          node --input-type=module --check < assets/ai-world.js
+          set -euo pipefail
+          for file in assets/*.js; do
+            if [ "$file" = "assets/ai-world.js" ]; then
+              node --input-type=module --check < "$file"
+            else
+              node --check "$file"
+            fi
+          done
       - name: Set up Deno
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - name: Type-check Supabase Edge Function
-        run: deno check supabase/functions/site-control/index.ts
+      - name: Type-check all Supabase Edge Functions
+        run: |
+          deno check supabase/functions/site-api/index.ts
+          deno check supabase/functions/site-control/index.ts
+          deno check supabase/functions/paypal-checkout/index.ts
       - name: Check required platform files
         run: |
           test -s supabase/functions/site-control/index.ts
@@ -39,6 +37,7 @@ jobs:
           grep -q "site-control.js" index.html || grep -q "site-insights.js" index.html
           grep -q "admin-platform.js" admin/index.html
           grep -q "admin-academy.js" admin/index.html
+          grep -q "admin-reviews.js" admin/index.html
           for page in academy admin ai-world learn rooms simulator test-simulator workspace; do
             test -s "$page/index.html"
           done

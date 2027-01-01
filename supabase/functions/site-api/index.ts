@@ -12,7 +12,7 @@ const cors = {
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }
 });
-const fail = (status: number, message: string): never => { throw Object.assign(new Error(message), { status }); };
+function fail(status: number, message: string): never { throw Object.assign(new Error(message), { status }); }
 const validTopics = ["Website development","Online store","Web application","Mobile application","AI integration","Game development","Video editing","Content creation","UI/UX design","Brand identity","Digital consulting","Technical support","Partnership","Other"];
 const validTimes = ["10:00","12:00","14:00","16:00","18:00","20:00"];
 const clean = (v: unknown, max: number, required = false) => {
@@ -46,6 +46,18 @@ async function adminClient(req: Request) {
 async function activity(sb: any, email: string, action: string, entity: string, entityId: string, summary: string) {
   const { error } = await sb.from("activity").insert({ actor: email, action, entity, entity_id: entityId, summary });
   if (error) throw error;
+}
+async function requireAcademyPermission(sb: any, permission: string) {
+  const { data: role, error: roleError } = await sb.rpc("current_team_role");
+  if (roleError) throw roleError;
+  if (typeof role !== "string" || !role) fail(403, "An active team role is required.");
+  const { data, error } = await sb.from("academy_role_permissions")
+    .select("allowed")
+    .eq("role", role)
+    .eq("permission", permission)
+    .maybeSingle();
+  if (error) throw error;
+  if (data?.allowed !== true) fail(403, "Your team role does not have this Academy permission.");
 }
 async function publicBooking(req: Request, sb: any) {
   const b = await parseBody(req);
@@ -605,7 +617,17 @@ Deno.serve(async (req: Request) => {
   if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
   if(origin && origin!==ALLOWED_ORIGIN && !origin.startsWith("http://localhost:"))return json({error:"Origin not allowed."},403);
   try {
-    const path=new URL(req.url).pathname.replace(/^\/functions\/v1\/site-api\/?/,"").split("/").filter(Boolean).map(decodeURIComponent);
+    const requestUrl=new URL(req.url);
+    const path=requestUrl.pathname.replace(/^\/functions\/v1\/site-api\/?/,"").split("/").filter(Boolean).map(decodeURIComponent);
+    if(path[0]==="public"&&path[1]==="availability"&&req.method==="GET"){
+      const date=requestUrl.searchParams.get("date")||"";
+      if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))fail(400,"Choose a valid date.");
+      const parsed=new Date(date+"T00:00:00Z");
+      if(Number.isNaN(parsed.getTime())||parsed.toISOString().slice(0,10)!==date||parsed.getUTCDay()===5)fail(400,"Choose a valid date.");
+      const {data,error}=await client().from("bookings").select("booking_time").eq("booking_date",date).eq("status","confirmed");
+      if(error)throw error;
+      return json({date,bookedTimes:(data||[]).map((row:any)=>row.booking_time)});
+    }
     if(path[0]==="public"&&path[1]==="reviews"&&req.method==="GET"){
       const {data,error}=await client().from("site_reviews").select("id,display_name,role_label,review_ar,review_en,rating,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(50);
       if(error)throw error;return json(data||[]);
