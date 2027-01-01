@@ -38,7 +38,7 @@ async function route(req:Request,parts:string[]):Promise<Response>{
  if(resource==="team"){
   if(!["owner","founder"].includes(role))return bad(403,"Only the owner or founder can manage team members.");
   const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";
-  if(!serviceKey)bad(503,"Team management is not configured: service role key is unavailable.");
+  if(!serviceKey)return bad(503,"Team management is not configured: service role key is unavailable.");
   const privileged=createClient(SUPABASE_URL,serviceKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
   const actorEmail=String((await sb.auth.getUser()).data.user?.email||"").toLowerCase();
   const isOwner=role==="owner";
