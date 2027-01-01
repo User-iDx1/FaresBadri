@@ -47,6 +47,18 @@ async function activity(sb: any, email: string, action: string, entity: string, 
   const { error } = await sb.from("activity").insert({ actor: email, action, entity, entity_id: entityId, summary });
   if (error) throw error;
 }
+async function requireAcademyPermission(sb: any, permission: string) {
+  const { data: role, error: roleError } = await sb.rpc("current_team_role");
+  if (roleError) throw roleError;
+  if (typeof role !== "string" || !role) fail(403, "An active team role is required.");
+  const { data, error } = await sb.from("academy_role_permissions")
+    .select("allowed")
+    .eq("role", role)
+    .eq("permission", permission)
+    .maybeSingle();
+  if (error) throw error;
+  if (data?.allowed !== true) fail(403, "Your team role does not have this Academy permission.");
+}
 async function publicBooking(req: Request, sb: any) {
   const b = await parseBody(req);
   if (b.website) fail(400, "Invalid request.");
