@@ -1,0 +1,19 @@
+/* Fares Badri 2027 — unified visual system */
+:root{color-scheme:dark;--fb-bg:#080b0d;--fb-panel:#111719;--fb-panel-2:#182024;--fb-line:rgba(224,234,238,.13);--fb-line-strong:rgba(224,234,238,.25);--fb-text:#f3f6f7;--fb-muted:#9daab0;--fb-accent:#dce5e8;--fb-radius:16px}
+html{background:var(--fb-bg);scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 82% -8%,rgba(205,220,226,.085),transparent 36%),linear-gradient(145deg,#080b0d,#0d1417 56%,#080b0d)!important;color:var(--fb-text)}
+a{color:inherit}button,input,textarea,select{font:inherit}
+:where(button,a,input,textarea,select,[tabindex]):focus-visible{outline:2px solid #e5eef1!important;outline-offset:3px}
+:where(.panel,.card,.course,.catalog-card,.stat,.auth-card,.space-card){border-color:var(--fb-line)!important;border-radius:var(--fb-radius)!important}
+:where(.btn,.room,.lesson,.auth-provider,.admin-action){border-radius:11px!important;transition:background .18s,border-color .18s,transform .18s}
+:where(.btn:hover,.room:hover,.lesson:hover,.auth-provider:hover,.admin-action:hover){transform:translateY(-1px)}
+:where(input,textarea,select){border-color:var(--fb-line-strong)!important;border-radius:11px!important}
+:where(.muted,.note,.sub,.foot){color:var(--fb-muted)!important}
+:where(.panel,.card,.course,.catalog-card,.stat){background:linear-gradient(145deg,rgba(25,33,36,.97),rgba(12,17,19,.98))!important;box-shadow:0 16px 46px #0003}
+:where(.btn.primary,.primary,.auth-provider:not(.secondary),.admin-action:not(.secondary)){background:linear-gradient(115deg,#e8eef0,#9aa9af)!important;color:#080c0e!important;border-color:transparent!important;font-weight:800}
+:where(.top,.foot,.sidebar,.workspace-head){border-color:var(--fb-line)!important}
+:where(.wrap){width:min(1160px,calc(100% - 32px))}
+:where(.hidden,[hidden]){display:none!important}
+::selection{background:#dce5e8;color:#0b1113}
+@media(max-width:700px){:where(.wrap){width:calc(100% - 24px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
