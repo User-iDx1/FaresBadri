@@ -260,6 +260,7 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
     if("booking_time" in b){if(!validTimes.includes(b.booking_time))fail(400,"Invalid time.");v.booking_time=b.booking_time;}
     if("details" in b)v.details=clean(b.details,1200,true);
     if("budget" in b)v.budget=clean(b.budget,100);
+    if("meeting_url" in b){const link=clean(b.meeting_url,500);if(link&&!/^https:\/\//i.test(link))fail(400,"Meeting link must use HTTPS.");v.meeting_url=link;}
     v.updated_at=new Date().toISOString();
     const {data:before,error:beforeError}=await sb.from("bookings").select("status").eq("id",itemId).single();if(beforeError)throw beforeError;
     const {error}=await sb.from("bookings").update(v).eq("id",itemId);
