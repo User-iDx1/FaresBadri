@@ -85,7 +85,7 @@ async function publicBooking(req: Request, sb: any) {
   }
   const labels = language === "ar" ? ["طلب موعد","التاريخ","الوقت","الاسم","التواصل","الموضوع","طريقة اللقاء","الميزانية","التفاصيل"] : ["Appointment request","Date","Time","Name","Contact","Topics","Meeting","Budget","Details"];
   const message = [labels[0],`${labels[1]}: ${date}`,`${labels[2]}: ${time}`,`${labels[3]}: ${name}`,`${labels[4]}: ${contact}`,`${labels[5]}: ${b.topics.join(language==="ar"?"، ":", ")}`,`${labels[6]}: ${meeting}`,`${labels[7]}: ${budget||"-"}`,`${labels[8]}: ${details}`].join("\n");
-  const ownerBody = [`الاسم: ${name}`,`التواصل: ${contact}`,`التاريخ: ${date}`,`الوقت: ${time} (عمّان)`,`الاجتماع: ${meeting}`,`المواضيع: ${b.topics.join("، ")}`,`الميزانية: ${budget || "-"}`,`التفاصيل: ${details}`,`رقم الطلب: ${data.id}`].join("\\n");
+  const ownerBody = [`الاسم: ${name}`,`التواصل: ${contact}`,`التاريخ: ${date}`,`الوقت: ${time} (عمّان)`,`الاجتماع: ${meeting}`,`المواضيع: ${b.topics.join("، ")}`,`الميزانية: ${budget || "-"}`,`التفاصيل: ${details}`,`رقم الطلب: ${data.id}`].join("\n");
   await sendOwnerNotification("طلب حجز جديد - Fares Badri", ownerBody);
   return json({ id: data.id, message },201);
 }
@@ -102,7 +102,7 @@ async function sendOwnerNotification(subject: string, body: string) {
   const result: { email: string; sms: string } = { email: "skipped", sms: "skipped" };
   try {
     const token = await googleToken();
-    const raw = "To: " + OWNER_NOTIFICATION_EMAIL + "\\r\\nSubject: " + subject + "\\r\\nContent-Type: text/plain; charset=UTF-8\\r\\nMIME-Version: 1.0\\r\\n\\r\\n" + body;
+    const raw = "To: " + OWNER_NOTIFICATION_EMAIL + "\r\nSubject: " + subject + "\r\nContent-Type: text/plain; charset=UTF-8\r\nMIME-Version: 1.0\r\n\r\n" + body;
     const response = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
       method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
       body: JSON.stringify({ raw: base64UrlUtf8(raw) })
@@ -116,7 +116,7 @@ async function sendOwnerNotification(subject: string, body: string) {
       const response = await fetch("https://api.twilio.com/2010-04-01/Accounts/" + sid + "/Messages.json", {
         method: "POST",
         headers: { Authorization: "Basic " + btoa(sid + ":" + auth), "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({ To: to, From: from, Body: subject + "\\n" + body })
+        body: new URLSearchParams({ To: to, From: from, Body: subject + "\n" + body })
       });
       result.sms = response.ok ? "sent" : "failed";
     } catch { result.sms = "failed"; }
@@ -142,7 +142,7 @@ async function syncGoogleBooking(bookingId:string) {
   if(booking.status!=="confirmed")return;
   const token=await googleToken();
   const start=new Date(booking.booking_date+"T"+booking.booking_time+":00+03:00"),end=new Date(start.getTime()+60*60*1000);
-  const eventBody:any={summary:"Appointment with Fares Badri",description:"Topics: "+JSON.stringify(booking.topics_json||[])+"\\n"+(booking.details||""),start:{dateTime:start.toISOString(),timeZone:"Asia/Amman"},end:{dateTime:end.toISOString(),timeZone:"Asia/Amman"}};
+  const eventBody:any={summary:"Appointment with Fares Badri",description:"Topics: "+JSON.stringify(booking.topics_json||[])+"\n"+(booking.details||""),start:{dateTime:start.toISOString(),timeZone:"Asia/Amman"},end:{dateTime:end.toISOString(),timeZone:"Asia/Amman"}};
   if(booking.meeting_method==="Google Meet")eventBody.conferenceData={createRequest:{requestId:crypto.randomUUID(),conferenceSolutionKey:{type:"hangoutsMeet"}}};
   else if(booking.meeting_url)eventBody.location=booking.meeting_url;
   const contact=String(booking.people?.contact||"").trim();if(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contact))eventBody.attendees=[{email:contact}];
@@ -151,7 +151,7 @@ async function syncGoogleBooking(bookingId:string) {
   const meet=booking.meeting_method==="Google Meet"?(event.hangoutLink||event.conferenceData?.entryPoints?.find((x:any)=>x.entryPointType==="video")?.uri||""):String(booking.meeting_url||"");
   const {error:updateError}=await serviceDb.from("bookings").update({google_event_id:event.id||"",meeting_url:meet,calendar_sync_status:"synced",calendar_sync_error:""}).eq("id",bookingId);if(updateError)throw updateError;
   if(contact.includes("@")){
-    const raw="To: "+contact+"\\r\\nSubject: Appointment confirmed with Fares Badri\\r\\nContent-Type: text/plain; charset=UTF-8\\r\\n\\r\\nYour appointment is confirmed.\\nDate: "+booking.booking_date+"\\nTime: "+booking.booking_time+" (Amman)\\nGoogle Meet: "+meet;
+    const raw="To: "+contact+"\r\nSubject: Appointment confirmed with Fares Badri\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\nYour appointment is confirmed.\nDate: "+booking.booking_date+"\nTime: "+booking.booking_time+" (Amman)\nGoogle Meet: "+meet;
     const bytes=new TextEncoder().encode(raw);let binary="";for(const byte of bytes)binary+=String.fromCharCode(byte);
     const encoded=btoa(binary).replaceAll("+","-").replaceAll("/","_").replaceAll("=","");
     const mail=await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({raw:encoded})});
@@ -307,7 +307,7 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
     if (v.status === "confirmed" || v.status === "cancelled") {
       const { data: bookingInfo } = await serviceDb.from("bookings").select("booking_date,booking_time,meeting_method,meeting_url,people(name,contact)").eq("id",itemId).maybeSingle();
       if (bookingInfo) await sendOwnerNotification(v.status === "confirmed" ? "تم تأكيد حجز - Fares Badri" : "تم إلغاء حجز - Fares Badri",
-        [`العميل: ${bookingInfo.people?.[0]?.name || "-"}`,`التواصل: ${bookingInfo.people?.[0]?.contact || "-"}`,`التاريخ: ${bookingInfo.booking_date}`,`الوقت: ${bookingInfo.booking_time} (عمّان)`,`الاجتماع: ${bookingInfo.meeting_method || "-"}`,`الرابط: ${bookingInfo.meeting_url || "-"}`,`رقم الطلب: ${itemId}`].join("\\n"));
+        [`العميل: ${bookingInfo.people?.[0]?.name || "-"}`,`التواصل: ${bookingInfo.people?.[0]?.contact || "-"}`,`التاريخ: ${bookingInfo.booking_date}`,`الوقت: ${bookingInfo.booking_time} (عمّان)`,`الاجتماع: ${bookingInfo.meeting_method || "-"}`,`الرابط: ${bookingInfo.meeting_url || "-"}`,`رقم الطلب: ${itemId}`].join("\n"));
     }
     await activity(sb,email,"updated","booking",itemId,"Updated booking"+(calendar?" and synced Google Calendar":""));return json({ok:true,calendar});
   }
