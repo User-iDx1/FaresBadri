@@ -29,16 +29,35 @@ The admin UI currently calls Supabase Edge Function endpoints:
 - `/functions/v1/site-api/admin/*`
 - `/functions/v1/site-control/*`
 
-The repository also contains `supabase/config.toml` for project `cctfavuavrbhgmlgtahg`. The README still documents a Cloudflare Pages + D1 + Cloudflare Access route, which conflicts with the current Supabase browser code and must be reconciled against the actual deployed configuration before changing authentication or hosting. GitHub Pages alone cannot execute server-side APIs or securely protect an admin dashboard.
+The repository contains `supabase/config.toml` for the active Supabase project `cctfavuavrbhgmlgtahg`. The verified production architecture is GitHub Pages for static frontend delivery plus Supabase Auth, Postgres/RLS, and three active Edge Functions (`site-api`, `site-control`, and `paypal-checkout`). GitHub Pages does not execute server-side APIs; authenticated operations are handled by Supabase. The README has been corrected to describe this architecture.
 
 ## Phase 0 — Baseline and safety gate
 
-- Record current `main` commit and deployment settings.
-- Inventory all root, assets, admin, Supabase functions, migrations, and GitHub Actions files.
-- Confirm which Supabase Edge Functions and database migrations are deployed, not merely present in the repository.
-- Run existing checks where available; add repeatable checks without changing production behavior.
+Verified on 2027-01-01:
+- Supabase project is active and healthy in `eu-central-1`.
+- 39 public tables are present and all 39 report RLS enabled.
+- 20 database migrations are recorded.
+- Three Edge Functions are active: `site-api` (version 23), `site-control` (version 5), and `paypal-checkout` (version 3).
+- GitHub Pages is the active static deployment workflow; recent main-branch deployment runs completed successfully.
+- The existing deployment workflow omitted several existing public route folders and did not syntax-check `assets/site.js`.
+- A missing closing brace in the public project list caused the earlier platform validation workflow to fail at `assets/site.js:84`.
+
+First safe implementation batch:
+- Fixed the missing brace without changing project content.
+- Updated the Pages workflow to validate public/admin scripts and package all existing public routes and shared assets.
+- Updated the README to remove obsolete Cloudflare Pages/D1 setup instructions.
+- Added a matching pull-request validation check for the same script set and public routes.
+- Kept all changes on a separate branch and opened draft PR #22; the initial validation run passed.
+
+Outstanding baseline/security findings:
+- Supabase security checks report leaked-password protection disabled.
+- Four `SECURITY DEFINER` functions are flagged for authenticated execution. Their current definitions were inspected: the team-role helpers and invitation acceptance are scoped to the signed-in user, while the portal-member helper checks admin authorization. Review function grants and execution paths before changing them.
+- Supabase also reports performance warnings for repeated auth-function evaluation in RLS policies and multiple permissive policies. These are optimization/audit items, not evidence of a confirmed data breach.
+
+Remaining Phase 0 work:
 - Smoke-test public home, language toggle, navigation, service/project rendering, booking form, support form, login redirect, admin access denial, and mobile layout.
-- Establish a rollback point and keep all changes on a separate branch until reviewed.
+- Verify the deployed payment flow and team invitation email delivery without creating test payments or sending unsolicited invitations.
+- Keep all changes on the separate review branch until validation and review are complete.
 
 Exit gate: a written inventory, working baseline, and known-failure list.
 
@@ -134,18 +153,18 @@ Release only when the feature passes its acceptance criteria. Keep changes addit
 
 ## Immediate next implementation sequence
 
-1. Finish the repository and deployed-backend inventory.
-2. Reconcile the README hosting/auth instructions with the actual Supabase deployment.
-3. Trace Admin UI actions to their Edge Function handlers and database schema.
-4. Fix the highest-impact admin correctness/security gaps first.
-5. Add automated smoke checks and a safe deployment workflow.
-6. Upgrade admin UI visuals without replacing its existing data operations.
-7. Continue into CMS and member/business modules in staged releases.
+1. Complete browser-level smoke tests for public and admin journeys.
+2. Review Supabase security warnings and verify the role matrix against every Edge Function route.
+3. Verify that every admin module shown in the UI has a matching deployed endpoint and appropriate server-side role enforcement.
+4. Confirm the payment provider configuration and webhook verification without creating real charges.
+5. Improve Admin Control Center usability and premium visual design in additive UI-only batches.
+6. Add test coverage for CMS publishing, team invitations, and public content synchronization.
+7. Continue into the member/business modules in staged releases.
 
 ## Open verification items
 
-- Actual GitHub Pages deployment status and any active alternate host.
-- Whether `site-api` and `site-control` are deployed and which source version is live.
-- Existing database tables, RLS policies, triggers, and migration history.
-- Current OAuth providers, redirect URLs, allowed owner email, and team invitation mail configuration.
-- Whether all dashboard modules currently shown in the UI have corresponding deployed endpoints.
+- Browser-level verification of login, team invitation acceptance, dashboard data loading, and mobile navigation.
+- Whether the deployed OAuth provider and redirect allow-list match the current GitHub Pages origin.
+- Payment provider sandbox configuration and webhook behavior.
+- Supabase password breach protection setting and review of flagged function grants.
+- Whether the existing dashboard modules are fully wired to deployed endpoints with the intended Founder/Admin/Editor/Viewer restrictions.
