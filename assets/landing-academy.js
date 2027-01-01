@@ -1,0 +1,11 @@
+(()=>{"use strict";
+const API="https://cctfavuavrbhgmlgtahg.supabase.co/functions/v1/site-api";
+const KEY="sb_publishable_hjpAeJNedMGWkRAVQh3Ugg_Wy757Ydk";
+const $=s=>document.querySelector(s),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let courses=[],reviews=[];
+const ar=()=>document.documentElement.lang!=="en";
+function renderCourses(){const root=$("#landingCourses");if(!root)return;root.innerHTML=courses.slice(0,3).map(c=>'<article class="card landing-academy-card">'+(c.cover_image_url&&/^https:\/\//.test(c.cover_image_url)?'<img src="'+esc(c.cover_image_url)+'" alt="'+esc(ar()?c.title_ar:c.title_en)+'" loading="lazy">':'<div class="about-mark">FB</div>')+'<div class="eyebrow">'+esc(c.category||"ACADEMY")+'</div><h3>'+esc(ar()?c.title_ar:c.title_en)+'</h3><p class="muted">'+esc(ar()?c.subtitle_ar:c.subtitle_en)+'</p><div class="actions"><span class="note">'+(c.access_type==="free"?(ar()?"مجاني":"Free"):(Number(c.price_minor||0)/100).toFixed(2)+" "+esc(c.currency||"JOD"))+'</span><a class="btn" href="/FaresBadri/academy/">'+(ar()?"التفاصيل":"Details")+'</a></div></article>').join("")||'<article class="card"><p class="muted">'+(ar()?"سيتم نشر الكورسات قريباً.":"Courses will be published soon.")+'</p></article>';}
+function renderReviews(){const root=$("#landingReviews");if(!root)return;root.innerHTML=reviews.slice(0,6).map(r=>'<article class="card landing-review"><div class="landing-stars" aria-label="'+esc(r.rating)+' out of 5">'+("★".repeat(Number(r.rating)||5))+'</div><blockquote>'+esc(ar()?(r.review_ar||r.review_en):(r.review_en||r.review_ar))+'</blockquote><b>'+esc(r.display_name)+'</b><small>'+esc(r.role_label||"")+'</small></article>').join("")||'<article class="card"><p class="muted">'+(ar()?"لا توجد تقييمات منشورة بعد.":"No published reviews yet.")+'</p></article>';}
+async function load(){try{const [a,b]=await Promise.all([fetch(API+"/public/academy",{headers:{apikey:KEY}}),fetch(API+"/public/reviews",{headers:{apikey:KEY}})]);if(a.ok)courses=await a.json();if(b.ok)reviews=await b.json();renderCourses();renderReviews();}catch(e){console.warn("Landing content could not be loaded",e);}}
+load();new MutationObserver(()=>{renderCourses();renderReviews();}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+})();
