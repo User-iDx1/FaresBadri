@@ -73,7 +73,7 @@ async function publicBooking(req: Request, sb: any) {
   if (!validTimes.includes(time)) fail(400,"Choose a valid time.");
   if (!Array.isArray(b.topics) || b.topics.length < 1 || b.topics.length > 14 || b.topics.some((x: unknown) => !validTopics.includes(String(x))) || new Set(b.topics).size !== b.topics.length) fail(400,"Choose valid topics.");
   const meeting = clean(b.meeting_method,30,true);
-  if (!["Google Meet","Zoom","Phone call","Written message"].includes(meeting)) fail(400,"Invalid meeting method.");
+  if (!["Google Meet","Zoom"].includes(meeting)) fail(400,"Choose Google Meet or Zoom.");
   const language = b.language === "en" ? "en" : "ar";
   const { data, error } = await sb.from("booking_requests").insert({
     name, contact, booking_date: date, booking_time: time, topics_json: JSON.stringify(b.topics),
