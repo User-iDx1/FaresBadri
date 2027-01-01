@@ -678,7 +678,8 @@ Deno.serve(async (req: Request) => {
   try {
     const requestUrl=new URL(req.url);
     const path=requestUrl.pathname.replace(/^\/functions\/v1\/site-api\/?/,"").split("/").filter(Boolean).map(decodeURIComponent);
-    if(path[0]==="google-calendar"&&path[1]==="callback"&&req.method==="GET")return await googleCalendarCallback(req,requestUrl);\n    if(path[0]==="public"&&path[1]==="availability"&&req.method==="GET"){
+    if(path[0]==="google-calendar"&&path[1]==="callback"&&req.method==="GET")return await googleCalendarCallback(req,requestUrl);
+    if(path[0]==="public"&&path[1]==="availability"&&req.method==="GET"){
       const date=requestUrl.searchParams.get("date")||"";
       if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))fail(400,"Choose a valid date.");
       const parsed=new Date(date+"T00:00:00Z");
