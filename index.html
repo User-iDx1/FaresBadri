@@ -195,21 +195,18 @@
     @media(max-width:1120px){nav{border-radius:0 0 18px 18px;box-shadow:0 20px 35px #0007}}
     @media(max-width:610px){.head{height:66px}.language-toggle{min-width:56px;padding:7px 9px}.hero:before{width:95vw;inset-inline-end:-42%;top:12%}.hero:after{width:65vw;inset-inline-end:-2%;top:26%}.hero{clip-path:none;border-bottom:1px solid #ffffff14}}
     @media(prefers-reduced-motion:reduce){.hero:before,.hero:after,footer:before,.hero-inner{animation:none!important}.reveal-ready .reveal-on-scroll{opacity:1;transform:none;transition:none}}
-  </style>
+    .landing-academy-card{display:flex;flex-direction:column;min-height:260px;overflow:hidden}.landing-academy-card img{width:100%;height:150px;object-fit:cover;border-radius:10px}.landing-review{display:flex;flex-direction:column;gap:10px}.landing-stars{color:#e8c66a;letter-spacing:3px}.landing-review blockquote{margin:0;color:var(--fg)}#landingCourses .card{min-height:245px}\n  </style>
 </head>
 <body>
   <header class="topbar"><div class="wrap head">
     <a class="logo" href="#home" aria-label="Fares Badri"><i>FB</i><b>FARES BADRI</b></a>
     <nav id="nav" aria-label="التنقل">
       <a href="#about" data-en="About me" data-ar="عني">عني</a>
-      <a href="#services" data-en="Services & prices" data-ar="الخدمات والأسعار">الخدمات والأسعار</a>
-      <a href="#builder" data-en="Project request" data-ar="طلب مشروع">طلب مشروع</a>
-      <a href="#projects" data-en="Projects" data-ar="المشاريع">المشاريع</a>
-      <a href="#articles" data-en="Articles" data-ar="المقالات">المقالات</a>
-      <a href="#skills" data-en="Skills" data-ar="المهارات">المهارات</a>
-      <a href="#content" data-en="Social" data-ar="حساباتي">حساباتي</a>
-      <a href="#faq" data-en="FAQ" data-ar="الأسئلة الشائعة">الأسئلة الشائعة</a>
-      <a href="#contact" data-en="Booking" data-ar="الحجز">الحجز</a>
+      <a href="#services" data-en="Services" data-ar="الخدمات">الخدمات</a>
+      <a href="#academy" data-en="Academy" data-ar="الأكاديمية">الأكاديمية</a>
+      <a href="#calendar" data-en="Calendar" data-ar="التقويم">التقويم</a>
+      <a href="#articles" data-en="Blogs" data-ar="المدونة">المدونة</a>
+      <a href="#reviews" data-en="Reviews" data-ar="التقييمات">التقييمات</a>
     </nav>
     <button class="icon-btn language-toggle" id="lang" type="button" aria-label="Switch language"><span class="language-icon" aria-hidden="true">◎</span><span id="langLabel">EN</span></button>
     <a class="btn primary login-button" href="/FaresBadri/admin/" data-en="Login" data-ar="تسجيل الدخول"><span aria-hidden="true">↗</span> <span data-en="Login" data-ar="تسجيل الدخول">تسجيل الدخول</span></a>
@@ -240,7 +237,7 @@
       <p class="note" id="serviceCatalogStatus" role="status" hidden></p><div class="grid" id="serviceGrid"></div>
     </div></section>
 
-    <section id="builder"><div class="wrap">
+    <section id="academy"><div class="wrap"><div class="section-head"><p class="eyebrow" data-en="FARES BADRI ACADEMY" data-ar="أكاديمية فارس بدري">أكاديمية فارس بدري</p><h2 data-en="Learn skills. Build real things." data-ar="تعلّم مهارات. ابنِ أشياء حقيقية.">تعلّم مهارات. ابنِ أشياء حقيقية.</h2><p data-en="Structured courses, practical lessons, live Google Meet sessions and a learning community." data-ar="كورسات منظمة، دروس عملية، محاضرات مباشرة عبر Google Meet ومجتمع تعليمي.">كورسات منظمة، دروس عملية، محاضرات مباشرة عبر Google Meet ومجتمع تعليمي.</p></div><div class="grid" id="landingCourses"><article class="card"><p class="muted">جارٍ تحميل الكورسات…</p></article></div><div class="actions"><a class="btn primary" href="/FaresBadri/academy/" data-en="Explore all courses" data-ar="استكشف جميع الكورسات">استكشف جميع الكورسات</a><a class="btn" href="/FaresBadri/learn/" data-en="Student space" data-ar="مساحة الطالب">مساحة الطالب</a></div></div></section><section id="builder"><div class="wrap">
       <div class="section-head"><p class="eyebrow" data-en="PROJECT BUILDER" data-ar="مُجهّز طلب المشروع">مُجهّز طلب المشروع</p><h2 data-en="Build your request" data-ar="جهّز طلبك">جهّز طلبك</h2><p data-en="Choose a project and features, then review the message before sending it on WhatsApp." data-ar="اختر نوع المشروع والمزايا، وبعدها راجع الرسالة قبل إرسالها عبر واتساب.">اختر نوع المشروع والمزايا، وبعدها راجع الرسالة قبل إرسالها عبر واتساب.</p></div>
       <div class="two-col"><form class="card" id="builderForm"><h3 data-en="Project type" data-ar="نوع المشروع">نوع المشروع</h3><div class="chips" id="projectTypes"></div><h3 data-en="Features" data-ar="المزايا">المزايا</h3><div class="chips" id="featureChoices"></div><h3 data-en="Timeline" data-ar="المدة">المدة</h3><div class="chips" id="timelineChoices"></div><label class="form-label" for="builderNotes" data-en="Notes (optional)" data-ar="ملاحظات (اختياري)">ملاحظات (اختياري)</label><textarea id="builderNotes" rows="3" maxlength="800"></textarea></form>
         <div class="card"><h3 data-en="Your summary" data-ar="ملخص طلبك">ملخص طلبك</h3><textarea id="builderSummary" rows="8" readonly aria-label="ملخص طلبك"></textarea><a class="btn primary" id="builderWhatsApp" target="_blank" rel="noopener noreferrer" href="#builder" data-en="Send on WhatsApp" data-ar="أرسل عبر واتساب">أرسل عبر واتساب</a><p class="note" data-en="Price is agreed after reviewing your request." data-ar="يُحدّد السعر بعد مراجعة طلبك.">يُحدّد السعر بعد مراجعة طلبك.</p></div>
@@ -254,7 +251,7 @@
 
     <section id="articles"><div class="wrap"><div class="section-head"><p class="eyebrow" data-en="NOTES & IDEAS" data-ar="مقالات وأفكار">مقالات وأفكار</p><h2 data-en="Latest articles" data-ar="أحدث المقالات">أحدث المقالات</h2><p data-en="Thoughts, projects and practical notes from my digital work." data-ar="أفكار وتجارب وملاحظات عملية من عملي الرقمي.">أفكار وتجارب وملاحظات عملية من عملي الرقمي.</p></div><div class="grid" id="articleGrid"><p class="note">جارٍ تحميل المقالات…</p></div></div></section>
 
-    <section id="skills"><div class="wrap">
+    <section id="reviews"><div class="wrap"><div class="section-head"><p class="eyebrow" data-en="STUDENT REVIEWS" data-ar="آراء الطلاب">آراء الطلاب</p><h2 data-en="Experiences that speak." data-ar="تجارب تتحدث عن نفسها.">تجارب تتحدث عن نفسها.</h2><p data-en="Honest feedback from learners and clients." data-ar="آراء حقيقية من الطلاب والعملاء.">آراء حقيقية من الطلاب والعملاء.</p></div><div class="grid" id="landingReviews"><article class="card"><p class="muted">لا توجد تقييمات منشورة حتى الآن.</p></article></div><div class="actions"><a class="btn" href="/FaresBadri/learn/" data-en="Share your experience" data-ar="شارك تجربتك">شارك تجربتك</a></div></div></section><section id="skills"><div class="wrap">
       <div class="section-head"><p class="eyebrow" data-en="SKILLS & TOOLS" data-ar="المهارات والأدوات">المهارات والأدوات</p><h2 data-en="Tools I use to bring ideas to life" data-ar="أدوات أحوّل بها الأفكار إلى واقع">أدوات أحوّل بها الأفكار إلى واقع</h2></div>
       <div class="orb" id="orb" aria-hidden="true"></div><div class="grid" id="skillsGrid"></div>
     </div></section>
@@ -271,7 +268,7 @@
       <div class="faq-list" id="faqList"></div>
     </div></section>
 
-    <section id="contact"><div class="wrap">
+    <section id="calendar"><div class="wrap" id="contact">
       <div class="section-head"><p class="eyebrow" data-en="BOOKING" data-ar="الحجز">الحجز</p><h2 data-en="Start a project" data-ar="ابدأ مشروعك">ابدأ مشروعك</h2><p data-en="Choose a day, add your details, and send a request. The appointment is confirmed only after a reply." data-ar="اختر يوماً وأضف بياناتك وأرسل الطلب. لا يتأكد الموعد إلا بعد الرد عليك.">اختر يوماً وأضف بياناتك وأرسل الطلب. لا يتأكد الموعد إلا بعد الرد عليك.</p></div>
       <div class="calendar">
         <div class="cal-side"><div class="month-head"><button type="button" id="prevMonth" aria-label="الشهر السابق">‹</button><span id="monthLabel"></span><button type="button" id="nextMonth" aria-label="الشهر التالي">›</button></div><div id="days"></div><p class="note" data-en="Closed on Fridays." data-ar="مغلق أيام الجمعة.">مغلق أيام الجمعة.</p></div>
@@ -319,6 +316,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/FaresBadri/assets/site.js"></script>
-  <script src="/FaresBadri/assets/site-insights.js"></script>
+  <script src="/FaresBadri/assets/landing-academy.js"></script>\n  <script src="/FaresBadri/assets/site-insights.js"></script>
 </body>
 </html>
