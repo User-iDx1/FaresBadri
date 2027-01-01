@@ -242,6 +242,7 @@ footer:before{background:linear-gradient(120deg,transparent 30%,#ffffff08 50%,tr
 .nav-backdrop.open{opacity:1}
 nav.nav-modal{display:none;position:fixed;z-index:81;inset:clamp(12px,4vh,42px) clamp(12px,5vw,72px);width:auto;max-width:1080px;max-height:92svh;margin:auto;padding:clamp(20px,4vw,46px);overflow:auto;grid-template-rows:auto 1fr auto;gap:26px;border:1px solid #ffffff27;border-radius:26px;background:radial-gradient(ellipse at 90% 0,#cbd2d616,transparent 45%),linear-gradient(145deg,#171c20f7,#090c0efc);box-shadow:0 35px 120px #000b;transform:translateY(16px) scale(.985);opacity:0;transition:transform .25s ease,opacity .25s ease}
 nav.nav-modal.open{display:grid;transform:translateY(0) scale(1);opacity:1}
+.nav-modal .nav-modal-links a{display:grid}.chips label.unavailable{opacity:.45;cursor:not-allowed}.chips label.unavailable span{text-decoration:line-through}.availability-note{min-height:22px;color:#aeb8bf;font-size:12px;margin:4px 0 8px}
 .nav-modal-head{display:flex;align-items:center;justify-content:space-between;gap:20px}
 .nav-modal-head small{display:block;color:#aeb8bf;font-size:11px;letter-spacing:.2em}
 .nav-modal-head b{display:block;margin-top:5px;font-size:clamp(22px,4vw,38px)}
@@ -314,7 +315,7 @@ body.nav-open{overflow:hidden}
         <div><div class="steps"><span class="active" data-en="1. Day" data-ar="1. اليوم">1. اليوم</span><span data-en="2. Details" data-ar="2. البيانات">2. البيانات</span><span data-en="3. Send" data-ar="3. الإرسال">3. الإرسال</span></div>
           <p id="pickMessage" data-en="Choose a day on the calendar to open the booking form." data-ar="اختر يوماً من التقويم لفتح نموذج الحجز.">اختر يوماً من التقويم لفتح نموذج الحجز.</p>
           <form id="bookingForm" hidden>
-            <h3 id="selectedDate"></h3><p data-en="Preferred time" data-ar="الوقت المفضل">الوقت المفضل</p><div class="chips" id="timeChoices"></div>
+            <h3 id="selectedDate"></h3><p data-en="Preferred time" data-ar="الوقت المفضل">الوقت المفضل</p><p class="availability-note" id="availabilityNote" role="status" aria-live="polite">اختر يوماً للتحقق من الأوقات المتاحة.</p><div class="chips" id="timeChoices"></div>
             <label class="form-label" for="bookingName" data-en="Your name" data-ar="اسمك">اسمك</label><input id="bookingName" name="Name" maxlength="100" required>
             <label class="form-label" for="bookingContact" data-en="Email or phone number" data-ar="الإيميل أو رقم الهاتف">الإيميل أو رقم الهاتف</label><input id="bookingContact" name="Contact" minlength="7" maxlength="254" required>
             <p data-en="What is it about? Choose one or more." data-ar="ما موضوع الموعد؟ اختر واحداً أو أكثر.">ما موضوع الموعد؟ اختر واحداً أو أكثر.</p><div class="chips" id="topicChoices"></div>
