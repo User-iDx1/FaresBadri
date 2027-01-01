@@ -4,7 +4,7 @@ const SUPABASE_KEY=Deno.env.get("SUPABASE_ANON_KEY")!;
 const ORIGIN="https://user-idx1.github.io";
 const cors={"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Headers":"authorization,apikey,content-type,x-client-info","Access-Control-Allow-Methods":"GET,POST,PATCH,DELETE,OPTIONS","Vary":"Origin"};
 const reply=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{...cors,"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
-const bad=(status:number,message:string):never=>{throw Object.assign(new Error(message),{status});};
+function bad(status:number,message:string):never { throw Object.assign(new Error(message),{status}); }
 const client=(token?:string)=>createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:token?{headers:{Authorization:"Bearer "+token}}:undefined});
 async function body(req:Request):Promise<Record<string,any>>{const raw=await req.text();if(raw.length>12000)return bad(413,"Payload too large.");try{const v=JSON.parse(raw);if(!v||Array.isArray(v)||typeof v!=="object")throw 0;return v as Record<string,any>;}catch{return bad(400,"Invalid JSON.");}}
 const text=(v:unknown,max:number,required=false)=>{if(typeof v!=="string")return bad(400,"Invalid text.");const s=(v as string).trim();if((required&&!s)||s.length>max)return bad(400,"Invalid text length.");return s;};
