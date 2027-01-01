@@ -87,8 +87,64 @@ async function publicBooking(req: Request, sb: any) {
   const message = [labels[0],`${labels[1]}: ${date}`,`${labels[2]}: ${time}`,`${labels[3]}: ${name}`,`${labels[4]}: ${contact}`,`${labels[5]}: ${b.topics.join(language==="ar"?"، ":", ")}`,`${labels[6]}: ${meeting}`,`${labels[7]}: ${budget||"-"}`,`${labels[8]}: ${details}`].join("\n");
   return json({ id: data.id, message },201);
 }
-async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
+
+const GOOGLE_REDIRECT_URI = SUPABASE_URL + "/functions/v1/site-api/google-calendar/callback";
+async function googleConnection() {
+  const {data,error}=await serviceDb.schema("private").from("google_calendar_connections").select("*").eq("id",true).maybeSingle();
+  if(error)throw error;return data;
+}
+async function googleToken() {
+  const cid=Deno.env.get("GOOGLE_CLIENT_ID"),secret=Deno.env.get("GOOGLE_CLIENT_SECRET");
+  if(!cid||!secret)fail(503,"Google OAuth secrets are not configured in Edge Function secrets.");
+  const connection=await googleConnection();if(!connection?.refresh_token)fail(409,"Google Calendar is not connected. Connect it from the admin dashboard.");
+  const response=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:cid,client_secret:secret,refresh_token:connection.refresh_token,grant_type:"refresh_token"})});
+  const data=await response.json();if(!response.ok)throw new Error("Google token refresh failed: "+JSON.stringify(data));
+  return data.access_token as string;
+}
+async function syncGoogleBooking(bookingId:string) {
+  const {data:booking,error}=await serviceDb.from("bookings").select("*,people(name,contact)").eq("id",bookingId).single();if(error)throw error;
+  if(booking.status!=="confirmed")return;
+  const token=await googleToken();
+  const start=new Date(booking.booking_date+"T"+booking.booking_time+":00+03:00"),end=new Date(start.getTime()+60*60*1000);
+  const eventBody:any={summary:"Appointment with Fares Badri",description:"Topics: "+JSON.stringify(booking.topics_json||[])+"\\n"+(booking.details||""),start:{dateTime:start.toISOString(),timeZone:"Asia/Amman"},end:{dateTime:end.toISOString(),timeZone:"Asia/Amman"},conferenceData:{createRequest:{requestId:crypto.randomUUID(),conferenceSolutionKey:{type:"hangoutsMeet"}}}};
+  const contact=String(booking.people?.contact||"").trim();if(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contact))eventBody.attendees=[{email:contact}];
+  const response=await fetch("https://www.googleapis.com/calendar/v3/calendars/primary/events?conferenceDataVersion=1&sendUpdates=all",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(eventBody)});
+  const event=await response.json();if(!response.ok)throw new Error("Google Calendar event failed: "+JSON.stringify(event));
+  const meet=event.hangoutLink||event.conferenceData?.entryPoints?.find((x:any)=>x.entryPointType==="video")?.uri||"";
+  const {error:updateError}=await serviceDb.from("bookings").update({google_event_id:event.id||"",meeting_url:meet,calendar_sync_status:"synced",calendar_sync_error:""}).eq("id",bookingId);if(updateError)throw updateError;
+  if(contact.includes("@")){
+    const raw="To: "+contact+"\\r\\nSubject: Appointment confirmed with Fares Badri\\r\\nContent-Type: text/plain; charset=UTF-8\\r\\n\\r\\nYour appointment is confirmed.\\nDate: "+booking.booking_date+"\\nTime: "+booking.booking_time+" (Amman)\\nGoogle Meet: "+meet;
+    const bytes=new TextEncoder().encode(raw);let binary="";for(const byte of bytes)binary+=String.fromCharCode(byte);
+    const encoded=btoa(binary).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");
+    const mail=await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({raw:encoded})});
+    if(!mail.ok){const detail=await mail.text();await serviceDb.from("bookings").update({calendar_sync_status:"synced_email_failed",calendar_sync_error:detail.slice(0,500)}).eq("id",bookingId);}
+  }
+  return {eventId:event.id,meetingUrl:meet};
+}
+async function googleCalendarCallback(req:Request,url:URL) {
+  const code=url.searchParams.get("code"),state=url.searchParams.get("state"),error=url.searchParams.get("error");
+  if(error)return new Response("Google authorization was cancelled.",{status:400});
+  if(!code||!state)return new Response("Missing OAuth code or state.",{status:400});
+  const {data:record,error:stateError}=await serviceDb.schema("private").from("google_calendar_oauth_states").select("*").eq("state",state).gt("expires_at",new Date().toISOString()).maybeSingle();
+  if(stateError||!record)return new Response("This Google connection request expired. Return to admin and try again.",{status:400});
+  const cid=Deno.env.get("GOOGLE_CLIENT_ID"),secret=Deno.env.get("GOOGLE_CLIENT_SECRET");if(!cid||!secret)return new Response("Google OAuth secrets are missing in Supabase.",{status:503});
+  const tokenResponse=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({code,client_id:cid,client_secret:secret,redirect_uri:GOOGLE_REDIRECT_URI,grant_type:"authorization_code"})});
+  const tokens=await tokenResponse.json();if(!tokenResponse.ok||!tokens.refresh_token)return new Response("Google did not return offline access. Reconnect and approve access.",{status:400});
+  const profileResponse=await fetch("https://www.googleapis.com/oauth2/v2/userinfo",{headers:{Authorization:"Bearer "+tokens.access_token}}),profile=await profileResponse.json();
+  const {error:saveError}=await serviceDb.schema("private").from("google_calendar_connections").upsert({id:true,refresh_token:tokens.refresh_token,google_email:profile.email||null,connected_at:new Date().toISOString(),updated_at:new Date().toISOString()});if(saveError)throw saveError;
+  await serviceDb.schema("private").from("google_calendar_oauth_states").delete().eq("state",state);
+  return new Response("<!doctype html><meta charset=utf-8><title>Google connected</title><body style='font:16px system-ui;background:#111;color:white;padding:40px'><h2>Google Calendar connected</h2><p>You can close this tab and return to your admin dashboard.</p></body>",{headers:{"Content-Type":"text/html; charset=utf-8"}});
+}
+\nasync function adminApi(req: Request, sb: any, email: string, parts: string[]) {
   const method = req.method, resource = parts[0], itemId = parts[1];
+  if(method==="GET"&&resource==="google-calendar"&&parts[1]==="status"){const connection=await googleConnection();return json({connected:Boolean(connection?.refresh_token),email:connection?.google_email||""});}
+  if(method==="POST"&&resource==="google-calendar"&&parts[1]==="connect"){
+    const cid=Deno.env.get("GOOGLE_CLIENT_ID"),secret=Deno.env.get("GOOGLE_CLIENT_SECRET");if(!cid||!secret)fail(503,"Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to Supabase Edge Function secrets first.");
+    const state=crypto.randomUUID()+crypto.randomUUID();
+    const {error}=await serviceDb.schema("private").from("google_calendar_oauth_states").insert({state,admin_email:email,expires_at:new Date(Date.now()+600000).toISOString()});if(error)throw error;
+    const params=new URLSearchParams({client_id:cid,redirect_uri:GOOGLE_REDIRECT_URI,response_type:"code",scope:"openid email https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/gmail.send",access_type:"offline",prompt:"consent",state});
+    return json({url:"https://accounts.google.com/o/oauth2/v2/auth?"+params.toString()});
+  }
   if (method === "GET" && resource === "summary") {
     const [people, bookings, pending, upcoming, recent] = await Promise.all([
       sb.from("people").select("*",{count:"exact",head:true}),
@@ -204,9 +260,11 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
     if("details" in b)v.details=clean(b.details,1200,true);
     if("budget" in b)v.budget=clean(b.budget,100);
     v.updated_at=new Date().toISOString();
+    const {data:before,error:beforeError}=await sb.from("bookings").select("status").eq("id",itemId).single();if(beforeError)throw beforeError;
     const {error}=await sb.from("bookings").update(v).eq("id",itemId);
     if(error){if(error.code==="23505")fail(409,"That time already has a confirmed booking.");throw error;}
-    await activity(sb,email,"updated","booking",itemId,"Updated booking");return json({ok:true});
+    let calendar:any=null;if(v.status==="confirmed"&&before.status!=="confirmed"){try{calendar=await syncGoogleBooking(itemId);}catch(syncError){const message=String((syncError as Error).message||syncError).slice(0,500);await serviceDb.from("bookings").update({calendar_sync_status:"failed",calendar_sync_error:message}).eq("id",itemId);}}
+    await activity(sb,email,"updated","booking",itemId,"Updated booking"+(calendar?" and synced Google Calendar":""));return json({ok:true,calendar});
   }
   if (resource === "bookings" && !itemId && method === "POST") {
     const b=await parseBody(req), topics=Array.isArray(b.topics)?b.topics:[];
@@ -619,7 +677,7 @@ Deno.serve(async (req: Request) => {
   try {
     const requestUrl=new URL(req.url);
     const path=requestUrl.pathname.replace(/^\/functions\/v1\/site-api\/?/,"").split("/").filter(Boolean).map(decodeURIComponent);
-    if(path[0]==="public"&&path[1]==="availability"&&req.method==="GET"){
+    if(path[0]==="google-calendar"&&path[1]==="callback"&&req.method==="GET")return await googleCalendarCallback(req,requestUrl);\n    if(path[0]==="public"&&path[1]==="availability"&&req.method==="GET"){
       const date=requestUrl.searchParams.get("date")||"";
       if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))fail(400,"Choose a valid date.");
       const parsed=new Date(date+"T00:00:00Z");
