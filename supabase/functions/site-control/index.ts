@@ -8,7 +8,7 @@ const bad=(status:number,message:string):never=>{throw Object.assign(new Error(m
 const client=(token?:string)=>createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:token?{headers:{Authorization:"Bearer "+token}}:undefined});
 async function body(req:Request){const raw=await req.text();if(raw.length>12000)bad(413,"Payload too large.");try{const v=JSON.parse(raw);if(!v||Array.isArray(v)||typeof v!=="object")throw 0;return v as Record<string,any>;}catch{bad(400,"Invalid JSON.");}}
 const text=(v:unknown,max:number,required=false)=>{if(typeof v!=="string")bad(400,"Invalid text.");const s=v.trim();if((required&&!s)||s.length>max)bad(400,"Invalid text length.");return s;};
-async function admin(req:Request){const token=(req.headers.get("Authorization")||"").match(/^Bearer\s+(.+)$/i)?.[1];if(!token)bad(401,"Sign in first.");const sb=client(token);const {data,error}=await sb.auth.getUser(token);if(error||!data.user)bad(401,"Session expired.");const {data:ok,error:e}=await sb.rpc("is_site_admin");if(e||ok!==true)bad(403,"Not authorized.");return sb;}
+async function admin(req:Request){const token=(req.headers.get("Authorization")||"").match(/^Bearer\s+(.+)$/i)?.[1];if(!token)bad(401,"Sign in first.");const sb=client(token);const {data,error}=await sb.auth.getUser(token);if(error||!data.user)bad(401,"Session expired.");const {data:ok,error:e}=await sb.rpc("is_site_admin");if(e||ok!==true)bad(403,"Not authorized.");const {data:role,error:roleError}=await sb.rpc("current_team_role");if(roleError||!["owner","founder","admin","editor","viewer"].includes(role))bad(403,"No active team role.");return {sb,role};}
 async function route(req:Request,parts:string[]){
  const method=req.method,resource=parts[0],id=parts[1];
  if(resource==="event"&&method==="POST"){
@@ -30,7 +30,11 @@ async function route(req:Request,parts:string[]){
   const {data,error}=await client().from("testimonials").select("id,client_name,client_role,content,rating,featured,created_at").eq("status","approved").order("featured",{ascending:false}).order("created_at",{ascending:false}).limit(30);
   if(error)throw error;return reply(data||[]);
  }
- const sb=await admin(req);
+ const {sb,role}=await admin(req);
+ const elevated=["owner","founder","admin"].includes(role);
+ const editorAllowed=role==="editor"&&resource==="testimonials"&&["GET","POST","PATCH","DELETE"].includes(method);
+ const viewerAllowed=role==="viewer"&&((resource==="analytics"&&method==="GET")||(resource==="testimonials"&&method==="GET"));
+ if(!elevated&&!editorAllowed&&!viewerAllowed)bad(403,"Your team role does not permit this action.");
  if(resource==="analytics"&&method==="GET"){
   const since=new Date(Date.now()-30*86400000).toISOString();
   const {data,error}=await sb.from("site_events").select("event_type,page_path,session_id,created_at").gte("created_at",since).order("created_at",{ascending:false}).limit(10000);
