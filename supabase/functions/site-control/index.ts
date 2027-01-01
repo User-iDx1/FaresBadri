@@ -54,7 +54,7 @@ async function route(req:Request,parts:string[]):Promise<Response>{
    const b=await body(req),email=text(b.email,254,true).toLowerCase(),requested=text(b.role,20,true);
    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return bad(400,"Enter a valid email address.");
    if(protectedEmail(email))return bad(409,"The primary owner cannot be invited again.");
-   const allowed=isOwner?["founder","admin","editor","viewer"]:["admin","editor","viewer"];
+   const allowed=isOwner?["founder","admin","instructor","moderator","editor","viewer"]:["admin","instructor","moderator","editor","viewer"];
    if(!allowed.includes(requested))return bad(403,"You cannot assign this role.");
    const {data:existing,error:lookupError}=await privileged.from("team_members").select("email,role,status").eq("email",email).maybeSingle();
    if(lookupError)throw lookupError;
@@ -78,7 +78,7 @@ async function route(req:Request,parts:string[]):Promise<Response>{
    if(!isOwner&&target.role==="founder")return bad(403,"A founder cannot change or remove another founder.");
    if(method==="PATCH"){
     const b=await body(req),nextRole=b.role===undefined?target.role:text(b.role,20,true),nextStatus=b.status===undefined?target.status:text(b.status,20,true);
-    const allowed=isOwner?["founder","admin","editor","viewer"]:["admin","editor","viewer"];
+    const allowed=isOwner?["founder","admin","instructor","moderator","editor","viewer"]:["admin","instructor","moderator","editor","viewer"];
     if(!allowed.includes(nextRole)||!["pending","active","suspended"].includes(nextStatus))return bad(400,"Invalid role or status.");
     if(!isOwner&&target.role==="founder")return bad(403,"A founder cannot change another founder.");
     const {error}=await privileged.from("team_members").update({role:nextRole,status:nextStatus,updated_at:new Date().toISOString()}).eq("email",email);
