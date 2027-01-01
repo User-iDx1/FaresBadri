@@ -19,11 +19,14 @@
       $("#langLabel").textContent = next === "ar" ? "EN" : "AR";
       $("#lang").setAttribute("title", next === "ar" ? "Switch to English" : "التبديل إلى العربية");
       $("#lang").setAttribute("aria-label", next === "ar" ? "Switch to English" : "التبديل إلى العربية");
+      $("#menu").setAttribute("aria-label",next==="ar"?"فتح القائمة":"Open menu");
+      $("#navClose").setAttribute("aria-label",next==="ar"?"إغلاق القائمة":"Close menu");
       $("#supportOpen").textContent = next === "ar" ? "🎧 الدعم" : "🎧 Support";
       $("#storageConsentField").hidden = !adminBackendEnabled;
       $("#storageConsent").required = adminBackendEnabled;
       renderCalendar();
       renderBookingChoices();
+      if(selectedDay)loadAvailability(selectedDay);
       renderBuilder();
       renderProjects(currentFilter);
       renderServices();
