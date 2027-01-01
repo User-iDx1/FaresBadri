@@ -53,6 +53,7 @@ Outstanding baseline/security findings:
 - Supabase security checks report leaked-password protection disabled.
 - Four `SECURITY DEFINER` functions are flagged for authenticated execution. Their current definitions were inspected: the team-role helpers and invitation acceptance are scoped to the signed-in user, while the portal-member helper checks admin authorization. Review function grants and execution paths before changing them.
 - Supabase also reports performance warnings for repeated auth-function evaluation in RLS policies and multiple permissive policies. These are optimization/audit items, not evidence of a confirmed data breach.
+- A role-scope review found that the admin payments endpoint and the `payment_transactions_owner_read` RLS policy currently rely on `is_site_admin()`, which returns true for any active team role. A server-side role check was added to the branch's `site-api` source, and the payments navigation is limited to owner/founder/admin. The production RLS policy still needs a reviewed migration to use the narrower `private.is_admin()` predicate; until that migration is applied and verified, do not invite Editor or Viewer accounts that should not see payment records.
 
 Remaining Phase 0 work:
 - Smoke-test public home, language toggle, navigation, service/project rendering, booking form, support form, login redirect, admin access denial, and mobile layout.
