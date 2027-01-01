@@ -238,8 +238,7 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
     }
   }
   if(resource==="academy-media-upload"&&method==="POST"){
-    const bucket=clean((await parseBody(req)).bucket,40,true);
-    const b=await parseBody(req);
+    const b=await parseBody(req),bucket=clean(b.bucket,40,true);
     if(!["academy-videos","site-media"].includes(bucket))fail(400,"Unsupported media bucket.");
     await requireAcademyPermission(sb,bucket==="academy-videos"?"lessons.edit":"courses.edit");
     const mime=clean(b.content_type,100,true),name=clean(b.file_name,180,true);
