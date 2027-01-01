@@ -33,7 +33,7 @@ The dedicated member workspace reuses the existing Supabase Auth session and the
 - `community_notifications`
 - `community_blocks`
 
-No community table migration is needed for this first workspace release.
+No community table migration is needed for this first workspace release. The live Supabase project currently has 44 public tables, and all 44 have Row Level Security enabled.
 
 ## Authorization hardening applied
 
