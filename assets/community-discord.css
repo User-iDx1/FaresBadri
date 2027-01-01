@@ -14,3 +14,30 @@
 @media(max-width:1100px){.discord-shell{grid-template-columns:62px 245px minmax(0,1fr)}.member-sidebar{display:none}}
 @media(max-width:680px){body.community-page{overflow:hidden}.discord-shell{grid-template-columns:54px minmax(0,1fr)}.server-rail{padding-top:10px}.server-logo{width:39px;height:39px}.channel-sidebar{position:fixed;z-index:20;top:0;bottom:0;left:54px;width:min(290px,calc(100vw - 74px));transform:translateX(110%);transition:transform .2s ease;box-shadow:12px 0 40px #0006}.discord-shell.menu-open .channel-sidebar{transform:translateX(0)}.discord-shell.menu-open .mobile-backdrop{display:block;position:fixed;z-index:15;inset:0;background:#0009}.chat-topbar{height:58px;padding:0 10px;gap:8px}.mobile-menu{display:block;border:0;background:transparent;color:#e3e5e8;font-size:19px;padding:6px}.chat-tools{gap:7px;font-size:8px}.chat-tools button{font-size:18px}.chat-feed{padding:14px 10px}.message-composer{margin:0 8px calc(9px + env(safe-area-inset-bottom));min-height:48px;gap:6px}.composer-hint{display:none}.message-composer input{font-size:12px}.msg{padding-right:43px!important}.msg:before{right:3px;width:30px;height:30px}.auth-card{padding:27px 20px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+/* Community feature drawer */
+.chat-tools button#open-dms,.chat-tools button#open-members,.chat-tools button#open-notifications{font-size:16px;min-width:28px;height:30px;border-radius:6px;background:#3b3d46;color:#e3e5e8}
+.chat-tools button:hover{background:#50535e}
+.community-tools-panel{position:absolute;z-index:12;top:70px;right:14px;bottom:14px;width:min(360px,calc(100% - 28px));background:#25262d;border:1px solid #454751;border-radius:10px;box-shadow:0 18px 60px #0008;display:flex;flex-direction:column;overflow:hidden;direction:rtl}
+.community-tools-panel.hidden{display:none!important}
+.community-tools-panel>header{height:50px;flex:none;padding:0 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #3b3d46}
+.community-tools-panel>header strong{font-size:13px}
+.community-tools-panel>header button{border:0;background:transparent;color:#cfd1d7;font-size:23px;cursor:pointer}
+#feature-panel-content{padding:10px;overflow:auto;flex:1}
+.feature-row{width:100%;display:flex;align-items:center;gap:10px;padding:10px;border:0;border-radius:7px;background:transparent;color:#e8e9ec;text-align:right;cursor:pointer}
+.feature-row:hover,.feature-row.active{background:#393b44}
+.feature-avatar{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:#59636b;color:#fff;font-weight:800;font-size:11px}
+.feature-row strong,.feature-row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feature-row strong{font-size:12px}.feature-row small{font-size:10px;color:#a5a8b1;margin-top:2px}
+.feature-empty{padding:22px 10px;text-align:center;color:#aeb0b9;font-size:12px}
+.feature-form{display:flex;gap:7px;padding:8px 0;position:sticky;bottom:0;background:#25262d}
+.feature-form input{min-width:0;flex:1;background:#343640;border:1px solid #484b55;border-radius:6px;padding:10px;color:white}
+.feature-form button,.feature-action{border:0;border-radius:6px;padding:9px 12px;background:#d8dde1;color:#202329;font-weight:750;cursor:pointer}
+.feature-message{padding:9px 10px;border-radius:7px;background:#343640;margin:7px 0;font-size:12px;line-height:1.6}
+.feature-message.mine{background:#3d414a}
+.feature-message small{display:block;color:#a7aab3;font-size:9px;margin-top:4px}
+.feature-attachment{display:inline-block;margin-top:6px;padding:5px 8px;background:#202127;border-radius:5px;color:#d9e0e5;font-size:11px}
+.msg-reactions{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.msg-reactions button{border:1px solid #4b4e58;border-radius:12px;background:#30323a;color:#e7e9ec;padding:2px 8px;font-size:11px;cursor:pointer}
+.msg-reactions button.mine{border-color:#c1c8ce;background:#454a53}
+.msg-attach{display:block;margin-top:6px;color:#cbd5dc;font-size:11px;text-decoration:underline}
+@media(max-width:680px){.chat-tools{gap:4px}.chat-tools button#open-dms,.chat-tools button#open-members,.chat-tools button#open-notifications{min-width:25px;padding:2px;font-size:14px}.community-tools-panel{top:62px;right:6px;bottom:7px;width:min(350px,calc(100% - 12px))}}

@@ -33,10 +33,16 @@ jobs:
         run: |
           test -s supabase/functions/site-control/index.ts
           test -s assets/platform.css
+          test -s assets/design-system-2027.css
           test -s assets/community-discord.css
           test -s assets/community-ui.js
+          test -s assets/community-features.js
           grep -q 'community-discord.css' rooms/index.html
           grep -q 'community-ui.js' rooms/index.html
+          grep -q 'community-features.js' rooms/index.html
+          for page in index.html academy/index.html admin/index.html learn/index.html rooms/index.html; do
+            grep -q 'design-system-2027.css' "$page"
+          done
           for page in academy/index.html learn/index.html rooms/index.html; do
             grep -q 'assets/platform.css' "$page"
           done
@@ -50,6 +56,10 @@ jobs:
             test -s "$page/index.html"
           done
           test -s supabase/migrations/20261231123000_create_client_student_rooms.sql
+          test -s supabase/migrations/20270101210000_community_chat_features.sql
+          test -s supabase/migrations/20270101211000_community_realtime_publication.sql
+          test -s supabase/migrations/20270101212000_community_message_notifications.sql
+          test -s supabase/migrations/20270102120000_community_notifications_insert_grant.sql
           grep -q "portal_room_messages" supabase/migrations/20261231123000_create_client_student_rooms.sql
           grep -q 'current_team_role' assets/ai-world.js
           grep -q 'three.module.js' assets/ai-world.js
