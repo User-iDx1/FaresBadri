@@ -85,7 +85,43 @@ async function publicBooking(req: Request, sb: any) {
   }
   const labels = language === "ar" ? ["طلب موعد","التاريخ","الوقت","الاسم","التواصل","الموضوع","طريقة اللقاء","الميزانية","التفاصيل"] : ["Appointment request","Date","Time","Name","Contact","Topics","Meeting","Budget","Details"];
   const message = [labels[0],`${labels[1]}: ${date}`,`${labels[2]}: ${time}`,`${labels[3]}: ${name}`,`${labels[4]}: ${contact}`,`${labels[5]}: ${b.topics.join(language==="ar"?"، ":", ")}`,`${labels[6]}: ${meeting}`,`${labels[7]}: ${budget||"-"}`,`${labels[8]}: ${details}`].join("\n");
+  const ownerBody = [`الاسم: ${name}`,`التواصل: ${contact}`,`التاريخ: ${date}`,`الوقت: ${time} (عمّان)`,`الاجتماع: ${meeting}`,`المواضيع: ${b.topics.join("، ")}`,`الميزانية: ${budget || "-"}`,`التفاصيل: ${details}`,`رقم الطلب: ${data.id}`].join("\\n");
+  await sendOwnerNotification("طلب حجز جديد - Fares Badri", ownerBody);
   return json({ id: data.id, message },201);
+}
+
+
+const OWNER_NOTIFICATION_EMAIL = "fares2k000@gmail.com";
+function base64UrlUtf8(value: string) {
+  const bytes = new TextEncoder().encode(value);
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+}
+async function sendOwnerNotification(subject: string, body: string) {
+  const result: { email: string; sms: string } = { email: "skipped", sms: "skipped" };
+  try {
+    const token = await googleToken();
+    const raw = "To: " + OWNER_NOTIFICATION_EMAIL + "\\r\\nSubject: " + subject + "\\r\\nContent-Type: text/plain; charset=UTF-8\\r\\nMIME-Version: 1.0\\r\\n\\r\\n" + body;
+    const response = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
+      method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({ raw: base64UrlUtf8(raw) })
+    });
+    result.email = response.ok ? "sent" : "failed";
+  } catch { result.email = "not_configured"; }
+  const sid = Deno.env.get("TWILIO_ACCOUNT_SID"), auth = Deno.env.get("TWILIO_AUTH_TOKEN");
+  const from = Deno.env.get("TWILIO_FROM_NUMBER"), to = Deno.env.get("ADMIN_NOTIFICATION_PHONE");
+  if (sid && auth && from && to) {
+    try {
+      const response = await fetch("https://api.twilio.com/2010-04-01/Accounts/" + sid + "/Messages.json", {
+        method: "POST",
+        headers: { Authorization: "Basic " + btoa(sid + ":" + auth), "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ To: to, From: from, Body: subject + "\\n" + body })
+      });
+      result.sms = response.ok ? "sent" : "failed";
+    } catch { result.sms = "failed"; }
+  } else result.sms = "not_configured";
+  return result;
 }
 
 const GOOGLE_REDIRECT_URI = SUPABASE_URL + "/functions/v1/site-api/google-calendar/callback";
@@ -268,6 +304,11 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
     const {error}=await sb.from("bookings").update(v).eq("id",itemId);
     if(error){if(error.code==="23505")fail(409,"That time already has a confirmed booking.");throw error;}
     let calendar:any=null;if(v.status==="confirmed"&&before.status!=="confirmed"){try{calendar=await syncGoogleBooking(itemId);}catch(syncError){const message=String((syncError as Error).message||syncError).slice(0,500);await serviceDb.from("bookings").update({calendar_sync_status:"failed",calendar_sync_error:message}).eq("id",itemId);}}
+    if (v.status === "confirmed" || v.status === "cancelled") {
+      const { data: bookingInfo } = await serviceDb.from("bookings").select("booking_date,booking_time,meeting_method,meeting_url,people(name,contact)").eq("id",itemId).maybeSingle();
+      if (bookingInfo) await sendOwnerNotification(v.status === "confirmed" ? "تم تأكيد حجز - Fares Badri" : "تم إلغاء حجز - Fares Badri",
+        [`العميل: ${bookingInfo.people?.name || "-"}`,`التواصل: ${bookingInfo.people?.contact || "-"}`,`التاريخ: ${bookingInfo.booking_date}`,`الوقت: ${bookingInfo.booking_time} (عمّان)`,`الاجتماع: ${bookingInfo.meeting_method || "-"}`,`الرابط: ${bookingInfo.meeting_url || "-"}`,`رقم الطلب: ${itemId}`].join("\\n"));
+    }
     await activity(sb,email,"updated","booking",itemId,"Updated booking"+(calendar?" and synced Google Calendar":""));return json({ok:true,calendar});
   }
   if (resource === "bookings" && !itemId && method === "POST") {
