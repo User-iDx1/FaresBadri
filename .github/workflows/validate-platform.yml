@@ -54,6 +54,7 @@ jobs:
           test -s supabase/migrations/20261231123000_create_client_student_rooms.sql
           test -s supabase/migrations/20270101210000_community_chat_features.sql
           test -s supabase/migrations/20270101211000_community_realtime_publication.sql
+          test -s supabase/migrations/20270101212000_community_message_notifications.sql
           grep -q "portal_room_messages" supabase/migrations/20261231123000_create_client_student_rooms.sql
           grep -q 'current_team_role' assets/ai-world.js
           grep -q 'three.module.js' assets/ai-world.js
