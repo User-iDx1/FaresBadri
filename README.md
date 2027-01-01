@@ -1,84 +1,68 @@
-# FaresBadri
+# Fares Badri — Personal Platform
 
-Responsive Arabic/English portfolio with service estimates, project enquiries,
-selected work, a booking calendar, and a private `/admin` dashboard. The admin
-system uses Cloudflare Pages Functions, D1, and Cloudflare Access. The existing
-GitHub Pages site remains the public fallback until Cloudflare is provisioned
-and deployed.
+A bilingual Arabic/English portfolio and personal-business platform for Fares Badri. The public website is hosted on GitHub Pages; private application data and authenticated operations use Supabase.
 
-## What the admin system does
+## Production destinations
 
-- Saves a booking and creates its notification only after the visitor agrees
-  to store their details.
-- Provides an owner dashboard for bookings, a monthly calendar, customer
-  contacts, notification status, services, projects, and an activity log.
-- Lets the owner prepare a WhatsApp message, send it manually, and then mark
-  it sent. The site cannot verify that WhatsApp actually delivered a message.
-- Publishes service and project changes from D1 to the public portfolio.
-- Prevents two bookings from being confirmed for the same date and time.
+- Public website: https://user-idx1.github.io/FaresBadri/
+- Admin dashboard: https://user-idx1.github.io/FaresBadri/admin/
+- Academy: https://user-idx1.github.io/FaresBadri/academy/
+- Learning area: https://user-idx1.github.io/FaresBadri/learn/
+- Community rooms: https://user-idx1.github.io/FaresBadri/rooms/
 
-Deleting a contact also deletes their bookings and related notifications.
-Request details are personal data; configure account access carefully, retain
-only what is needed, and delete records that are no longer required.
+## Architecture
 
-## Cloudflare setup
+### Frontend and hosting
+- Static HTML, CSS, and JavaScript pages deployed by GitHub Actions to GitHub Pages.
+- Public routes are kept as separate folders so existing links remain stable.
+- The deployment workflow validates JavaScript syntax and checks required public entry points before publishing.
+- No Cloudflare Pages or D1 runtime is required by the current GitHub Pages deployment.
 
-1. In Cloudflare, create or confirm the Pages project named `faresbadri` and
-   create a D1 database named `faresbadri-admin`. Copy its database UUID.
-2. In GitHub repository **Settings → Secrets and variables → Actions**, add
-   `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and
-   `CLOUDFLARE_D1_DATABASE_ID`. The token should be limited to this account and
-   have Cloudflare Pages Edit and D1 Edit permissions. The deployment workflow
-   applies the SQL migrations and deploys the site when all three secrets are
-   present; it can also be started from **Actions → Deploy portfolio and admin
-   to Cloudflare Pages → Run workflow**.
-3. In the Pages project settings, bind the D1 database to the Functions
-   variable named `DB` for production and preview. Add these Functions
-   variables/secrets:
-   - `ACCESS_TEAM_DOMAIN`: the Cloudflare Access team domain, without `https://`.
-   - `ACCESS_AUD`: the audience tag for the `/api/admin/*` Access application.
-   - `ADMIN_EMAIL`: the exact owner email allowed into the dashboard.
-4. Configure Google sign-in in **Cloudflare Zero Trust → Settings →
-   Authentication → Login methods**:
-   - In Google Cloud Console, create an OAuth client ID for a web application
-     and configure the OAuth consent screen. Add the owner's Google account as
-     a test user if the consent screen is still in testing.
-   - In Cloudflare, add Google as a login method. Use the exact redirect URI
-     shown by Cloudflare when configuring the Google OAuth client, then enter
-     the Google client ID and client secret in Cloudflare's Google provider
-     settings. Do not put either value in this repository, site code, or a
-     public GitHub Actions variable.
-   - In Cloudflare Zero Trust, create self-hosted Access applications for
-     `/admin*` and `/api/admin/*`. Set Google as the login method and apply an
-     allow policy for the single owner email. Do not create a public signup or
-     an allow-all policy. Keep `/api/bookings` public so visitors can submit
-     consented requests.
-5. After deployment, open `https://faresbadri.pages.dev/admin/` (or your
-   configured custom domain with `/admin/`). GitHub Pages does not run the D1
-   API or protect the admin dashboard; use the Cloudflare Pages domain for the
-   working admin system.
+### Supabase backend
+The connected Supabase project is configured in `supabase/config.toml`. Active Edge Functions include:
+- `site-api`: public catalog and article reads, booking requests, authenticated admin operations, student and community APIs.
+- `site-control`: analytics, testimonials, newsletter, settings, and team invitation/role administration.
+- `paypal-checkout`: payment checkout workflow.
 
-There is no separate dashboard username/password or public registration.
-Google authenticates the account through Cloudflare Access; the Access
-application policy and `ADMIN_EMAIL` restrict dashboard use to the owner.
-Cloudflare Access issues the identity token verified by the API, so the app
-does not need a separate Google API key or a password stored in D1. Treat the
-OAuth client secret, Cloudflare API token, and database credentials as secrets;
-rotate them in their provider settings if exposed.
+The browser uses a Supabase publishable key. Private service-role and payment-provider credentials must remain in Supabase server-side secrets and must never be committed to this repository or embedded in browser JavaScript.
 
-The Cloudflare workflow skips deployment with a notice if the required GitHub
-secrets have not been added. Until Cloudflare setup and Access policies are
-complete, the current GitHub Pages site continues to work without saving
-visitor booking data.
+### Authentication and permissions
+- Admin sessions are managed by Supabase Auth.
+- Admin entry checks the current team role and invitation acceptance.
+- The backend must enforce permissions independently of UI visibility.
+- Supported team roles include owner/founder, admin, editor, and viewer.
+- The primary owner account must remain protected from accidental removal or demotion.
+- Configure provider redirect URLs in Supabase Auth and keep the production GitHub Pages origin allow-listed.
 
-## Security notes
+### Database
+- Database schema changes are tracked under `supabase/migrations/`.
+- Existing tables include portfolio content, bookings, customer records, audit/activity data, team roles, academy, community, payment transactions, and related platform modules.
+- Row Level Security is enabled on the current public tables. Keep it enabled and verify policies whenever schema or access behavior changes.
+- Never run destructive migrations against production without an explicit backup and review.
 
-The admin API verifies Cloudflare Access JWTs through Cloudflare's identity
-endpoint and checks the authorized owner email. Mutations are same-origin,
-validated, parameterized D1 queries; responses are non-cacheable. Public
-booking data is stored only after explicit consent. Configure a Cloudflare rate
-limit for `POST /api/bookings` before accepting public traffic at scale.
+## Deployment
 
-No site can be guaranteed unhackable. Protect Cloudflare and GitHub accounts
-with unique credentials and multi-factor authentication. `_headers` provides
-response-header policy on Cloudflare Pages; GitHub Pages ignores that file.
+The `.github/workflows/pages.yml` workflow deploys the static website when changes reach `main`, or when manually dispatched from GitHub Actions.
+
+It performs:
+1. JavaScript syntax checks.
+2. Required public-route checks.
+3. Packaging of all existing public page folders and shared assets.
+4. GitHub Pages artifact upload and deployment.
+
+Changes should be developed on a separate branch and reviewed before merging to `main`. A successful static deployment does not prove that every authenticated backend feature works; verify the relevant Supabase function, database permissions, and user journey separately.
+
+## Development and safety rules
+
+1. Preserve existing routes, working features, database tables, migrations, and Edge Functions unless a reviewed change specifically requires otherwise.
+2. Prefer additive, small changes with a clear rollback path.
+3. Inspect the current deployed function and schema before changing backend behavior.
+4. Validate all inputs server-side and enforce role checks on every protected endpoint.
+5. Do not expose personal customer data in public pages, analytics, logs, or client bundles.
+6. Do not claim a payment, email, WhatsApp message, or booking is completed unless the provider/backend confirms the relevant state.
+7. Test Arabic RTL, English LTR, mobile Android layouts, keyboard access, reduced-motion behavior, and desktop layouts.
+8. Keep public pages usable if an admin-only service is unavailable.
+
+## Current implementation roadmap
+
+See [docs/FARES-BADRI-2027-IMPLEMENTATION-PLAN.md](docs/FARES-BADRI-2027-IMPLEMENTATION-PLAN.md) for the staged 2027 plan and acceptance gates.

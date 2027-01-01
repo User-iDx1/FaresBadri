@@ -89,6 +89,8 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
     return json({people:people.count||0,bookings:bookings.count||0,pending:pending.count||0,upcoming:upcoming.count||0,activity:recent.data||[]});
   }
   if(method==="GET"&&resource==="payments"){
+    const {data:teamRole,error:roleError}=await sb.rpc("current_team_role");
+    if(roleError||!["owner","founder","admin"].includes(teamRole))fail(403,"Only owners, founders, and admins can view payment records.");
     const {data,error}=await sb.from("payment_transactions").select("id,user_id,course_id,paypal_order_id,status,jod_amount_minor,usd_amount_cents,fx_jod_per_usd,payer_email,created_at,paid_at,courses(title_ar,title_en,slug)").order("created_at",{ascending:false}).limit(500);
     if(error)throw error;
     return json(data||[]);

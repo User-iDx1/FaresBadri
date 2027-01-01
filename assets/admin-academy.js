@@ -1,6 +1,22 @@
 (()=>{"use strict";
 const $=s=>document.querySelector(s),safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 titles.academy=["الأكاديمية والكورسات","إنشاء الكورسات وإدارة المنهج والدروس"];
+
+// Mount this module only for roles allowed to see its workspace.
+function mountAcademyNavigation(){
+  const role=window.CURRENT_TEAM_ROLE||"";
+  if(!["owner","founder","admin","editor"].includes(role))return;
+  const nav=document.querySelector("#nav");
+  if(!nav||nav.querySelector('[data-page="academy"]'))return;
+  const button=document.createElement("button");
+  button.type="button";
+  button.dataset.page="academy";
+  button.innerHTML='<span class="ico">▣</span>الأكاديمية';
+  nav.append(button);
+}
+window.addEventListener("team-role-ready",mountAcademyNavigation);
+if(window.CURRENT_TEAM_ROLE)mountAcademyNavigation();
+
 const root=$("#page-academy"),dialog=document.createElement("dialog");
 const style=document.createElement("style");style.textContent=".academy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.academy-card,.academy-section{border:1px solid var(--line);border-radius:13px;background:var(--panel);padding:15px;margin:10px 0}.academy-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.academy-meta{display:flex;gap:9px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:8px 0}.academy-field{display:grid;gap:5px;margin:10px 0}.academy-field label{font-size:13px;color:var(--muted)}.academy-field input,.academy-field textarea,.academy-field select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:#090b11;color:var(--fg)}.academy-field textarea{min-height:85px}.academy-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.academy-lesson{display:flex;justify-content:space-between;gap:8px;padding:9px;border-top:1px solid var(--line)}@media(max-width:600px){.academy-form-grid{grid-template-columns:1fr}.academy-lesson{flex-direction:column}}";document.head.append(style);
 dialog.innerHTML='<div class="dialog-head"><h2 id="academy-title"></h2><button class="btn small" type="button" id="academy-close">إغلاق ✕</button></div><form id="academy-form"><div class="dialog-body" id="academy-fields"></div><div class="dialog-actions"><span class="muted" id="academy-hint"></span><button class="btn primary">حفظ</button></div></form>';document.body.append(dialog);

@@ -2,6 +2,22 @@
 "use strict";
 const root=document.querySelector("#page-payments"),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 titles.payments=["المدفوعات","سجل عمليات PayPal وحالات التحصيل وقيم التحويل."];
+
+// Mount this module only for roles allowed to see its workspace.
+function mountPaymentsNavigation(){
+  const role=window.CURRENT_TEAM_ROLE||"";
+  if(!["owner","founder","admin"].includes(role))return;
+  const nav=document.querySelector("#nav");
+  if(!nav||nav.querySelector('[data-page="payments"]'))return;
+  const button=document.createElement("button");
+  button.type="button";
+  button.dataset.page="payments";
+  button.innerHTML='<span class="ico">＄</span>المدفوعات';
+  nav.append(button);
+}
+window.addEventListener("team-role-ready",mountPaymentsNavigation);
+if(window.CURRENT_TEAM_ROLE)mountPaymentsNavigation();
+
 let rows=[];
 const label=s=>({pending:"بانتظار الدفع",created:"تم إنشاء الطلب",approved:"تمت الموافقة",paid:"مدفوع",failed:"فشل",refunded:"مسترد",cancelled:"ملغي"}[s]||s);
 async function load(){root.innerHTML='<div class="loading">جارٍ تحميل المدفوعات…</div>';try{rows=await api("payments");render();}catch(e){root.innerHTML='<article class="panel"><h2>تعذّر تحميل المدفوعات</h2><p>'+esc(e.message)+'</p></article>';}}

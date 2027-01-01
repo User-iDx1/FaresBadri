@@ -23,28 +23,50 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-      - name: Validate admin scripts
+
+      - name: Validate JavaScript
         run: |
+          node --check assets/site.js
+          node --check assets/site-insights.js
           node --check assets/admin.js
           node --check assets/admin-platform.js
           node --check assets/admin-team.js
           node --check assets/admin-academy.js
           node --check assets/admin-community.js
           node --check assets/admin-payments.js
-      - name: Prepare minimal site
+          node --check assets/academy-public.js
+          node --check assets/learn.js
+          node --check assets/rooms.js
+          node --check assets/workspace.js
+          node --input-type=module --check < assets/ai-world.js
+
+      - name: Verify public entry points
         run: |
+          set -euo pipefail
+          for page in academy admin ai-world learn rooms simulator test-simulator workspace; do
+            test -s "$page/index.html"
+          done
+          test -s index.html
+          test -s 404.html
+          test -s manifest.webmanifest
+          test -s robots.txt
+          test -s sitemap.xml
+
+      - name: Prepare complete static site
+        run: |
+          set -euo pipefail
           mkdir -p _site
-          cp index.html 404.html .nojekyll manifest.webmanifest _site/
-          cp -R admin _site/admin
-          cp -R test-simulator _site/test-simulator
-          mkdir -p _site/assets
-          cp assets/icon.svg assets/site.js assets/site-insights.js assets/admin.js assets/admin-platform.js assets/admin-team.js assets/admin-academy.js assets/admin-community.js assets/admin-payments.js _site/assets/
+          cp index.html 404.html .nojekyll manifest.webmanifest robots.txt sitemap.xml _site/
+          cp -R academy admin ai-world assets learn rooms simulator test-simulator workspace _site/
+
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+
       - name: Deploy site
         id: deployment
         uses: actions/deploy-pages@v4
