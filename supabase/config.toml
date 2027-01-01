@@ -2,3 +2,9 @@ project_id = "cctfavuavrbhgmlgtahg"
 
 [functions.site-api]
 verify_jwt = false
+
+[functions.site-control]
+verify_jwt = false
+
+[functions.paypal-checkout]
+verify_jwt = false
