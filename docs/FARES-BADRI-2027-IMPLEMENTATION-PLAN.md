@@ -169,3 +169,11 @@ Release only when the feature passes its acceptance criteria. Keep changes addit
 - Payment provider sandbox configuration and webhook behavior.
 - Supabase password breach protection setting and review of flagged function grants.
 - Whether the existing dashboard modules are fully wired to deployed endpoints with the intended Founder/Admin/Editor/Viewer restrictions.
+
+
+## Follow-up audit — 2027-01-01
+
+- Confirmed that the current `assets/admin-team.js` calls `site-control/team` for listing, inviting, updating, and removing team members, but the current `supabase/functions/site-control/index.ts` has no `team` route. The team screen therefore cannot be considered operational; implement and test the endpoint before relying on invitations or role changes.
+- Added server-side role enforcement to the existing `site-control` routes: Owner/Founder/Admin retain full control; Editor is limited to testimonial management; Viewer is limited to analytics and testimonial reads. UI hiding remains a usability measure only.
+- The team endpoint remains a release blocker. It must validate Owner/Founder authority server-side, protect the primary owner, constrain allowed roles/status transitions, and use a trusted server-side invitation mechanism. Do not simulate successful invitations or store privileged keys in browser code.
+- Production database RLS still requires a separately reviewed migration; this branch has not changed production policies or deployed Edge Functions.
