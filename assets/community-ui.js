@@ -5,7 +5,7 @@ $("#composer-form")?.addEventListener("submit",e=>e.preventDefault());
 $("#mobile-menu")?.addEventListener("click",()=>shell?.classList.toggle("menu-open"));
 $("#mobile-backdrop")?.addEventListener("click",()=>shell?.classList.remove("menu-open"));
 search?.addEventListener("input",()=>{const q=search.value.trim().toLocaleLowerCase();document.querySelectorAll("#room-list [data-room]").forEach(b=>b.hidden=!b.textContent.toLocaleLowerCase().includes(q));});
-$("#user-logout")?.addEventListener("click",async()=>{await sb.auth.signOut();location.reload();});
+$("#user-logout")?.addEventListener("click",async()=>{await client.auth.signOut();location.reload();});
 $("#logout-top")?.addEventListener("click",async()=>{await sb.auth.signOut();location.reload();});
 const client=window.supabase?.createClient("https://cctfavuavrbhgmlgtahg.supabase.co","sb_publishable_hjpAeJNedMGWkRAVQh3Ugg_Wy757Ydk",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let userId=null,channel=null,currentRoom=null;
