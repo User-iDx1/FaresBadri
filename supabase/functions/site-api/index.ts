@@ -624,7 +624,7 @@ Deno.serve(async (req: Request) => {
       if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))fail(400,"Choose a valid date.");
       const parsed=new Date(date+"T00:00:00Z");
       if(Number.isNaN(parsed.getTime())||parsed.toISOString().slice(0,10)!==date||parsed.getUTCDay()===5)fail(400,"Choose a valid date.");
-      const {data,error}=await client().from("bookings").select("booking_time").eq("booking_date",date).eq("status","confirmed");
+      const {data,error}=await client().from("bookings").select("booking_time").eq("booking_date",date).in("status",["new","confirmed"]);
       if(error)throw error;
       return json({date,bookedTimes:(data||[]).map((row:any)=>row.booking_time)});
     }
