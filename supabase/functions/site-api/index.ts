@@ -106,11 +106,11 @@ async function syncGoogleBooking(bookingId:string) {
   if(booking.status!=="confirmed")return;
   const token=await googleToken();
   const start=new Date(booking.booking_date+"T"+booking.booking_time+":00+03:00"),end=new Date(start.getTime()+60*60*1000);
-  const eventBody:any={summary:"Appointment with Fares Badri",description:"Topics: "+JSON.stringify(booking.topics_json||[])+"\\n"+(booking.details||""),start:{dateTime:start.toISOString(),timeZone:"Asia/Amman"},end:{dateTime:end.toISOString(),timeZone:"Asia/Amman"},conferenceData:{createRequest:{requestId:crypto.randomUUID(),conferenceSolutionKey:{type:"hangoutsMeet"}}}};
+  const eventBody:any={summary:"Appointment with Fares Badri",description:"Topics: "+JSON.stringify(booking.topics_json||[])+"\\n"+(booking.details||""),start:{dateTime:start.toISOString(),timeZone:"Asia/Amman"},end:{dateTime:end.toISOString(),timeZone:"Asia/Amman"}};\n  if(booking.meeting_method==="Google Meet")eventBody.conferenceData={createRequest:{requestId:crypto.randomUUID(),conferenceSolutionKey:{type:"hangoutsMeet"}}};\n  else if(booking.meeting_url)eventBody.location=booking.meeting_url;
   const contact=String(booking.people?.contact||"").trim();if(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contact))eventBody.attendees=[{email:contact}];
   const response=await fetch("https://www.googleapis.com/calendar/v3/calendars/primary/events?conferenceDataVersion=1&sendUpdates=all",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(eventBody)});
   const event=await response.json();if(!response.ok)throw new Error("Google Calendar event failed: "+JSON.stringify(event));
-  const meet=event.hangoutLink||event.conferenceData?.entryPoints?.find((x:any)=>x.entryPointType==="video")?.uri||"";
+  const meet=booking.meeting_method==="Google Meet"?(event.hangoutLink||event.conferenceData?.entryPoints?.find((x:any)=>x.entryPointType==="video")?.uri||""):String(booking.meeting_url||"");
   const {error:updateError}=await serviceDb.from("bookings").update({google_event_id:event.id||"",meeting_url:meet,calendar_sync_status:"synced",calendar_sync_error:""}).eq("id",bookingId);if(updateError)throw updateError;
   if(contact.includes("@")){
     const raw="To: "+contact+"\\r\\nSubject: Appointment confirmed with Fares Badri\\r\\nContent-Type: text/plain; charset=UTF-8\\r\\n\\r\\nYour appointment is confirmed.\\nDate: "+booking.booking_date+"\\nTime: "+booking.booking_time+" (Amman)\\nGoogle Meet: "+meet;
