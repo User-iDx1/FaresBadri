@@ -8,6 +8,7 @@ A bilingual Arabic/English portfolio and personal-business platform for Fares Ba
 - Admin dashboard: https://user-idx1.github.io/FaresBadri/admin/
 - Academy: https://user-idx1.github.io/FaresBadri/academy/
 - Learning area: https://user-idx1.github.io/FaresBadri/learn/
+- Community: https://user-idx1.github.io/FaresBadri/community/
 - Community rooms: https://user-idx1.github.io/FaresBadri/rooms/
 
 ## Architecture
