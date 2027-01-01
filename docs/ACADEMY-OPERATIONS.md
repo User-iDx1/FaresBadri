@@ -9,7 +9,7 @@
 - Quizzes are stored in each lesson's JSON content and the student player selects a random set of up to five questions on each first open.
 
 ## Protected video uploads
-Use the Academy admin lesson editor and choose a video file. The upload goes to the private Supabase Storage bucket `academy-videos`. The lesson stores only its private object path. A student must have an active enrolment/entitlement (or the lesson must be marked as a free preview) before the API issues a five-minute signed playback URL.
+Use the Academy admin lesson editor and choose a video file. The upload goes to the private Supabase Storage bucket `academy-videos`. The lesson stores only its private object path. A student must have an active enrolment/entitlement (or the lesson must be marked as a free preview) before the API issues a four-hour signed playback URL.
 
 This is access-controlled private storage, not DRM. A signed URL can be copied while valid, and no browser player can completely prevent screen recording. For stronger DRM and adaptive streaming, a dedicated video platform such as Mux with DRM would be a separate integration.
 
