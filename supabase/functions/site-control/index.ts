@@ -52,7 +52,7 @@ async function route(req:Request,parts:string[]){
   }
   if(method==="POST"&&!id){
    const b=await body(req),email=text(b.email,254,true).toLowerCase(),requested=text(b.role,20,true);
-   if(!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email))bad(400,"Enter a valid email address.");
+   if(!/^[^@\s]+@[^@\s]+\\.[^@\s]+$/.test(email))bad(400,"Enter a valid email address.");
    if(protectedEmail(email))bad(409,"The primary owner cannot be invited again.");
    const allowed=isOwner?["founder","admin","editor","viewer"]:["admin","editor","viewer"];
    if(!allowed.includes(requested))bad(403,"You cannot assign this role.");
@@ -70,7 +70,7 @@ async function route(req:Request,parts:string[]){
   }
   if(id&&(method==="PATCH"||method==="DELETE")){
    let email:string;try{email=decodeURIComponent(id).trim().toLowerCase();}catch{bad(400,"Invalid member email.");}
-   if(!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email))bad(400,"Invalid member email.");
+   if(!/^[^@\s]+@[^@\s]+\\.[^@\s]+$/.test(email))bad(400,"Invalid member email.");
    if(protectedEmail(email))bad(403,"The primary owner cannot be changed or removed.");
    const {data:target,error:targetError}=await privileged.from("team_members").select("email,role,status").eq("email",email).maybeSingle();
    if(targetError)throw targetError;if(!target)bad(404,"Team member not found.");
