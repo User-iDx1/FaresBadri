@@ -177,3 +177,12 @@ Release only when the feature passes its acceptance criteria. Keep changes addit
 - Added server-side role enforcement to the existing `site-control` routes: Owner/Founder/Admin retain full control; Editor is limited to testimonial management; Viewer is limited to analytics and testimonial reads. UI hiding remains a usability measure only.
 - The team endpoint remains a release blocker. It must validate Owner/Founder authority server-side, protect the primary owner, constrain allowed roles/status transitions, and use a trusted server-side invitation mechanism. Do not simulate successful invitations or store privileged keys in browser code.
 - Production database RLS still requires a separately reviewed migration; this branch has not changed production policies or deployed Edge Functions.
+
+
+## Team management implementation — 2027-01-01
+
+- Implemented the missing `site-control/team` endpoint on the working branch using a server-side Supabase Auth admin client and the existing `team_members` table.
+- Team list, invitation, role/status update, and removal operations are restricted to Owner/Founder; Founder cannot assign or modify Founder/Owner roles. The primary owner is protected from update/removal, and a user cannot remove their own membership.
+- Invitations use Supabase Auth `inviteUserByEmail` with a redirect to the existing GitHub Pages admin route. The existing admin bootstrap calls `accept_team_invitation` after sign-in, which activates a pending membership.
+- The endpoint requires the Edge Function server environment to provide `SUPABASE_SERVICE_ROLE_KEY`. The secret is only read server-side and must never be placed in browser assets. If the key is unavailable, the endpoint fails closed with HTTP 503.
+- This is code-only work on the draft branch. It has not been deployed to Supabase, and invitation delivery, redirect allow-list configuration, and end-to-end role tests remain pending. The existing production RLS policy gap for payment records also remains a separate release blocker.
