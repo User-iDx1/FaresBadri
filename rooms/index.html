@@ -58,11 +58,11 @@
     <header class="chat-topbar">
       <button class="mobile-menu" id="mobile-menu" aria-label="فتح قائمة الغرف">☰</button>
       <div class="channel-title"><span class="hash-mark">#</span><div><h1 id="room-heading">اختر مساحة</h1><small id="room-description">مساحة المجتمع الخاصة بك</small></div></div>
-      <div class="chat-tools"><span class="online-indicator"></span><span id="room-kind">COMMUNITY</span><button id="refresh-room" title="تحديث المحادثة" aria-label="تحديث المحادثة">↻</button><button id="logout-top" title="تسجيل الخروج" aria-label="تسجيل الخروج">⇥</button></div>
+      <div class="chat-tools"><button id="open-dms" type="button" title="الرسائل الخاصة">✉</button><button id="open-members" type="button" title="الأعضاء">♙</button><button id="open-notifications" type="button" title="الإشعارات">♢</button><span class="online-indicator"></span><span id="room-kind">COMMUNITY</span><button id="refresh-room" title="تحديث المحادثة" aria-label="تحديث المحادثة">↻</button><button id="logout-top" title="تسجيل الخروج" aria-label="تسجيل الخروج">⇥</button></div>
     </header>
     <section class="chat-feed" id="messages" aria-live="polite"><div class="welcome-state"><div class="welcome-symbol">#</div><h2>أهلاً بك في مجتمع Fares Badri</h2><p>اختر مساحة من القائمة وابدأ المشاركة.</p></div></section>
     <form class="message-composer" id="composer-form">
-      <button type="button" class="composer-plus" id="composer-plus" title="إضافة مرفق" aria-label="إضافة مرفق" disabled>＋</button>
+      <button type="button" class="composer-plus" id="composer-plus" title="إضافة مرفق" aria-label="إضافة مرفق">＋</button><input type="file" id="community-file" hidden accept="image/*,.pdf,.txt,.zip">
       <input id="message" maxlength="4000" autocomplete="off" placeholder="اكتب رسالة…" disabled aria-label="اكتب رسالة">
       <span class="composer-hint">Enter للإرسال</span>
       <button class="send-button" id="send" type="submit" disabled aria-label="إرسال الرسالة">➤</button>
@@ -75,9 +75,11 @@
     <div class="member-section"><div class="member-section-title">حول المساحة</div><p>تُعرض الغرف والرسائل وفق عضويتك وصلاحيات حسابك.</p><div class="member-security">◈ الوصول محمي بعضوية المساحة</div></div>
     <a class="sidebar-link" href="/FaresBadri/academy/">▤ <span>استكشف الأكاديمية</span> ↗</a>
     <a class="sidebar-link" href="/FaresBadri/learn/">⌂ <span>مساحة الطالب</span> ↗</a>
+    <section class="community-tools-panel hidden" id="community-tools-panel" aria-live="polite"><header><strong id="feature-panel-title">المجتمع</strong><button id="close-feature-panel" type="button" aria-label="إغلاق">×</button></header><div id="feature-panel-content"></div></section>
   </aside>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/FaresBadri/assets/rooms.js"></script>
 <script src="/FaresBadri/assets/community-ui.js"></script>
+<script src="/FaresBadri/assets/community-features.js"></script>
 </body></html>
