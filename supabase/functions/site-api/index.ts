@@ -12,7 +12,7 @@ const cors = {
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }
 });
-const fail = (status: number, message: string): never => { throw Object.assign(new Error(message), { status }); };
+function fail(status: number, message: string): never { throw Object.assign(new Error(message), { status }); }
 const validTopics = ["Website development","Online store","Web application","Mobile application","AI integration","Game development","Video editing","Content creation","UI/UX design","Brand identity","Digital consulting","Technical support","Partnership","Other"];
 const validTimes = ["10:00","12:00","14:00","16:00","18:00","20:00"];
 const clean = (v: unknown, max: number, required = false) => {
