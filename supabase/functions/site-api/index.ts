@@ -135,7 +135,8 @@ async function googleCalendarCallback(req:Request,url:URL) {
   await serviceDb.from("google_calendar_oauth_states").delete().eq("state",state);
   return new Response("<!doctype html><meta charset=utf-8><title>Google connected</title><body style='font:16px system-ui;background:#111;color:white;padding:40px'><h2>Google Calendar connected</h2><p>You can close this tab and return to your admin dashboard.</p></body>",{headers:{"Content-Type":"text/html; charset=utf-8"}});
 }
-\nasync function adminApi(req: Request, sb: any, email: string, parts: string[]) {
+
+async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
   const method = req.method, resource = parts[0], itemId = parts[1];
   if(method==="GET"&&resource==="google-calendar"&&parts[1]==="status"){const connection=await googleConnection();return json({connected:Boolean(connection?.refresh_token),email:connection?.google_email||""});}
   if(method==="POST"&&resource==="google-calendar"&&parts[1]==="connect"){
