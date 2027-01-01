@@ -455,8 +455,8 @@ async function studentApi(req:Request,sb:any,user:any,parts:string[]) {
     }
     const path=lesson.content?.video_path;
     if(typeof path!=="string"||!path.startsWith("academy/")||path.includes(".."))fail(404,"Protected video not found.");
-    const {data,error}=await serviceDb.storage.from("academy-videos").createSignedUrl(path,300);
-    if(error)throw error;return json({url:data.signedUrl,expires_in:300});
+    const {data,error}=await serviceDb.storage.from("academy-videos").createSignedUrl(path,14400);
+    if(error)throw error;return json({url:data.signedUrl,expires_in:14400});
   }
   if(resource==="reviews"&&req.method==="POST"){
     const b=await parseBody(req),name=clean(b.display_name,80,true),role=clean(b.role_label??"",100);
