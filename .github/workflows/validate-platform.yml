@@ -13,14 +13,18 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check assets/site.js
-          node --check assets/admin.js
-          node --check assets/admin-team.js
-          node --check assets/admin-platform.js
-          node --check assets/admin-academy.js
-          node --check assets/academy-public.js
           node --check assets/site-insights.js
-          node --input-type=module --check < assets/ai-world.js
+          node --check assets/admin.js
+          node --check assets/admin-platform.js
+          node --check assets/admin-team.js
+          node --check assets/admin-academy.js
+          node --check assets/admin-community.js
+          node --check assets/admin-payments.js
+          node --check assets/academy-public.js
+          node --check assets/learn.js
           node --check assets/rooms.js
+          node --check assets/workspace.js
+          node --input-type=module --check < assets/ai-world.js
       - name: Check required platform files
         run: |
           test -s supabase/functions/site-control/index.ts
@@ -29,9 +33,9 @@ jobs:
           grep -q "site-control.js" index.html || grep -q "site-insights.js" index.html
           grep -q "admin-platform.js" admin/index.html
           grep -q "admin-academy.js" admin/index.html
-          test -s academy/index.html
-          test -s ai-world/index.html
-          test -s rooms/index.html
+          for page in academy admin ai-world learn rooms simulator test-simulator workspace; do
+            test -s "$page/index.html"
+          done
           test -s supabase/migrations/20261231123000_create_client_student_rooms.sql
           grep -q "portal_room_messages" supabase/migrations/20261231123000_create_client_student_rooms.sql
           grep -q 'current_team_role' assets/ai-world.js
