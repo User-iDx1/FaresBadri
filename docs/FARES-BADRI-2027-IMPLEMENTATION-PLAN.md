@@ -186,3 +186,5 @@ Release only when the feature passes its acceptance criteria. Keep changes addit
 - Invitations use Supabase Auth `inviteUserByEmail` with a redirect to the existing GitHub Pages admin route. The existing admin bootstrap calls `accept_team_invitation` after sign-in, which activates a pending membership.
 - The endpoint requires the Edge Function server environment to provide `SUPABASE_SERVICE_ROLE_KEY`. The secret is only read server-side and must never be placed in browser assets. If the key is unavailable, the endpoint fails closed with HTTP 503.
 - This is code-only work on the draft branch. It has not been deployed to Supabase, and invitation delivery, redirect allow-list configuration, and end-to-end role tests remain pending. The existing production RLS policy gap for payment records also remains a separate release blocker.
+
+- Verification completed: GitHub Actions run `53130218980` passed JavaScript syntax checks, `deno check` for `supabase/functions/site-control/index.ts`, and required platform-file checks. This validates static code only; it does not verify live invitation email delivery or deployed runtime behavior.
