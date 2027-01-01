@@ -13,7 +13,22 @@
     @media(max-width:1000px){.shell{grid-template-columns:205px minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.side-bottom{position:static;margin-top:24px}}
     @media(max-width:700px){.shell{display:block}aside{position:fixed;z-index:8;inset:0 auto 0 0;width:min(290px,86vw);height:100dvh;transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 50px #0009}html[dir=rtl] aside{inset-inline-start:0;transform:translateX(105%)}aside.open,html[dir=rtl] aside.open{transform:translateX(0)}.main{padding:15px 13px 36px}.mobile-menu{display:inline-flex}.top{align-items:flex-start}.top-actions .badge{display:none}.stats{gap:8px}.stat{padding:13px}.stat-value{font-size:25px}.field-grid{grid-template-columns:1fr}.cal-cell{min-height:67px;padding:4px}.cal-event{font-size:9px}.event{grid-template-columns:53px 1fr}.event>.pill{grid-column:2}.notification{grid-template-columns:1fr}.calendar-grid{gap:3px}th,td{padding:9px 7px}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
-  </style>
+  
+/* Premium monochrome admin workspace */
+:root{--accent:#d9dde0;--cyan:#aeb8bf;--line:#30363b;--panel:#111517;--panel2:#191e21;--bg:#07090a}
+body{background:radial-gradient(ellipse at 85% -5%,#cbd2d612,transparent 38%),linear-gradient(145deg,#07090a,#0d1113 55%,#08090a)}
+aside{background:#090d0ff2;border-color:#ffffff20;backdrop-filter:blur(18px)}
+.nav button{border-radius:11px;transition:.2s}
+.nav button:hover,.nav button.active{background:#cbd2d612;border-color:#cbd2d633;color:#fff}
+.nav .ico{color:#c5cdd2}
+.panel,.card,.stat,.box{border-color:#ffffff22;background:linear-gradient(145deg,#171c1f,#0d1113);box-shadow:0 15px 45px #0003}
+button,.btn{border-radius:11px;transition:transform .18s,border-color .18s}
+button:hover,.btn:hover{border-color:#cbd2d6}
+button.primary,.btn.primary{background:linear-gradient(115deg,#e7eaec,#89959d);color:#080a0b;border-color:transparent;font-weight:800}
+input,textarea,select{border-color:#ffffff25;background:#0b0f11;border-radius:11px}
+table{border-color:#ffffff20}
+
+</style>
 </head>
 <body>
   <div id="loading" class="loading">جارٍ التحقق من صلاحية الدخول وتحميل بيانات اللوحة…</div>
