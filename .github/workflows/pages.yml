@@ -38,6 +38,7 @@ jobs:
           mkdir -p _site
           cp index.html 404.html .nojekyll manifest.webmanifest _site/
           cp -R admin _site/admin
+          cp -R test-simulator _site/test-simulator
           mkdir -p _site/assets
           cp assets/icon.svg assets/site.js assets/site-insights.js assets/admin.js assets/admin-platform.js assets/admin-team.js assets/admin-academy.js assets/admin-community.js assets/admin-payments.js _site/assets/
       - name: Upload site artifact
