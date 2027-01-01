@@ -237,6 +237,52 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
       await activity(sb,email,"deleted",isService?"service":"project",itemId,"Deleted catalog item");return json({ok:true});
     }
   }
+  if(resource==="academy-media-upload"&&method==="POST"){
+    const b=await parseBody(req),bucket=clean(b.bucket,40,true);
+    if(!["academy-videos","site-media"].includes(bucket))fail(400,"Unsupported media bucket.");
+    await requireAcademyPermission(sb,bucket==="academy-videos"?"lessons.edit":"courses.edit");
+    const mime=clean(b.content_type,100,true),name=clean(b.file_name,180,true);
+    const allowed=bucket==="academy-videos"?["video/mp4","video/webm","video/quicktime","video/x-m4v"]:["image/jpeg","image/png","image/webp","image/avif"];
+    if(!allowed.includes(mime))fail(415,"Unsupported media type.");
+    const ext=(name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,8);
+    const path="academy/"+crypto.randomUUID()+"."+ext;
+    const {data,error}=await serviceDb.storage.from(bucket).createSignedUploadUrl(path);
+    if(error)throw error;
+    const publicUrl=bucket==="site-media"?serviceDb.storage.from(bucket).getPublicUrl(path).data.publicUrl:null;
+    return json({path:data.path||path,token:data.token,public_url:publicUrl},201);
+  }
+  if(resource==="ai-improve"&&method==="POST"){
+    await requireAcademyPermission(sb,"lessons.edit");
+    const b=await parseBody(req),source=clean(b.text,6000,true),language=b.language==="en"?"English":"Arabic";
+    const key=Deno.env.get("OPENAI_API_KEY");
+    if(!key)fail(503,"AI text improvement is not configured yet. Add OPENAI_API_KEY to the site-api Edge Function secrets.");
+    const model=Deno.env.get("OPENAI_MODEL")||"gpt-4.1-mini";
+    const response=await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({model,temperature:0.4,messages:[{role:"system",content:"You are a professional bilingual course editor. Improve clarity, structure, grammar and readability while preserving the author's meaning and factual claims. Return only the improved text in the requested language. Do not add unsupported facts."},{role:"user",content:"Improve this course lesson text in "+language+":\n\n"+source}]})});
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok)fail(502,"AI provider request failed: "+String(result.error?.message||response.status));
+    const improved=result.choices?.[0]?.message?.content;
+    if(typeof improved!=="string"||!improved.trim())fail(502,"AI returned an empty result.");
+    await activity(sb,email,"improved","academy_text","", "Improved lesson text with AI");
+    return json({text:improved.trim(),model});
+  }
+  if(resource==="reviews"){
+    const {data:role,error:roleError}=await sb.rpc("current_team_role");
+    if(roleError)throw roleError;
+    if(!["owner","founder","admin"].includes(role))fail(403,"Review moderation requires admin access.");
+    if(method==="GET"){
+      const {data,error}=await sb.from("site_reviews").select("*").order("created_at",{ascending:false}).limit(500);
+      if(error)throw error;return json(data||[]);
+    }
+    if(itemId&&method==="PATCH"){
+      const b=await parseBody(req);if(!["pending","approved","rejected"].includes(b.status))fail(400,"Invalid review status.");
+      const {error}=await sb.from("site_reviews").update({status:b.status,updated_at:new Date().toISOString()}).eq("id",itemId);
+      if(error)throw error;await activity(sb,email,"moderated","site_review",itemId,"Changed review status to "+b.status);return json({ok:true});
+    }
+    if(itemId&&method==="DELETE"){
+      const {error}=await sb.from("site_reviews").delete().eq("id",itemId);
+      if(error)throw error;await activity(sb,email,"deleted","site_review",itemId,"Deleted review");return json({ok:true});
+    }
+  }
   if (resource === "academy" && method === "GET" && !itemId) {
     const {data,error}=await sb.from("courses").select("*").order("updated_at",{ascending:false}).limit(500);
     if(error)throw error;
@@ -391,6 +437,35 @@ async function signedInClient(req: Request) {
 }
 async function studentApi(req:Request,sb:any,user:any,parts:string[]) {
   const [resource,itemId]=parts;
+  if(resource==="video-url"&&req.method==="POST"){
+    const b=await parseBody(req),lessonId=clean(b.lesson_id,64,true);
+    const {data:lesson,error:le}=await sb.from("course_lessons").select("id,section_id,content,is_preview,status").eq("id",lessonId).maybeSingle();
+    if(le)throw le;if(!lesson||lesson.status!=="published")fail(404,"Lesson not found.");
+    const {data:section,error:se}=await sb.from("course_sections").select("course_id").eq("id",lesson.section_id).single();
+    if(se)throw se;
+    const {data:course,error:ce}=await sb.from("courses").select("id,status").eq("id",section.course_id).single();
+    if(ce)throw ce;if(course.status!=="published")fail(404,"Course not found.");
+    if(!lesson.is_preview){
+      const [enrollment,entitlement]=await Promise.all([
+        sb.from("course_enrollments").select("id").eq("user_id",user.id).eq("course_id",course.id).in("status",["active","completed"]).maybeSingle(),
+        sb.from("course_entitlements").select("id").eq("user_id",user.id).eq("course_id",course.id).eq("active",true).lte("starts_at",new Date().toISOString()).or("expires_at.is.null,expires_at.gt."+new Date().toISOString()).maybeSingle()
+      ]);
+      if(enrollment.error)throw enrollment.error;if(entitlement.error)throw entitlement.error;
+      if(!enrollment.data&&!entitlement.data)fail(403,"Course access required.");
+    }
+    const path=lesson.content?.video_path;
+    if(typeof path!=="string"||!path.startsWith("academy/")||path.includes(".."))fail(404,"Protected video not found.");
+    const {data,error}=await serviceDb.storage.from("academy-videos").createSignedUrl(path,300);
+    if(error)throw error;return json({url:data.signedUrl,expires_in:300});
+  }
+  if(resource==="reviews"&&req.method==="POST"){
+    const b=await parseBody(req),name=clean(b.display_name,80,true),role=clean(b.role_label??"",100);
+    const ar=clean(b.review_ar??"",1500),en=clean(b.review_en??"",1500),rating=Number(b.rating||5);
+    if(!ar&&!en)fail(400,"Write a review first.");if(!Number.isInteger(rating)||rating<1||rating>5)fail(400,"Invalid rating.");
+    const {data,error}=await sb.from("site_reviews").insert({user_id:user.id,display_name:name,role_label:role,review_ar:ar,review_en:en,rating,status:"pending"}).select("id").single();
+    if(error){if(error.code==="23505")fail(409,"You already submitted a review.");throw error;}
+    return json({id:data.id,status:"pending"},201);
+  }
   if(resource==="overview"&&req.method==="GET"){
     const [enrollments,entitlements,progress]=await Promise.all([
       sb.from("course_enrollments").select("id,course_id,status,enrolled_at,completed_at").eq("user_id",user.id),
@@ -531,6 +606,10 @@ Deno.serve(async (req: Request) => {
   if(origin && origin!==ALLOWED_ORIGIN && !origin.startsWith("http://localhost:"))return json({error:"Origin not allowed."},403);
   try {
     const path=new URL(req.url).pathname.replace(/^\/functions\/v1\/site-api\/?/,"").split("/").filter(Boolean).map(decodeURIComponent);
+    if(path[0]==="public"&&path[1]==="reviews"&&req.method==="GET"){
+      const {data,error}=await client().from("site_reviews").select("id,display_name,role_label,review_ar,review_en,rating,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(50);
+      if(error)throw error;return json(data||[]);
+    }
     if(path[0]==="public"&&path[1]==="articles"&&req.method==="GET"){
       const {data,error}=await client().from("articles").select("id,slug,title_ar,title_en,excerpt_ar,excerpt_en,body_ar,body_en,published_at").eq("status","published").order("published_at",{ascending:false}).limit(100);
       if(error)throw error;
