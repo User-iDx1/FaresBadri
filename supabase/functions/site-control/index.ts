@@ -35,6 +35,61 @@ async function route(req:Request,parts:string[]){
  const editorAllowed=role==="editor"&&resource==="testimonials"&&["GET","POST","PATCH","DELETE"].includes(method);
  const viewerAllowed=role==="viewer"&&((resource==="analytics"&&method==="GET")||(resource==="testimonials"&&method==="GET"));
  if(!elevated&&!editorAllowed&&!viewerAllowed)bad(403,"Your team role does not permit this action.");
+ if(resource==="team"){
+  if(!["owner","founder"].includes(role))bad(403,"Only the owner or founder can manage team members.");
+  const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if(!serviceKey)bad(503,"Team management is not configured: service role key is unavailable.");
+  const privileged=createClient(SUPABASE_URL,serviceKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  const actorEmail=String((await sb.auth.getUser()).data.user?.email||"").toLowerCase();
+  const isOwner=role==="owner";
+  const protectedEmail=(email:string)=>email==="fares2k000@gmail.com";
+  if(method==="GET"&& !id){
+   const {data,error}=await privileged.from("team_members").select("email,role,status,invited_by,invited_at,accepted_at,created_at,updated_at").order("created_at",{ascending:true});
+   if(error)throw error;
+   const rows=(data||[]).map((x:any)=>({...x,email:String(x.email).toLowerCase()}));
+   if(!rows.some((x:any)=>x.email==="fares2k000@gmail.com"))rows.unshift({email:"fares2k000@gmail.com",role:"owner",status:"active",invited_at:null,accepted_at:null});
+   return reply(rows);
+  }
+  if(method==="POST"&&!id){
+   const b=await body(req),email=text(b.email,254,true).toLowerCase(),requested=text(b.role,20,true);
+   if(!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email))bad(400,"Enter a valid email address.");
+   if(protectedEmail(email))bad(409,"The primary owner cannot be invited again.");
+   const allowed=isOwner?["founder","admin","editor","viewer"]:["admin","editor","viewer"];
+   if(!allowed.includes(requested))bad(403,"You cannot assign this role.");
+   const {data:existing,error:lookupError}=await privileged.from("team_members").select("email,role,status").eq("email",email).maybeSingle();
+   if(lookupError)throw lookupError;
+   if(existing&&existing.status==="active")bad(409,"This person is already an active team member.");
+   const {error:saveError}=await privileged.from("team_members").upsert({email,role:requested,status:"pending",invited_by:actorEmail,invited_at:new Date().toISOString(),accepted_at:null,updated_at:new Date().toISOString()},{onConflict:"email"});
+   if(saveError)throw saveError;
+   const {data:invite,error:inviteError}=await privileged.auth.admin.inviteUserByEmail(email,{redirectTo:"https://user-idx1.github.io/FaresBadri/admin/"});
+   if(inviteError){
+    await privileged.from("team_members").update({status:"suspended",updated_at:new Date().toISOString()}).eq("email",email).eq("status","pending");
+    return reply({ok:false,email,email_sent:false,error:"Invitation email could not be sent. Check Supabase Auth email settings and try again."},502);
+   }
+   return reply({ok:true,email,email_sent:true,email_type:"invite",user_id:invite.user?.id||null},201);
+  }
+  if(id&&(method==="PATCH"||method==="DELETE")){
+   let email:string;try{email=decodeURIComponent(id).trim().toLowerCase();}catch{bad(400,"Invalid member email.");}
+   if(!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email))bad(400,"Invalid member email.");
+   if(protectedEmail(email))bad(403,"The primary owner cannot be changed or removed.");
+   const {data:target,error:targetError}=await privileged.from("team_members").select("email,role,status").eq("email",email).maybeSingle();
+   if(targetError)throw targetError;if(!target)bad(404,"Team member not found.");
+   if(target.role==="owner")bad(403,"Owner accounts cannot be changed or removed.");
+   if(!isOwner&&target.role==="founder")bad(403,"A founder cannot change or remove another founder.");
+   if(method==="PATCH"){
+    const b=await body(req),nextRole=b.role===undefined?target.role:text(b.role,20,true),nextStatus=b.status===undefined?target.status:text(b.status,20,true);
+    const allowed=isOwner?["founder","admin","editor","viewer"]:["admin","editor","viewer"];
+    if(!allowed.includes(nextRole)||!["pending","active","suspended"].includes(nextStatus))bad(400,"Invalid role or status.");
+    if(!isOwner&&target.role==="founder")bad(403,"A founder cannot change another founder.");
+    const {error}=await privileged.from("team_members").update({role:nextRole,status:nextStatus,updated_at:new Date().toISOString()}).eq("email",email);
+    if(error)throw error;return reply({ok:true,email,role:nextRole,status:nextStatus});
+   }
+   if(email===actorEmail)bad(409,"You cannot remove your own account.");
+   const {error}=await privileged.from("team_members").delete().eq("email",email);
+   if(error)throw error;return reply({ok:true,email});
+  }
+  bad(405,"Unsupported team operation.");
+ }
  if(resource==="analytics"&&method==="GET"){
   const since=new Date(Date.now()-30*86400000).toISOString();
   const {data,error}=await sb.from("site_events").select("event_type,page_path,session_id,created_at").gte("created_at",since).order("created_at",{ascending:false}).limit(10000);
