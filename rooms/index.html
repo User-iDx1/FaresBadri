@@ -17,7 +17,14 @@
     <p>مساحة واحدة للتعلّم، النقاش، ومتابعة مشاريعك مع المجتمع.</p>
     <button class="auth-provider" id="google"><span class="provider-icon">G</span> المتابعة باستخدام Google</button>
     <button class="auth-provider secondary" id="github"><span class="provider-icon">⌘</span> تسجيل الدخول عبر GitHub</button>
-    <p id="authmsg" class="auth-message" role="status"></p>
+    <div class="auth-divider"><span>أو استخدم بريدك الإلكتروني</span></div>
+    <form id="email-auth" class="email-auth" novalidate>
+      <label for="auth-email">البريد الإلكتروني</label><input id="auth-email" type="email" autocomplete="email" inputmode="email" required maxlength="254" placeholder="name@example.com">
+      <label for="auth-password">كلمة المرور</label><input id="auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="8 أحرف على الأقل">
+      <div class="auth-form-actions"><button class="auth-provider" id="email-login" type="submit">تسجيل الدخول</button><button class="auth-provider secondary" id="email-signup" type="button">إنشاء حساب</button></div>
+      <button class="auth-forgot" id="forgot-password" type="button">نسيت كلمة المرور؟</button>
+    </form>
+    <p id="authmsg" class="auth-message" role="status" aria-live="polite"></p>
     <a class="back-link" href="/FaresBadri/">العودة إلى الموقع الرئيسي</a>
   </div>
 </section>
