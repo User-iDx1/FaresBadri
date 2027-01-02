@@ -4,6 +4,7 @@ const sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRef
 const PAYPAL_URL=URL+"/functions/v1/paypal-checkout";const FX_JOD_PER_USD=0.709;
 const $=s=>document.querySelector(s),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let session=null,me=null,overview=null,community=null,catalog=[],activeCourse=null,activeLesson=null,lang="en",liveChannel=null,profile=null,members=[],activeDm=null,liveSessions=[],quizState={};
+let protectedVideoRefresh=null;
 const t=(ar,en)=>lang==="ar"?ar:en;
 async function api(path,opts={}){const token=session?.access_token;if(!token)throw Error(t("Please sign in first.","Please sign in first."));const r=await fetch(URL+"/functions/v1/site-api/"+path,{method:opts.method||"GET",headers:{"apikey":KEY,"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:opts.body?JSON.stringify(opts.body):undefined});let data={};try{data=await r.json();}catch{}if(!r.ok)throw Error(data.error||"HTTP "+r.status);return data;}
 function message(id,s){$(id).textContent=s;}
@@ -21,7 +22,23 @@ function openCourse(id){activeCourse=overview.courses.find(c=>c.id===id);activeL
 function renderCourse(){if(!activeCourse)return;const root=$("#course-detail"),lessons=(activeCourse.sections||[]).flatMap(s=>s.lessons||[]);root.innerHTML='<section class="panel"><div class="row"><button class="btn" id="back-courses">← '+t("All my courses","My courses")+'</button><span class="pill">'+esc(activeCourse.slug)+'</span></div><h2>'+esc(lang==="ar"?activeCourse.title_ar:activeCourse.title_en)+'</h2><p class="muted">'+esc(lang==="ar"?activeCourse.description_ar:activeCourse.description_en)+'</p><h3>'+t("Course curriculum","Course curriculum")+'</h3>'+((activeCourse.sections||[]).map((s,i)=>'<h4>'+esc((i+1)+". "+(lang==="ar"?s.title_ar:s.title_en))+'</h4>'+((s.lessons||[]).map((l,j)=>{const p=(overview.progress||[]).find(x=>x.lesson_id===l.id);return '<button class="lesson '+(activeLesson?.id===l.id?"active":"")+'" data-lesson="'+esc(l.id)+'">'+(p?.completed?"✓ ":"")+(j+1)+". "+esc(lang==="ar"?l.title_ar:l.title_en)+' · '+Math.ceil((l.duration_seconds||0)/60)+' '+t("د","m")+'</button>';}).join("")||'<p class="muted">—</p>')).join("")||'<p class="muted">'+t("No published lessons yet.","No published lessons yet.")+'</p>')+'</section><section class="panel" id="lesson-view">'+(activeLesson?lessonHtml(activeLesson):'<p class="muted">'+t("Choose a lesson from the curriculum to begin.","Choose a lesson to begin.")+'</p>')+'</section>';
 $("#back-courses").onclick=()=>{activeCourse=null;root.innerHTML="";};root.querySelectorAll("[data-lesson]").forEach(b=>b.onclick=()=>{activeLesson=lessons.find(l=>l.id===b.dataset.lesson);renderCourse();});const done=$("#lesson-done");if(done)done.onclick=()=>saveProgress(activeLesson,true);const save=$("#lesson-save");if(save)save.onclick=()=>saveProgress(activeLesson,false);
 const quiz=$("#quiz-submit");if(quiz)quiz.onclick=()=>{const questions=quizState[activeLesson.id]||[];let score=0,answered=0;questions.forEach((q,i)=>{const pick=$('input[name="quiz-'+i+'"]:checked');if(pick){answered++;if(q.options[Number(pick.value)]?.correct)score++;}});const out=$("#quiz-result");out.textContent=t("Your score: ","Your score: ")+score+"/"+questions.length+" · "+answered+" "+t("Answer","answered");out.classList.remove("hidden");};
-if(activeLesson?.content?.video_path){const lessonId=activeLesson.id;api("student/video-url",{method:"POST",body:{lesson_id:lessonId}}).then(d=>{const player=$("#protected-video");if(player&&activeLesson?.id===lessonId){player.src=d.url;player.load();}}).catch(e=>{const note=$("#video-status");if(note)note.textContent=e.message;});}
+if(activeLesson?.content?.video_path){
+ const lessonId=activeLesson.id;
+ if(protectedVideoRefresh)clearTimeout(protectedVideoRefresh);
+ const renew=async()=>{
+  try{
+   const d=await api("student/video-url",{method:"POST",body:{lesson_id:lessonId}});
+   const player=$("#protected-video");
+   if(!player||activeLesson?.id!==lessonId)return;
+   const position=player.currentTime||0,wasPlaying=!player.paused&&!player.ended;
+   player.addEventListener("loadedmetadata",()=>{try{if(position>0)player.currentTime=position;if(wasPlaying)player.play().catch(()=>{});}catch{}},{once:true});
+   player.src=d.url;player.load();
+   const note=$("#video-status");if(note)note.textContent="Protected video link refreshed automatically.";
+   protectedVideoRefresh=setTimeout(renew,8*60*1000);
+  }catch(e){const note=$("#video-status");if(note)note.textContent=e.message||"Unable to refresh video access.";}
+ };
+ renew();
+}
 }
 function lessonHtml(l){
  const c=l.content||{};
