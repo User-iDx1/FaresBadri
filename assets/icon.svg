@@ -1,7 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
-  <title id="title">Fares Badri</title>
-  <rect width="512" height="512" rx="112" fill="#090a0f"/>
-  <path d="M256 54 430 154v204L256 458 82 358V154Z" fill="none" stroke="#f0f2f7" stroke-width="12"/>
-  <path d="M170 350V162h190v42H218v38h124v42H218v66Z" fill="#f0f2f7"/>
-  <path d="m257 286 39 64h-78Z" fill="#32d7df"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<rect width="128" height="128" rx="28" fill="#080b0d"/>
+<path d="M64 12 110 38v52l-46 26L18 90V38z" fill="#151e22" stroke="#dce2e5" stroke-width="3"/>
+<path d="M42 88V40h13l18 27V40h13v48H73L55 61v27z" fill="#e7edef"/>
 </svg>
