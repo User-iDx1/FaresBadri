@@ -429,6 +429,7 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
     v.category=clean(b.category??"general",80)||"general";
     v.level=["beginner","intermediate","advanced","all"].includes(b.level)?b.level:"all";
     v.access_type=["free","one_time","subscription"].includes(b.access_type)?b.access_type:"free";
+    v.required_plan=["pro","elite"].includes(b.required_plan)?b.required_plan:"pro";
     v.price_minor=Number.isInteger(b.price_minor)&&b.price_minor>=0?b.price_minor:0;
     v.currency=/^[A-Z]{3}$/.test(String(b.currency||"JOD"))?String(b.currency||"JOD"):"JOD";
     v.estimated_minutes=Number.isInteger(b.estimated_minutes)&&b.estimated_minutes>=0?b.estimated_minutes:0;
@@ -452,6 +453,7 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
     if("category" in b)v.category=clean(b.category,80);
     if("level" in b){if(!["beginner","intermediate","advanced","all"].includes(b.level))fail(400,"Invalid course level.");v.level=b.level;}
     if("access_type" in b){if(!["free","one_time","subscription"].includes(b.access_type))fail(400,"Invalid access type.");v.access_type=b.access_type;}
+    if("required_plan" in b){if(!["pro","elite"].includes(b.required_plan))fail(400,"Invalid membership tier.");v.required_plan=b.required_plan;}
     if("price_minor" in b){if(!Number.isInteger(b.price_minor)||b.price_minor<0)fail(400,"Invalid price.");v.price_minor=b.price_minor;}
     if("currency" in b){if(!/^[A-Z]{3}$/.test(b.currency))fail(400,"Invalid currency.");v.currency=b.currency;}
     if("estimated_minutes" in b){if(!Number.isInteger(b.estimated_minutes)||b.estimated_minutes<0)fail(400,"Invalid duration.");v.estimated_minutes=b.estimated_minutes;}
