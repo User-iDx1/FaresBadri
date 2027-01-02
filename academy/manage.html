@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" dir="ltr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1e1f22"><meta name="description" content="EmoryVix Academy management — courses, sections, lessons and secure video publishing.">
+<title>EmoryVix | Academy Management</title>
+<link rel="stylesheet" href="/FaresBadri/assets/discord-experience.css"><link rel="stylesheet" href="/FaresBadri/assets/emoryvix.css">
+<style>
+body.ev-manager{margin:0;background:var(--ev-bg);color:var(--ev-text);font:14px/1.55 Inter,system-ui,sans-serif;overflow:auto}
+.ev-manager-shell{min-height:100dvh;display:grid;grid-template-columns:64px 270px minmax(0,1fr)}
+.ev-manager-rail{background:var(--ev-rail);display:flex;align-items:center;flex-direction:column;gap:10px;padding:13px 0}
+.ev-manager-rail a{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:#30323a;text-decoration:none;font-weight:900}
+.ev-manager-side{background:var(--ev-side);padding:16px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.ev-manager-main{min-width:0;padding:22px;max-width:1400px;width:100%;margin:auto}
+.ev-manager-head{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--ev-line);padding-bottom:16px;margin-bottom:18px}
+.ev-manager-head h1{margin:0;font-size:24px}
+.ev-course-list{display:grid;gap:7px;overflow:auto}
+.ev-course-item{width:100%;text-align:left;padding:10px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--ev-muted);cursor:pointer}
+.ev-course-item.active,.ev-course-item:hover{background:#404249;border-color:#4b4e57;color:white}
+.ev-course-item strong,.ev-course-item small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev-course-item small{font-size:11px;color:#a5aab2;margin-top:3px}
+.ev-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ev-field{display:grid;gap:5px;margin:9px 0}
+.ev-field label{font-size:12px;color:var(--ev-muted)}
+.ev-field input,.ev-field textarea,.ev-field select{width:100%;padding:10px}
+.ev-field textarea{min-height:82px}
+.ev-panel{background:var(--ev-panel);border:1px solid var(--ev-line);border-radius:10px;padding:16px;margin:12px 0}
+.ev-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ev-section{border:1px solid var(--ev-line);border-radius:8px;margin:10px 0;padding:12px;background:#2b2d31}
+.ev-lesson{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #41434a}
+.ev-lesson small{color:var(--ev-muted)}
+.ev-status{min-height:20px;color:#a5adff;font-size:12px}
+.ev-inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ev-inline input,.ev-inline select{min-width:0;flex:1}
+.ev-checkbox{display:flex;align-items:center;gap:8px;color:var(--ev-muted);font-size:12px}
+.ev-checkbox input{width:16px;min-height:16px;accent-color:var(--ev-accent)}
+.ev-auth{min-height:100dvh;display:grid;place-items:center;padding:20px;background:var(--ev-bg)}
+.ev-auth-card{width:min(100%,420px);padding:28px;background:var(--ev-panel);border:1px solid var(--ev-line);border-radius:12px;text-align:center}
+.ev-muted{color:var(--ev-muted)}
+.ev-tag{font-size:10px;padding:4px 7px;background:#41434a;border-radius:5px;color:#d9dce1}
+@media(max-width:760px){.ev-manager-shell{grid-template-columns:52px minmax(0,1fr)}.ev-manager-side{grid-column:2;grid-row:1;max-height:260px;overflow:auto}.ev-manager-main{grid-column:1/-1;padding:12px}.ev-grid{grid-template-columns:1fr}.ev-manager-head{align-items:flex-start;flex-wrap:wrap}}
+</style></head>
+<body class="ev-manager">
+<section id="auth" class="ev-auth"><div class="ev-auth-card"><div class="auth-mark">EV</div><h1>EmoryVix Academy</h1><p class="ev-muted">Sign in with an authorized GitHub team account to manage courses and lessons.</p><button id="github" class="btn primary block">Continue with GitHub</button><p id="auth-status" class="ev-status" role="status"></p><a href="/FaresBadri/academy/" class="ev-muted">Back to Academy</a></div></section>
+<div id="app" class="ev-manager-shell hidden">
+<aside class="ev-manager-rail"><a href="/FaresBadri/" title="Home">EV</a><a href="/FaresBadri/rooms/" title="Community">✦</a><a href="/FaresBadri/learn/" title="Student space">⌂</a><a href="/FaresBadri/admin/" title="Admin">⚙</a></aside>
+<aside class="ev-manager-side"><div><strong>ACADEMY MANAGER</strong><p class="ev-muted">Courses · Sections · Lessons</p></div><button id="new-course" class="btn primary block">＋ New course</button><div id="course-list" class="ev-course-list"></div><div style="margin-top:auto"><button id="signout" class="btn block">Sign out</button></div></aside>
+<main class="ev-manager-main">
+<header class="ev-manager-head"><div><h1>Course management</h1><p class="ev-muted">Build your curriculum and publish protected video lessons.</p></div><a class="btn" href="/FaresBadri/academy/">View public Academy ↗</a></header>
+<div id="manager-status" class="ev-status" role="status"></div>
+<section class="ev-panel">
+<div class="ev-panel-head"><h2 id="course-form-title">Create a course</h2><span class="ev-tag">Draft-first publishing</span></div>
+<form id="course-form">
+<div class="ev-grid">
+<div class="ev-field"><label for="course-title-en">Course title (English)</label><input id="course-title-en" name="title_en" maxlength="180" required></div>
+<div class="ev-field"><label for="course-slug">URL slug</label><input id="course-slug" name="slug" maxlength="120" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="course-name" required></div>
+<div class="ev-field"><label for="course-subtitle-en">Subtitle</label><input id="course-subtitle-en" name="subtitle_en" maxlength="240"></div>
+<div class="ev-field"><label for="course-category">Category</label><input id="course-category" name="category" maxlength="80" value="Technology"></div>
+<div class="ev-field"><label for="course-level">Level</label><select id="course-level" name="level"><option value="all">All levels</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></div>
+<div class="ev-field"><label for="course-access">Access model</label><select id="course-access" name="access_type"><option value="free">Free</option><option value="one_time">One-time purchase</option><option value="subscription">Subscription</option></select></div>
+<div class="ev-field"><label for="course-price">Price (JOD)</label><input id="course-price" name="price" type="number" min="0" step="0.01" value="0"></div>
+<div class="ev-field"><label for="course-duration">Estimated minutes</label><input id="course-duration" name="estimated_minutes" type="number" min="0" step="1" value="0"></div>
+<div class="ev-field"><label for="course-status">Publishing status</label><select id="course-status" name="status"><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></div>
+<div class="ev-field"><label for="course-cover">Cover image URL (HTTPS)</label><input id="course-cover" name="cover_image_url" type="url" placeholder="https://..."></div>
+</div>
+<div class="ev-field"><label for="course-description-en">Course description</label><textarea id="course-description-en" name="description_en" maxlength="7000"></textarea></div>
+<div class="ev-inline"><button class="btn primary" type="submit">Save course</button><button class="btn danger" id="delete-course" type="button" hidden>Delete course</button><span class="ev-muted">English is the primary interface. Arabic fields are safely mirrored until you add translations.</span></div>
+</form></section>
+<section id="curriculum" class="ev-panel hidden">
+<div class="ev-panel-head"><h2>Curriculum</h2><span id="curriculum-count" class="ev-tag"></span></div>
+<form id="section-form" class="ev-inline"><input id="section-title" placeholder="New section title" maxlength="180" required><button class="btn" type="submit">＋ Add section</button></form>
+<div id="section-list"></div>
+</section>
+<section id="grant-panel" class="ev-panel hidden">
+<h2>Grant course access</h2><form id="grant-form" class="ev-inline"><input id="grant-email" type="email" placeholder="Student email" required><input id="grant-expiry" type="datetime-local"><button class="btn" type="submit">Grant access</button></form>
+<p class="ev-muted">Manual access is recorded in the entitlement ledger. Payment access is granted only after verified payment events.</p>
+</section>
+</main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/FaresBadri/assets/academy-manager.js"></script>
+</body></html>
