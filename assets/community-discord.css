@@ -168,3 +168,5 @@ body.community-page{background:#101416!important;color:#f1f4f5!important}
 .auth-message.is-error{color:#ff9ba7}.back-link{display:block;margin-top:15px;text-align:center;color:#b6c2c8;font-size:11px}
 .auth-card-wide button:disabled{opacity:.55;cursor:wait}
 @media(max-width:420px){.auth-card-wide{padding:23px 17px!important}.auth-card-wide h1{font-size:23px!important}.auth-actions{grid-template-columns:1fr}}
+
+#auth-recovery-form{margin-top:15px;padding-top:14px;border-top:1px solid #ffffff20}
