@@ -21,9 +21,9 @@ The first owner role must be assigned by a trusted project administrator using t
 Never allow users to self-assign roles. Create additional roles only through a trusted admin workflow.
 
 ## Frontend connection
-1. Copy config.example.js to config.js in the deployed arabesque/ directory.
-2. Set the dedicated project's Project URL and publishable key.
-3. config.js is gitignored. Do not commit credentials or a service-role/secret key.
+1. In GitHub repository Settings → Secrets and variables → Actions, add ARABESQUE_SUPABASE_URL and ARABESQUE_SUPABASE_PUBLISHABLE_KEY.
+2. The Pages workflow injects config.js at deploy time. config.js is gitignored and must never be committed.
+3. Use only the dedicated project's publishable key. Never add a service-role/secret key to GitHub Actions variables or browser code.
 4. Configure Supabase Auth redirect URLs for the exact GitHub Pages origin and /FaresBadri/arabesque/ path as required by the chosen auth flow.
 5. Enable Realtime for the public tables prefixed arabesque_.
 
