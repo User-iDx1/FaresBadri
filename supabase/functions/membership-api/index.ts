@@ -51,6 +51,38 @@ function cleanFeatures(value: unknown) {
     return v;
   });
 }
+async function syncRoomAccess(userId: string, tier: string) {
+  const rank = tier === "elite" ? 2 : tier === "pro" ? 1 : 0;
+  const { data: rooms, error: roomError } = await service.from("portal_rooms")
+    .select("id,required_plan").eq("is_active", true);
+  if (roomError) throw roomError;
+  const allowed = (rooms || []).filter((room: any) =>
+    room.required_plan === "free" ||
+    (rank >= 1 && room.required_plan === "pro") ||
+    (rank >= 2 && room.required_plan === "elite")
+  );
+  const allowedIds = new Set(allowed.map((room: any) => room.id));
+  const { data: existing, error: memberError } = await service.from("portal_room_members")
+    .select("room_id,access_source").eq("user_id", userId);
+  if (memberError) throw memberError;
+  const existingIds = new Set((existing || []).map((row: any) => row.room_id));
+  const grants = allowed.filter((room: any) => !existingIds.has(room.id)).map((room: any) => ({
+    room_id: room.id, user_id: userId, member_role: "member", access_source: "membership"
+  }));
+  if (grants.length) {
+    const { error } = await service.from("portal_room_members").insert(grants);
+    if (error) throw error;
+  }
+  const stale = (existing || []).filter((row: any) =>
+    row.access_source === "membership" && !allowedIds.has(row.room_id)
+  ).map((row: any) => row.room_id);
+  if (stale.length) {
+    const { error } = await service.from("portal_room_members").delete()
+      .eq("user_id", userId).eq("access_source", "membership").in("room_id", stale);
+    if (error) throw error;
+  }
+}
+
 Deno.serve(async req => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const origin = req.headers.get("Origin");
@@ -79,7 +111,10 @@ Deno.serve(async req => {
       ]);
       if (subError) throw subError;
       if (trialError) throw trialError;
-      return json({ subscriptions: subscriptions || [], trials: trials || [], now });
+      const tier = (subscriptions || []).some((row: any) => row.plan_id === "elite") ? "elite"
+        : (subscriptions || []).some((row: any) => row.plan_id === "pro") ? "pro" : "free";
+      await syncRoomAccess(user.id, tier);
+      return json({ subscriptions: subscriptions || [], trials: trials || [], tier, now });
     }
     if (req.method === "POST" && path === "trial/start") {
       const { user } = await signedUser(req);
@@ -138,6 +173,7 @@ Deno.serve(async req => {
           if (enrollmentError) throw enrollmentError;
         }
       }
+      await syncRoomAccess(user.id, planId);
       return json({ ok: true, subscription, message: "Your free trial is active." }, 201);
     }
     if (req.method === "POST" && path === "admin/plans") {
