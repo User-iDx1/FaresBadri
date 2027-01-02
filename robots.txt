@@ -3,3 +3,5 @@ Allow: /
 Disallow: /admin/
 
 Sitemap: https://user-idx1.github.io/FaresBadri/sitemap.xml
+
+Disallow: /academy/manage.html
