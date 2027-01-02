@@ -57,6 +57,10 @@ jobs:
           done
           test -s index.html
           test -s 404.html
+          test -s academy/manage.html
+          test -s assets/academy-manager.js
+          test -s assets/emoryvix.css
+          test -s assets/emoryvix-english.js
           test -s manifest.webmanifest
           test -s robots.txt
           test -s sitemap.xml
