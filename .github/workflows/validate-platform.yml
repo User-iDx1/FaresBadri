@@ -63,7 +63,7 @@ jobs:
           test -s supabase/functions/membership-api/index.ts
           test -s supabase/migrations/20270102101015_emoryvix_membership_plans_and_trials.sql
           test -s supabase/migrations/20270102101310_emoryvix_course_membership_tiers.sql
-          test -s supabase/migrations/20270102102000_emoryvix_membership_room_access.sql
+          test -s supabase/migrations/20270102101649_emoryvix_membership_room_access.sql
           grep -q 'membership_trial_claims' supabase/migrations/20270102101015_emoryvix_membership_plans_and_trials.sql
           grep -q 'required_plan' supabase/migrations/20270102101310_emoryvix_course_membership_tiers.sql
-          grep -q 'access_source' supabase/migrations/20270102102000_emoryvix_membership_room_access.sql
+          grep -q 'access_source' supabase/migrations/20270102101649_emoryvix_membership_room_access.sql
