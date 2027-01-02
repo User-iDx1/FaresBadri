@@ -164,7 +164,7 @@ Deno.serve(async req => {
         if (entitlementReadError) throw entitlementReadError;
         const already = new Set((existingEntitlements || []).map((row: any) => row.course_id));
         const grants = eligible.filter((course: any) => !already.has(course.id)).map((course: any) => ({
-          user_id: user.id, course_id: course.id, source: "membership_trial", source_ref: subscription.id,
+          user_id: user.id, course_id: course.id, source: "subscription", source_ref: subscription.id,
           active: true, starts_at: started.toISOString(), expires_at: ends.toISOString()
         }));
         if (grants.length) {
