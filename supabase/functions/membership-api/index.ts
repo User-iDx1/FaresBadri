@@ -109,7 +109,7 @@ Deno.serve(async req => {
       const { user, sb } = await signedUser(req);
       const now = new Date().toISOString();
       const [{ data: subscriptions, error: subError }, { data: trials, error: trialError }] = await Promise.all([
-        service.from("membership_subscriptions").select("id,plan_id,status,starts_at,ends_at,provider").eq("user_id", user.id).in("status", ["trialing","active","pending"]).or("ends_at.is.null,ends_at.gt." + now).order("created_at", { ascending: false }).limit(10),
+        service.from("membership_subscriptions").select("id,plan_id,status,starts_at,ends_at,provider").eq("user_id", user.id).in("status", ["trialing","active"]).or("ends_at.is.null,ends_at.gt." + now).order("created_at", { ascending: false }).limit(10),
         service.from("membership_trial_claims").select("plan_id,started_at,ends_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(10)
       ]);
       if (subError) throw subError;
