@@ -2,7 +2,7 @@
     const $ = (selector, root = document) => root.querySelector(selector);
     const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
     const waNumber = "962790025650";
-    let language = "ar";
+    let language = "en";
     const adminBackendEnabled = location.protocol !== "file:";
     const SUPABASE_URL = "https://cctfavuavrbhgmlgtahg.supabase.co";
     const SUPABASE_KEY = "sb_publishable_hjpAeJNedMGWkRAVQh3Ugg_Wy757Ydk";
@@ -416,6 +416,6 @@
     resizeCanvas();
     if("IntersectionObserver"in window){const activeNav=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting)$$('#nav a').forEach(link=>link.classList.toggle("active",link.hash===`#${entry.target.id}`));}),{rootMargin:"-42% 0px -52% 0px"});$$("main section").forEach(section=>activeNav.observe(section));}
     renderSocials();renderFaq();
-    setLanguage("ar");
+    setLanguage("en");
     loadPublicCatalog();
     loadPublicArticles();
