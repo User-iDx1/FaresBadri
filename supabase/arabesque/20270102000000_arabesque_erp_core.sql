@@ -292,3 +292,25 @@ create policy "audit insert authenticated" on public.arabesque_audit_log
 -- Do not grant anon access. Authenticated users still require role rows.
 grant select,insert,update,delete on all tables in schema public to authenticated;
 revoke all on all tables in schema public from anon;
+
+
+-- Enable Supabase Realtime for the operational tables where available.
+do $$
+declare t text;
+begin
+ if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
+  foreach t in array array[
+   'arabesque_employees','arabesque_attendance','arabesque_leave_requests',
+   'arabesque_employee_advances','arabesque_payroll_runs','arabesque_inventory_items',
+   'arabesque_sales_orders','arabesque_production_orders','arabesque_purchase_orders',
+   'arabesque_quality_checks','arabesque_ledger_entries','arabesque_notifications'
+  ] loop
+   if not exists (
+    select 1 from pg_publication_tables
+    where pubname='supabase_realtime' and schemaname='public' and tablename=t
+   ) then
+    execute format('alter publication supabase_realtime add table public.%I',t);
+   end if;
+  end loop;
+ end if;
+end $$;
