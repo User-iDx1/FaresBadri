@@ -1,20 +1,11 @@
 {
-  "name": "Fares Badri — Digital Headquarters",
-  "short_name": "Fares Badri",
-  "description": "المقر الرقمي لفارس بدري",
-  "lang": "ar",
-  "dir": "rtl",
+  "name": "Emory Vix",
+  "short_name": "Emory Vix",
+  "description": "Learn. Connect. Build.",
   "start_url": "/FaresBadri/",
   "scope": "/FaresBadri/",
   "display": "standalone",
-  "background_color": "#090a0f",
-  "theme_color": "#090a0f",
-  "icons": [
-    {
-      "src": "/FaresBadri/assets/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
-  ]
+  "background_color": "#07090b",
+  "theme_color": "#080a0c",
+  "icons": [{"src": "/FaresBadri/assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
 }
