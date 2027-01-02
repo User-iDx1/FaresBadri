@@ -139,3 +139,32 @@ body.community-page{background:#101416!important;color:#f1f4f5!important}
 @media(max-width:980px){.discord-shell{grid-template-columns:58px 225px minmax(0,1fr)!important}.member-sidebar{display:none}}
 @media(max-width:680px){.discord-shell{grid-template-columns:54px minmax(0,1fr)!important}.server-rail{width:54px}.channel-sidebar{box-shadow:12px 0 30px #0005}.chat-topbar{height:58px;padding-inline:10px}.chat-feed{padding:16px 12px}.message-composer{margin:0 9px calc(8px + env(safe-area-inset-bottom));min-height:49px}.welcome-state{padding:26px 8px}.welcome-state h2{font-size:19px}.msg{padding-right:45px!important}}
 @media(prefers-reduced-motion:reduce){.server-logo,.room,.btn{transition:none!important}}
+
+/* Public member authentication */
+.auth-screen{min-height:100dvh;display:grid;place-items:center;padding:24px 14px;background:radial-gradient(ellipse at 50% 0%,#34404a 0%,#191d23 42%,#111419 100%)}
+.auth-card-wide{width:min(460px,100%);padding:30px 28px!important;border:1px solid #ffffff20!important;border-radius:20px!important;background:linear-gradient(155deg,#262b33f5,#171b21f8)!important;box-shadow:0 28px 90px #0008!important}
+.auth-brand{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:900;letter-spacing:1.7px}
+.auth-brand span{font-size:9px;color:#9daab3;letter-spacing:1px}
+.auth-mark{width:54px;height:54px;display:grid;place-items:center;margin:26px auto 13px;border-radius:17px;background:linear-gradient(145deg,#e7edf0,#87949c);color:#11171b;font-size:18px;font-weight:950;box-shadow:0 8px 28px #0005}
+.auth-eyebrow{text-align:center!important;color:#a9b9c1!important;font-size:9px!important;letter-spacing:2px!important;font-weight:850!important}
+.auth-card-wide h1{text-align:center;font-size:26px!important;letter-spacing:-.6px}
+.auth-card-wide>p:not(.auth-note):not(.auth-message){text-align:center;color:#b2bdc3;font-size:13px;line-height:1.65}
+.auth-provider{width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:11px;border:1px solid #4a555d!important;border-radius:10px!important;background:#f0f3f4!important;color:#11171a!important;font-weight:800!important;cursor:pointer}
+.auth-google{margin-top:22px}.auth-github{margin-top:12px;background:#222a30!important;color:#f1f4f5!important}
+.provider-icon{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#dbe1e4;color:#1b2429;font-weight:900}
+.auth-divider{display:flex;align-items:center;gap:10px;margin:19px 0;color:#8e9aa1;font-size:9px;font-weight:800;letter-spacing:1.3px}
+.auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:#3a454c}
+.auth-email-form{display:grid;gap:8px}.auth-email-form label{margin-top:7px;color:#c6d0d5;font-size:11px;font-weight:750}
+.auth-email-form input{width:100%;height:45px;padding:0 12px;border:1px solid #3c4850;border-radius:9px;background:#12181d;color:#f4f7f8;outline:none}
+.auth-email-form input:focus{border-color:#9eafb8;box-shadow:0 0 0 3px #aabac21c}
+.auth-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.auth-submit{min-height:44px;border:0;border-radius:9px;background:#dce4e7;color:#11171a;font-weight:850;cursor:pointer}
+.auth-signup{background:#303c44;color:#f3f6f7;border:1px solid #53616a}
+.auth-reset{display:block;margin:12px auto 0;border:0;background:transparent;color:#b9c7cd;font-size:11px;text-decoration:underline;cursor:pointer}
+.auth-more{margin-top:16px;border-top:1px solid #ffffff16;padding-top:12px}
+.auth-more summary{color:#aab7bd;font-size:11px;text-align:center;cursor:pointer}
+.auth-note{margin-top:17px!important;color:#8e9ba2!important;font-size:10px!important;line-height:1.6!important}
+.auth-message{min-height:18px;margin:10px 0 0!important;text-align:center;color:#bcd1d8;font-size:12px}
+.auth-message.is-error{color:#ff9ba7}.back-link{display:block;margin-top:15px;text-align:center;color:#b6c2c8;font-size:11px}
+.auth-card-wide button:disabled{opacity:.55;cursor:wait}
+@media(max-width:420px){.auth-card-wide{padding:23px 17px!important}.auth-card-wide h1{font-size:23px!important}.auth-actions{grid-template-columns:1fr}}
