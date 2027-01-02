@@ -399,6 +399,7 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
     }
   }
   if (resource === "academy" && method === "GET" && !itemId) {
+    await requireAcademyPermission(sb,"courses.view");
     const {data,error}=await sb.from("courses").select("*").order("updated_at",{ascending:false}).limit(500);
     if(error)throw error;
     const ids=(data||[]).map((x:any)=>x.id);
@@ -411,6 +412,7 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
     return json((data||[]).map((course:any)=>{const own=sectionRows.filter((s:any)=>s.course_id===course.id);const ids2=new Set(own.map((s:any)=>s.id));return {...course,section_count:own.length,lesson_count:lessonRows.filter((l:any)=>ids2.has(l.section_id)).length};}));
   }
   if(resource==="academy" && itemId && method==="GET"){
+    await requireAcademyPermission(sb,"courses.view");
     const {data:course,error}=await sb.from("courses").select("*").eq("id",itemId).single();if(error)throw error;
     const {data:sections,error:se}=await sb.from("course_sections").select("*").eq("course_id",itemId).order("sort_order");if(se)throw se;
     const sectionIds=(sections||[]).map((x:any)=>x.id);
@@ -418,6 +420,7 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
     return json({...course,sections:(sections||[]).map((s:any)=>({...s,lessons:(lessons||[]).filter((l:any)=>l.section_id===s.id)}))});
   }
   if(resource==="academy" && !itemId && method==="POST"){
+    await requireAcademyPermission(sb,"courses.create");
     const b=await parseBody(req),v:any={};
     for(const k of ["slug","title_ar","title_en"])v[k]=clean(b[k],k==="slug"?120:180,true);
     if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v.slug))fail(400,"Use a lowercase URL slug with letters, numbers and hyphens.");
@@ -432,13 +435,17 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
     v.status=["draft","published","archived"].includes(b.status)?b.status:"draft";
     v.cover_image_url=clean(b.cover_image_url??"",1000);
     v.instructor_email=clean(b.instructor_email??"",254)||null;
-    if(v.status==="published")v.published_at=new Date().toISOString();
+    if(v.price_minor>0)await requireAcademyPermission(sb,"courses.price");
+    if(v.status==="published"){await requireAcademyPermission(sb,"courses.publish");v.published_at=new Date().toISOString();}
     const {data,error}=await sb.from("courses").insert(v).select("id").single();
     if(error){if(error.code==="23505")fail(409,"This course slug is already used.");throw error;}
     await activity(sb,email,"created","course",data.id,"Created course: "+v.title_en);return json({id:data.id},201);
   }
   if(resource==="academy" && itemId && method==="PATCH"){
+    await requireAcademyPermission(sb,"courses.edit");
     const b=await parseBody(req),v:any={};
+    if("price_minor" in b)await requireAcademyPermission(sb,"courses.price");
+    if(b.status==="published")await requireAcademyPermission(sb,"courses.publish");
     for(const k of ["slug","title_ar","title_en"])if(k in b){v[k]=clean(b[k],k==="slug"?120:180,true);if(k==="slug"&&!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v[k]))fail(400,"Invalid course slug.");}
     for(const k of ["subtitle_ar","subtitle_en"])if(k in b)v[k]=clean(b[k],240);
     for(const k of ["description_ar","description_en"])if(k in b)v[k]=clean(b[k],7000);
@@ -457,15 +464,18 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
     await activity(sb,email,"updated","course",itemId,"Updated course");return json({ok:true});
   }
   if(resource==="academy" && itemId && method==="DELETE"){
+    await requireAcademyPermission(sb,"content.delete");
     const {error}=await sb.from("courses").delete().eq("id",itemId);if(error)throw error;
     await activity(sb,email,"deleted","course",itemId,"Deleted course");return json({ok:true});
   }
   if(resource==="academy-sections" && method==="POST"){
+    await requireAcademyPermission(sb,"courses.edit");
     const b=await parseBody(req);
     const {data,error}=await sb.from("course_sections").insert({course_id:clean(b.course_id,64,true),title_ar:clean(b.title_ar,180,true),title_en:clean(b.title_en,180,true),description_ar:clean(b.description_ar??"",1500),description_en:clean(b.description_en??"",1500),sort_order:Number.isInteger(b.sort_order)?b.sort_order:0}).select("id").single();
     if(error)throw error;await activity(sb,email,"created","course_section",data.id,"Created course section");return json({id:data.id},201);
   }
   if(resource==="academy-sections" && itemId && method==="PATCH"){
+    await requireAcademyPermission(sb,"courses.edit");
     const b=await parseBody(req),v:any={updated_at:new Date().toISOString()};
     for(const k of ["title_ar","title_en"])if(k in b)v[k]=clean(b[k],180,true);
     for(const k of ["description_ar","description_en"])if(k in b)v[k]=clean(b[k],1500);
@@ -474,17 +484,22 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
     await activity(sb,email,"updated","course_section",itemId,"Updated course section");return json({ok:true});
   }
   if(resource==="academy-sections" && itemId && method==="DELETE"){
+    await requireAcademyPermission(sb,"content.delete");
     const {error}=await sb.from("course_sections").delete().eq("id",itemId);if(error)throw error;
     await activity(sb,email,"deleted","course_section",itemId,"Deleted course section");return json({ok:true});
   }
   if(resource==="academy-lessons" && method==="POST"){
+    await requireAcademyPermission(sb,"lessons.create");
     const b=await parseBody(req),content=b.content&&typeof b.content==="object"&&!Array.isArray(b.content)?b.content:{};
     if(JSON.stringify(content).length>9000)fail(413,"Lesson content is too large.");
+    if(b.status==="published")await requireAcademyPermission(sb,"lessons.publish");
     const {data,error}=await sb.from("course_lessons").insert({section_id:clean(b.section_id,64,true),title_ar:clean(b.title_ar,180,true),title_en:clean(b.title_en,180,true),summary_ar:clean(b.summary_ar??"",800),summary_en:clean(b.summary_en??"",800),lesson_type:["video","text","resource","quiz","assignment"].includes(b.lesson_type)?b.lesson_type:"text",content,is_preview:b.is_preview===true,duration_seconds:Number.isInteger(b.duration_seconds)&&b.duration_seconds>=0?b.duration_seconds:0,sort_order:Number.isInteger(b.sort_order)?b.sort_order:0,status:b.status==="published"?"published":"draft"}).select("id").single();
     if(error)throw error;await activity(sb,email,"created","course_lesson",data.id,"Created course lesson");return json({id:data.id},201);
   }
   if(resource==="academy-lessons" && itemId && method==="PATCH"){
+    await requireAcademyPermission(sb,"lessons.edit");
     const b=await parseBody(req),v:any={updated_at:new Date().toISOString()};
+    if(b.status==="published")await requireAcademyPermission(sb,"lessons.publish");
     for(const k of ["title_ar","title_en"])if(k in b)v[k]=clean(b[k],180,true);
     for(const k of ["summary_ar","summary_en"])if(k in b)v[k]=clean(b[k],800);
     if("lesson_type" in b){if(!["video","text","resource","quiz","assignment"].includes(b.lesson_type))fail(400,"Invalid lesson type.");v.lesson_type=b.lesson_type;}
@@ -496,10 +511,12 @@ async function adminApi(req: Request, sb: any, email: string, parts: string[]) {
     await activity(sb,email,"updated","course_lesson",itemId,"Updated course lesson");return json({ok:true});
   }
   if(resource==="academy-lessons" && itemId && method==="DELETE"){
+    await requireAcademyPermission(sb,"content.delete");
     const {error}=await sb.from("course_lessons").delete().eq("id",itemId);if(error)throw error;
     await activity(sb,email,"deleted","course_lesson",itemId,"Deleted course lesson");return json({ok:true});
   }
   if(resource==="entitlements"&&!itemId&&method==="POST"){
+    await requireAcademyPermission(sb,"students.grant");
     const b=await parseBody(req),studentEmail=clean(b.email,254,true).toLowerCase(),courseId=clean(b.course_id,64,true);
     let expiresAt:any=null;
     if(b.expires_at){const d=new Date(b.expires_at);if(Number.isNaN(d.getTime())||d<=new Date())fail(400,"Invalid expiry date.");expiresAt=d.toISOString();}
@@ -570,8 +587,8 @@ async function studentApi(req:Request,sb:any,user:any,parts:string[]) {
     }
     const path=lesson.content?.video_path;
     if(typeof path!=="string"||!path.startsWith("academy/")||path.includes(".."))fail(404,"Protected video not found.");
-    const {data,error}=await serviceDb.storage.from("academy-videos").createSignedUrl(path,14400);
-    if(error)throw error;return json({url:data.signedUrl,expires_in:14400});
+    const {data,error}=await serviceDb.storage.from("academy-videos").createSignedUrl(path,600);
+    if(error)throw error;return json({url:data.signedUrl,expires_in:600});
   }
   if(resource==="reviews"&&req.method==="POST"){
     const b=await parseBody(req),name=clean(b.display_name,80,true),role=clean(b.role_label??"",100);
