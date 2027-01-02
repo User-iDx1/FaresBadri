@@ -11,7 +11,7 @@ async function loadPlans(){
   const plans=await r.json();
   grid.innerHTML=plans.map(p=>{
    const free=p.id==="free",trial=Number(p.trial_days)>0;
-   const price=p.price_minor===null?"Pricing coming soon":p.price_minor===0?"Free":(Number(p.price_minor)/100).toFixed(2)+" "+esc(p.currency);
+   const price=p.price_minor===null?"Pricing coming soon":p.price_minor===0?"Free":(Number(p.price_minor)/1000).toFixed(3)+" "+esc(p.currency);
    const interval=p.billing_interval==="month"?" / month":p.billing_interval==="year"?" / year":"";
    const action=free?'<a class="btn primary" href="/FaresBadri/discord/">Join Free ↗</a>':trial?'<a class="btn primary" href="/FaresBadri/discord/?action=trial&amp;plan='+encodeURIComponent(p.id)+'">Start '+Number(p.trial_days)+'-Day Trial ↗</a>':'<a class="btn" href="/FaresBadri/discord/?plan='+encodeURIComponent(p.id)+'">Explore Membership ↗</a>';
    return '<article class="plan '+(p.id==="pro"?"featured":"")+'"><span class="label">'+esc(p.id.toUpperCase())+'</span><h3>'+esc(p.name)+'</h3><p class="muted">'+esc(p.tagline)+'</p><div class="price">'+price+'</div><div class="muted">'+interval+(trial?' · '+Number(p.trial_days)+'-day trial available':'')+'</div><ul>'+(p.features||[]).map(f=>'<li>'+esc(f)+'</li>').join("")+'</ul>'+action+'</article>';
