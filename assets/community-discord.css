@@ -80,3 +80,62 @@
   .workspace-head,.chat-topbar{height:48px!important}
   .admin-drawer-body{max-height:28dvh}
 }
+
+/* Fares Badri Community — clear 2027 workspace */
+:root{--dc-bg:#101416;--dc-rail:#090d0f;--dc-side:#151b1e;--dc-main:#1b2226;--dc-line:#303a3f;--dc-text:#f1f4f5;--dc-muted:#aab5ba}
+body.community-page{background:#101416!important;color:#f1f4f5!important}
+.discord-shell{background:#1b2226;grid-template-columns:64px 250px minmax(0,1fr) 238px}
+.server-rail{background:#090d0f;border-right:1px solid #ffffff0d}
+.server-logo{background:#20292d;border:1px solid #ffffff10}
+.server-logo:hover,.server-logo.active{background:linear-gradient(145deg,#dce4e7,#8e9da4);color:#111719}
+.server-logo.active:before{background:#dce4e7}
+.channel-sidebar{background:#151b1e;border-color:#0d1113}
+.workspace-head{height:68px;border-bottom-color:#2a3439}
+.workspace-head strong{font-size:15px;letter-spacing:.01em}
+.workspace-head small{color:#9daeb5;letter-spacing:1.3px}
+.sidebar-search{background:#0e1417;border:1px solid #29353a;border-radius:8px;height:39px}
+.sidebar-search input{font-size:13px}
+.sidebar-section-head{color:#bdc8cd;font-size:11px;letter-spacing:.06em}
+.room{padding:9px 10px!important;border-radius:7px!important;color:#b8c3c8!important}
+.room:hover{background:#263136!important;color:#fff!important}
+.room.active{background:#2b373c!important;color:#fff!important;box-shadow:inset 2px 0 #d3dde1}
+.room:before{color:#98a8ae}
+.admin-drawer{border-top-color:#303a3f}
+.admin-drawer summary{color:#dce4e7}
+.admin-drawer .field{background:#0d1417!important;border-color:#354147!important}
+.admin-action{background:#dce4e7;color:#101619}
+.admin-action.secondary{background:#2a363b;color:#e7edef}
+.sidebar-user{background:#101619;border-top:1px solid #303a3f}
+.user-avatar{background:linear-gradient(145deg,#e3e9eb,#89999f);color:#101619}
+.chat-workspace{background:#1b2226}
+.chat-topbar{height:68px;border-bottom-color:#303a3f}
+.channel-title h1{font-size:15px;color:#f5f7f8}
+.channel-title small{color:#aab7bd;font-size:11px}
+.chat-tools button{color:#c3cdd1;border-radius:7px}
+.chat-tools button:hover{background:#2a363b;color:white}
+.chat-feed{padding-top:28px}
+.welcome-state{padding:42px 12px}
+.welcome-symbol{background:linear-gradient(145deg,#39464c,#252f34);border:1px solid #ffffff15}
+.welcome-state h2{font-size:22px;color:#f4f6f7}
+.welcome-state p{color:#b0bbc0}
+.msg{padding:12px 50px 12px 12px!important;border-radius:8px!important}
+.msg:hover{background:#252e32!important}
+.msg:before{background:linear-gradient(145deg,#d5dfe3,#75868d);color:#111719}
+.msg .post-body{font-size:14px;color:#e7edef}
+.msg small{color:#a2afb4}
+.message-composer{min-height:54px;background:#11191c;border:1px solid #344147;border-radius:10px;margin:0 22px 20px;box-shadow:0 8px 24px #0002}
+.message-composer:focus-within{border-color:#9aabb2;outline:2px solid #a9b9bf22}
+.message-composer input{font-size:14px}
+.send-button{background:#dce5e8;color:#111719;border-radius:8px}
+.composer-plus{color:#c2cdd1}
+.member-sidebar{background:#151b1e;border-right-color:#303a3f}
+.member-head{border-bottom-color:#303a3f;color:#e7edef}
+.space-cover{background:linear-gradient(135deg,#39474d,#182125);border:1px solid #ffffff15}
+.member-section{color:#e1e8eb}
+.member-section p{color:#aeb9be}
+.sidebar-link{display:flex;align-items:center;gap:8px;width:100%;padding:10px 11px;margin:8px 0;border:1px solid #354147;border-radius:8px;background:#1d272b;color:#e7edef;text-align:start;font:inherit;cursor:pointer}
+.sidebar-link:hover{background:#29363b;border-color:#8b9da4}
+.member-security{color:#aab7bd}
+@media(max-width:980px){.discord-shell{grid-template-columns:58px 225px minmax(0,1fr)!important}.member-sidebar{display:none}}
+@media(max-width:680px){.discord-shell{grid-template-columns:54px minmax(0,1fr)!important}.server-rail{width:54px}.channel-sidebar{box-shadow:12px 0 30px #0005}.chat-topbar{height:58px;padding-inline:10px}.chat-feed{padding:16px 12px}.message-composer{margin:0 9px calc(8px + env(safe-area-inset-bottom));min-height:49px}.welcome-state{padding:26px 8px}.welcome-state h2{font-size:19px}.msg{padding-right:45px!important}}
+@media(prefers-reduced-motion:reduce){.server-logo,.room,.btn{transition:none!important}}
