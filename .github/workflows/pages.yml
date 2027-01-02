@@ -21,6 +21,22 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+      - name: Configure ARABESQUE public client settings
+        env:
+          ARABESQUE_SUPABASE_URL: ${{ secrets.ARABESQUE_SUPABASE_URL }}
+          ARABESQUE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.ARABESQUE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -n "${ARABESQUE_SUPABASE_URL}" ] && [ -n "${ARABESQUE_SUPABASE_PUBLISHABLE_KEY}" ]; then
+            cat > arabesque/config.js <<EOF
+          window.ARABESQUE_CONFIG = {
+            url: "${ARABESQUE_SUPABASE_URL}",
+            anonKey: "${ARABESQUE_SUPABASE_PUBLISHABLE_KEY}"
+          };
+          EOF
+          else
+            echo "ARABESQUE backend secrets are not configured; page remains in preview mode."
+          fi
       - name: Validate JavaScript
         run: |
           set -euo pipefail
