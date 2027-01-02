@@ -9,14 +9,23 @@ create table if not exists public.arabesque_user_roles (
   created_at timestamptz not null default now()
 );
 
-create or replace function public.arabesque_has_role(allowed text[])
-returns boolean language sql stable security invoker set search_path = ''
-as $$
-  select exists (
-    select 1 from public.arabesque_user_roles r
-    where r.user_id = (select auth.uid()) and r.role = any(allowed)
-  );
-$$;
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
+
+create or replace function private.arabesque_has_role(allowed text[])
+returns boolean
+language sql stable security definer
+set search_path = ''
+as $arabesque$
+  select (select auth.uid()) is not null
+     and exists (
+       select 1 from public.arabesque_user_roles r
+       where r.user_id = (select auth.uid()) and r.role = any(allowed)
+     );
+$arabesque$;
+revoke all on function private.arabesque_has_role(text[]) from public, anon;
+grant execute on function private.arabesque_has_role(text[]) to authenticated;
 
 create table if not exists public.arabesque_employees (
  id uuid primary key default gen_random_uuid(),
@@ -219,73 +228,73 @@ end $$;
 create policy "role records visible to self" on public.arabesque_user_roles
  for select to authenticated using (user_id=(select auth.uid()));
 create policy "owner manages role records" on public.arabesque_user_roles
- for all to authenticated using (public.arabesque_has_role(array['owner'])) with check (public.arabesque_has_role(array['owner']));
+ for all to authenticated using (private.arabesque_has_role(array['owner'])) with check (private.arabesque_has_role(array['owner']));
 
 create policy "employees read by authorized staff" on public.arabesque_employees
- for select to authenticated using (public.arabesque_has_role(array['owner','admin','hr_manager','accountant']));
+ for select to authenticated using (private.arabesque_has_role(array['owner','admin','hr_manager','accountant']));
 create policy "hr manages employees" on public.arabesque_employees
- for all to authenticated using (public.arabesque_has_role(array['owner','admin','hr_manager'])) with check (public.arabesque_has_role(array['owner','admin','hr_manager']));
+ for all to authenticated using (private.arabesque_has_role(array['owner','admin','hr_manager'])) with check (private.arabesque_has_role(array['owner','admin','hr_manager']));
 
 create policy "attendance read by hr" on public.arabesque_attendance
- for select to authenticated using (public.arabesque_has_role(array['owner','admin','hr_manager','accountant']));
+ for select to authenticated using (private.arabesque_has_role(array['owner','admin','hr_manager','accountant']));
 create policy "hr manages attendance" on public.arabesque_attendance
- for all to authenticated using (public.arabesque_has_role(array['owner','admin','hr_manager'])) with check (public.arabesque_has_role(array['owner','admin','hr_manager']));
+ for all to authenticated using (private.arabesque_has_role(array['owner','admin','hr_manager'])) with check (private.arabesque_has_role(array['owner','admin','hr_manager']));
 
 create policy "leave read by hr" on public.arabesque_leave_requests
- for select to authenticated using (public.arabesque_has_role(array['owner','admin','hr_manager']));
+ for select to authenticated using (private.arabesque_has_role(array['owner','admin','hr_manager']));
 create policy "hr manages leave" on public.arabesque_leave_requests
- for all to authenticated using (public.arabesque_has_role(array['owner','admin','hr_manager'])) with check (public.arabesque_has_role(array['owner','admin','hr_manager']));
+ for all to authenticated using (private.arabesque_has_role(array['owner','admin','hr_manager'])) with check (private.arabesque_has_role(array['owner','admin','hr_manager']));
 
 create policy "advances read by hr finance" on public.arabesque_employee_advances
- for select to authenticated using (public.arabesque_has_role(array['owner','admin','hr_manager','accountant']));
+ for select to authenticated using (private.arabesque_has_role(array['owner','admin','hr_manager','accountant']));
 create policy "hr finance manages advances" on public.arabesque_employee_advances
- for all to authenticated using (public.arabesque_has_role(array['owner','admin','hr_manager','accountant'])) with check (public.arabesque_has_role(array['owner','admin','hr_manager','accountant']));
+ for all to authenticated using (private.arabesque_has_role(array['owner','admin','hr_manager','accountant'])) with check (private.arabesque_has_role(array['owner','admin','hr_manager','accountant']));
 
 create policy "payroll read by authorized" on public.arabesque_payroll_runs
- for select to authenticated using (public.arabesque_has_role(array['owner','admin','hr_manager','accountant']));
+ for select to authenticated using (private.arabesque_has_role(array['owner','admin','hr_manager','accountant']));
 create policy "payroll managed by hr finance" on public.arabesque_payroll_runs
- for all to authenticated using (public.arabesque_has_role(array['owner','admin','hr_manager','accountant'])) with check (public.arabesque_has_role(array['owner','admin','hr_manager','accountant']));
+ for all to authenticated using (private.arabesque_has_role(array['owner','admin','hr_manager','accountant'])) with check (private.arabesque_has_role(array['owner','admin','hr_manager','accountant']));
 create policy "payroll items read by authorized" on public.arabesque_payroll_items
- for select to authenticated using (public.arabesque_has_role(array['owner','admin','hr_manager','accountant']));
+ for select to authenticated using (private.arabesque_has_role(array['owner','admin','hr_manager','accountant']));
 create policy "payroll items managed by hr finance" on public.arabesque_payroll_items
- for all to authenticated using (public.arabesque_has_role(array['owner','admin','hr_manager','accountant'])) with check (public.arabesque_has_role(array['owner','admin','hr_manager','accountant']));
+ for all to authenticated using (private.arabesque_has_role(array['owner','admin','hr_manager','accountant'])) with check (private.arabesque_has_role(array['owner','admin','hr_manager','accountant']));
 
 create policy "inventory read by operations" on public.arabesque_inventory_items
- for select to authenticated using (public.arabesque_has_role(array['owner','admin','warehouse','production']));
+ for select to authenticated using (private.arabesque_has_role(array['owner','admin','warehouse','production']));
 create policy "inventory managed by warehouse" on public.arabesque_inventory_items
- for all to authenticated using (public.arabesque_has_role(array['owner','admin','warehouse'])) with check (public.arabesque_has_role(array['owner','admin','warehouse']));
+ for all to authenticated using (private.arabesque_has_role(array['owner','admin','warehouse'])) with check (private.arabesque_has_role(array['owner','admin','warehouse']));
 
 create policy "sales read" on public.arabesque_sales_orders
- for select to authenticated using (public.arabesque_has_role(array['owner','admin','sales','accountant']));
+ for select to authenticated using (private.arabesque_has_role(array['owner','admin','sales','accountant']));
 create policy "sales managed" on public.arabesque_sales_orders
- for all to authenticated using (public.arabesque_has_role(array['owner','admin','sales'])) with check (public.arabesque_has_role(array['owner','admin','sales']));
+ for all to authenticated using (private.arabesque_has_role(array['owner','admin','sales'])) with check (private.arabesque_has_role(array['owner','admin','sales']));
 
 create policy "production read" on public.arabesque_production_orders
- for select to authenticated using (public.arabesque_has_role(array['owner','admin','production','warehouse']));
+ for select to authenticated using (private.arabesque_has_role(array['owner','admin','production','warehouse']));
 create policy "production managed" on public.arabesque_production_orders
- for all to authenticated using (public.arabesque_has_role(array['owner','admin','production'])) with check (public.arabesque_has_role(array['owner','admin','production']));
+ for all to authenticated using (private.arabesque_has_role(array['owner','admin','production'])) with check (private.arabesque_has_role(array['owner','admin','production']));
 
 create policy "purchases read" on public.arabesque_purchase_orders
- for select to authenticated using (public.arabesque_has_role(array['owner','admin','warehouse','accountant']));
+ for select to authenticated using (private.arabesque_has_role(array['owner','admin','warehouse','accountant']));
 create policy "purchases managed" on public.arabesque_purchase_orders
- for all to authenticated using (public.arabesque_has_role(array['owner','admin','warehouse'])) with check (public.arabesque_has_role(array['owner','admin','warehouse']));
+ for all to authenticated using (private.arabesque_has_role(array['owner','admin','warehouse'])) with check (private.arabesque_has_role(array['owner','admin','warehouse']));
 
 create policy "quality read" on public.arabesque_quality_checks
- for select to authenticated using (public.arabesque_has_role(array['owner','admin','production','warehouse']));
+ for select to authenticated using (private.arabesque_has_role(array['owner','admin','production','warehouse']));
 create policy "quality managed" on public.arabesque_quality_checks
- for all to authenticated using (public.arabesque_has_role(array['owner','admin','production'])) with check (public.arabesque_has_role(array['owner','admin','production']));
+ for all to authenticated using (private.arabesque_has_role(array['owner','admin','production'])) with check (private.arabesque_has_role(array['owner','admin','production']));
 
 create policy "ledger read by finance" on public.arabesque_ledger_entries
- for select to authenticated using (public.arabesque_has_role(array['owner','admin','accountant']));
+ for select to authenticated using (private.arabesque_has_role(array['owner','admin','accountant']));
 create policy "ledger managed by finance" on public.arabesque_ledger_entries
- for all to authenticated using (public.arabesque_has_role(array['owner','admin','accountant'])) with check (public.arabesque_has_role(array['owner','admin','accountant']));
+ for all to authenticated using (private.arabesque_has_role(array['owner','admin','accountant'])) with check (private.arabesque_has_role(array['owner','admin','accountant']));
 
 create policy "notifications own or owner" on public.arabesque_notifications
- for select to authenticated using (user_id=(select auth.uid()) or public.arabesque_has_role(array['owner','admin']));
+ for select to authenticated using (user_id=(select auth.uid()) or private.arabesque_has_role(array['owner','admin']));
 create policy "notifications own update" on public.arabesque_notifications
  for update to authenticated using (user_id=(select auth.uid())) with check (user_id=(select auth.uid()));
 create policy "audit read by owner" on public.arabesque_audit_log
- for select to authenticated using (public.arabesque_has_role(array['owner','admin']));
+ for select to authenticated using (private.arabesque_has_role(array['owner','admin']));
 create policy "audit insert authenticated" on public.arabesque_audit_log
  for insert to authenticated with check (actor=(select auth.uid()));
 
