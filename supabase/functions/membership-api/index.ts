@@ -35,14 +35,14 @@ async function admin(req: Request) {
   }
   return ctx;
 }
-async function body(req: Request) {
+async function body(req: Request): Promise<Record<string, unknown>> {
   const raw = await req.text();
   if (raw.length > 12000) fail(413, "Request too large.");
   try {
     const value = JSON.parse(raw);
     if (!value || Array.isArray(value) || typeof value !== "object") throw new Error();
     return value as Record<string, unknown>;
-  } catch { fail(400, "Invalid JSON body."); }
+  } catch { return fail(400, "Invalid JSON body."); }
 }
 function cleanFeatures(value: unknown) {
   if (!Array.isArray(value) || value.length > 20) fail(400, "Features must be a list of up to 20 items.");
