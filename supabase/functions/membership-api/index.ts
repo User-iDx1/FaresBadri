@@ -53,13 +53,13 @@ function cleanFeatures(value: unknown) {
     return v;
   });
 }
-async function syncRoomAccess(userId: string, tier: string) {
+async function syncRoomAccess(userId: string, tier: string, staffAccess = false) {
   const rank = tier === "elite" ? 2 : tier === "pro" ? 1 : 0;
   const { data: rooms, error: roomError } = await service.from("portal_rooms")
     .select("id,required_plan").eq("is_active", true);
   if (roomError) throw roomError;
   const allowed = (rooms || []).filter((room: any) =>
-    room.required_plan === "free" ||
+    staffAccess || room.required_plan === "free" ||
     (rank >= 1 && room.required_plan === "pro") ||
     (rank >= 2 && room.required_plan === "elite")
   );
@@ -105,7 +105,7 @@ Deno.serve(async req => {
       return json(data || []);
     }
     if (req.method === "GET" && path === "me") {
-      const { user } = await signedUser(req);
+      const { user, sb } = await signedUser(req);
       const now = new Date().toISOString();
       const [{ data: subscriptions, error: subError }, { data: trials, error: trialError }] = await Promise.all([
         service.from("membership_subscriptions").select("id,plan_id,status,starts_at,ends_at,provider").eq("user_id", user.id).in("status", ["trialing","active","pending"]).or("ends_at.is.null,ends_at.gt." + now).order("created_at", { ascending: false }).limit(10),
@@ -115,7 +115,9 @@ Deno.serve(async req => {
       if (trialError) throw trialError;
       const tier = (subscriptions || []).some((row: any) => row.plan_id === "elite") ? "elite"
         : (subscriptions || []).some((row: any) => row.plan_id === "pro") ? "pro" : "free";
-      await syncRoomAccess(user.id, tier);
+      const { data: teamRole } = await sb.rpc("current_team_role");
+      const staffAccess = ["owner","founder","admin","moderator"].includes(String(teamRole || ""));
+      await syncRoomAccess(user.id, tier, staffAccess);
       return json({ subscriptions: subscriptions || [], trials: trials || [], tier, now });
     }
     if (req.method === "POST" && path === "trial/start") {
