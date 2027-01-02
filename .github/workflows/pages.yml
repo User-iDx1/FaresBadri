@@ -59,6 +59,7 @@ jobs:
           test -s supabase/migrations/20270102101722_emoryvix_membership_room_access.sql
           test -s supabase/migrations/20270102101847_restrict_membership_management_to_admin_roles.sql
           test -s supabase/migrations/20270102101933_preserve_manual_room_membership_grants.sql
+          test -s supabase/migrations/20270102102233_seed_emoryvix_default_community_rooms.sql
       - name: Prepare Emory Vix static site
         run: |
           set -euo pipefail
