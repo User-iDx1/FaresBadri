@@ -8,3 +8,6 @@ verify_jwt = false
 
 [functions.paypal-checkout]
 verify_jwt = false
+
+[functions.membership-api]
+verify_jwt = false
