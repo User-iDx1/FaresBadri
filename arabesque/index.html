@@ -43,7 +43,7 @@
    <span class="connection" id="connectionState"><i></i>وضع محلي</span>
    <button class="icon-btn" id="langBtn" title="Language">EN</button>
    <button class="icon-btn notification-btn" data-goto="notifications" title="Notifications">♧<em id="topAlertCount">0</em></button>
-   <div class="user-chip"><div class="avatar small-avatar">AD</div><span><b>مدير النظام</b><small>Administrator</small></span></div>
+   <div class="user-chip"><div class="avatar small-avatar">AD</div><span><b id="currentUser">مدير النظام</b><small id="roleLabel">Administrator</small></span><button class="icon-btn" id="signOutBtn" title="تسجيل الخروج">↪</button></div>
   </div>
  </header>
  <section class="hero-strip"><div><span class="eyebrow">FACTORY INTELLIGENCE / 2027</span><h1 id="welcomeTitle">إدارة المصنع، بصورة أوضح.</h1><p>كل العمليات والموارد والقرارات التشغيلية في مساحة واحدة.</p></div><div class="hero-meta"><span id="liveClock">--:--:--</span><small id="todayDate">02 يناير 2027</small></div></section>
@@ -103,7 +103,7 @@
  <footer class="footer">ARABESQUE ERP <span>•</span> PRIVATE FACTORY OPERATIONS <span>•</span> 2027</footer>
 </main></div>
 
-<div class="modal-backdrop" id="modal" hidden><form class="modal" id="modalForm"><div class="modal-head"><div><span class="eyebrow">SECURE WORKFLOW</span><h3 id="modalTitle">إجراء جديد</h3></div><button type="button" class="icon-btn" id="modalClose">×</button></div><div id="modalFields" class="modal-fields"></div><div class="modal-actions"><button type="button" class="btn btn-ghost" id="cancelModal">إلغاء</button><button type="submit" class="btn btn-primary" id="modalSubmit">متابعة</button></div></form></div>
+<div class="auth-gate" id="authGate" hidden><form id="authForm" class="auth-card"><span class="brand-mark auth-mark">A</span><span class="eyebrow">ARABESQUE SECURE ACCESS</span><h2>تسجيل الدخول</h2><p>سجّل الدخول بحساب مخوّل للوصول إلى بيانات المصنع.</p><label>البريد الإلكتروني<input name="email" type="email" autocomplete="username" required></label><label>كلمة المرور<input name="password" type="password" autocomplete="current-password" required></label><button class="btn btn-primary" type="submit">دخول آمن</button><small id="authError">يلزم تعيين دور للمستخدم من مسؤول قاعدة البيانات.</small></form></div><div class="modal-backdrop" id="modal" hidden><form class="modal" id="modalForm"><div class="modal-head"><div><span class="eyebrow">SECURE WORKFLOW</span><h3 id="modalTitle">إجراء جديد</h3></div><button type="button" class="icon-btn" id="modalClose">×</button></div><div id="modalFields" class="modal-fields"></div><div class="modal-actions"><button type="button" class="btn btn-ghost" id="cancelModal">إلغاء</button><button type="submit" class="btn btn-primary" id="modalSubmit">متابعة</button></div></form></div>
 <div class="confirm-backdrop" id="confirmModal" hidden><div class="confirm-card"><span class="confirm-icon">!</span><h3 id="confirmTitle">تأكيد العملية</h3><p id="confirmText">هل أنت متأكد من تنفيذ هذه العملية؟</p><div class="confirm-actions"><button class="btn btn-ghost" id="confirmCancel">مراجعة</button><button class="btn btn-danger" id="confirmAccept">تأكيد نهائي</button></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="./config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./erp.js"></script>
