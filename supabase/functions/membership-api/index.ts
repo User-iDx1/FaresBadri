@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const URL = Deno.env.get("SUPABASE_URL")!;
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ORIGIN = "https://user-idx1.github.io";
@@ -14,18 +14,18 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
   status, headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }
 });
 const fail = (status: number, message: string): never => { throw Object.assign(new Error(message), { status }); };
-const service = createClient(URL, SERVICE, { auth: { persistSession: false, autoRefreshToken: false } });
-const userClient = (token: string) => createClient(URL, ANON, {
+const service = createClient(SUPABASE_URL, SERVICE, { auth: { persistSession: false, autoRefreshToken: false } });
+const userClient = (token: string) => createClient(SUPABASE_URL, ANON, {
   auth: { persistSession: false, autoRefreshToken: false },
   global: { headers: { Authorization: "Bearer " + token } },
 });
 async function signedUser(req: Request) {
   const token = (req.headers.get("Authorization") || "").match(/^Bearer\s+(.+)$/i)?.[1];
-  if (!token) fail(401, "Sign in to continue.");
+  if (typeof token !== "string" || !token) return fail(401, "Sign in to continue.");
   const sb = userClient(token);
   const { data, error } = await sb.auth.getUser(token);
-  if (error || !data.user) fail(401, "Your session is invalid or expired.");
-  return { user: data.user, sb };
+  if (error || !data.user) return fail(401, "Your session is invalid or expired.");
+  return { user: data.user!, sb };
 }
 async function admin(req: Request) {
   const ctx = await signedUser(req);
@@ -44,12 +44,13 @@ async function body(req: Request): Promise<Record<string, unknown>> {
     return value as Record<string, unknown>;
   } catch { return fail(400, "Invalid JSON body."); }
 }
-function cleanFeatures(value: unknown) {
-  if (!Array.isArray(value) || value.length > 20) fail(400, "Features must be a list of up to 20 items.");
-  return value.map(x => {
-    if (typeof x !== "string") fail(400, "Invalid feature.");
+function cleanFeatures(value: unknown): string[] {
+  if (!Array.isArray(value) || value.length > 20) return fail(400, "Features must be a list of up to 20 items.");
+  const list = value as unknown[];
+  return list.map((x: unknown) => {
+    if (typeof x !== "string") return fail(400, "Invalid feature.");
     const v = x.trim();
-    if (!v || v.length > 180) fail(400, "Invalid feature length.");
+    if (!v || v.length > 180) return fail(400, "Invalid feature length.");
     return v;
   });
 }
@@ -128,7 +129,7 @@ Deno.serve(async req => {
       const { data: plan, error: planError } = await service.from("membership_plans")
         .select("id,trial_days,is_active").eq("id", planId).maybeSingle();
       if (planError) throw planError;
-      if (!plan || !plan.is_active || !plan.trial_days) fail(400, "This plan does not offer a free trial.");
+      if (!plan || !plan.is_active || !plan.trial_days) return fail(400, "This plan does not offer a free trial.");
       const { data: existing, error: existingError } = await service.from("membership_trial_claims")
         .select("id").eq("user_id", user.id).eq("plan_id", planId).maybeSingle();
       if (existingError) throw existingError;
