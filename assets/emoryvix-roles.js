@@ -12,8 +12,9 @@ async function load(){
  const ids=(members||[]).map(x=>x.user_id);
  let profiles=[];
  if(ids.length){const p=await sb.from("community_profiles").select("user_id,display_name").in("user_id",ids);if(!p.error)profiles=p.data||[];}
+ const roleIds=(roles||[]).map(r=>r.id);let assignments=[];if(roleIds.length){const a=await sb.from("portal_custom_role_members").select("role_id,user_id").in("role_id",roleIds);if(!a.error)assignments=a.data||[];}
  const roleList=$("#ev-role-list");
- if(roleList)roleList.innerHTML=(roles||[]).map(r=>'<div class="ev-role-row"><span class="ev-role-chip" style="--role-color:'+esc(r.color)+'">'+esc(r.name)+'</span><small>'+((members||[]).filter(m=>false).length)+' role</small><button type="button" data-role-delete="'+r.id+'" aria-label="Delete role">×</button></div>').join("")||'<p class="ev-muted">No custom roles yet.</p>';
+ if(roleList)roleList.innerHTML=(roles||[]).map(r=>'<div class="ev-role-row"><span class="ev-role-chip" style="--role-color:'+esc(r.color)+'">'+esc(r.name)+'</span><small>'+assignments.filter(a=>a.role_id===r.id).length+' members</small><button type="button" data-role-delete="'+r.id+'" aria-label="Delete role">×</button></div>').join("")||'<p class="ev-muted">No custom roles yet.</p>';
  const roleSelect=$("#ev-role-select"),memberSelect=$("#ev-member-select");
  if(roleSelect)roleSelect.innerHTML='<option value="">Select a role</option>'+(roles||[]).map(r=>'<option value="'+r.id+'">'+esc(r.name)+'</option>').join("");
  if(memberSelect)memberSelect.innerHTML='<option value="">Select a room member</option>'+(members||[]).map(m=>{const p=profiles.find(x=>x.user_id===m.user_id);return '<option value="'+m.user_id+'">'+esc(p?.display_name||m.user_id.slice(0,8))+' · '+esc(m.member_role)+'</option>';}).join("");
