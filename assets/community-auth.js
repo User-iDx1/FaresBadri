@@ -1,0 +1,11 @@
+(()=>{"use strict";
+const sb=window.FB_SUPABASE,$=s=>document.querySelector(s);
+const msg=(text,error=false)=>{const el=$("#authmsg");if(el){el.textContent=text||"";el.classList.toggle("is-error",error);}};
+const busy=value=>document.querySelectorAll("#google,#github,#email-login,#email-signup,#auth-reset").forEach(b=>b.disabled=value);
+const redirect=new URL("/FaresBadri/discord/",location.origin).href;
+async function run(action){busy(true);try{await action();}catch(e){msg(e.message||"Authentication failed. Please try again.",true);}finally{busy(false);}}
+$("#google")?.addEventListener("click",()=>run(async()=>{msg("Connecting to Google…");const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:redirect,queryParams:{access_type:"offline",prompt:"select_account"}}});if(error)throw error;}));
+$("#auth-email-form")?.addEventListener("submit",e=>{e.preventDefault();run(async()=>{const email=$("#auth-email").value.trim(),password=$("#auth-password").value;if(!email||!password)throw Error("Enter your email and password.");const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;msg("Signed in. Loading your workspace…");});});
+$("#email-signup")?.addEventListener("click",()=>run(async()=>{const email=$("#auth-email").value.trim(),password=$("#auth-password").value;if(!email||password.length<8)throw Error("Enter a valid email and a password of at least 8 characters.");msg("Creating your account…");const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:redirect}});if(error)throw error;if(data.session)msg("Account created. Opening your community…");else msg("Account created. Check your email to confirm your address, then sign in.");}));
+$("#auth-reset")?.addEventListener("click",()=>run(async()=>{const email=$("#auth-email").value.trim();if(!email)throw Error("Enter your email address first.");const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:redirect});if(error)throw error;msg("Password reset link sent. Check your inbox.");}));
+})();
