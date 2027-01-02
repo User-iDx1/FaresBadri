@@ -1,4 +1,4 @@
-name: Validate platform suite
+name: Validate Emory Vix platform
 on:
   pull_request:
     branches: [main]
@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check all JavaScript syntax
+      - name: Check JavaScript syntax
         run: |
           set -euo pipefail
           for file in assets/*.js; do
@@ -24,47 +24,44 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - name: Type-check all Supabase Edge Functions
+      - name: Type-check Edge Functions
         run: |
           deno check supabase/functions/site-api/index.ts
           deno check supabase/functions/site-control/index.ts
           deno check supabase/functions/paypal-checkout/index.ts
-      - name: Check required platform files
+          deno check supabase/functions/membership-api/index.ts
+      - name: Verify three-page Emory Vix platform
         run: |
-          test -s supabase/functions/site-control/index.ts
-          test -s assets/platform.css
-          test -s assets/design-system-2027.css
-          test -s assets/community-discord.css
+          set -euo pipefail
+          test -s index.html
+          test -s discord/index.html
+          test -s admin/index.html
+          test -s assets/emoryvix-home.js
+          test -s assets/discord-academy.js
+          test -s assets/admin-membership.js
+          test -s assets/rooms.js
           test -s assets/community-ui.js
           test -s assets/community-features.js
-          grep -q 'community-discord.css' rooms/index.html
-          grep -q 'community-ui.js' rooms/index.html
-          grep -q 'community-features.js' rooms/index.html
-          for page in index.html academy/index.html admin/index.html learn/index.html rooms/index.html; do
-            grep -q 'design-system-2027.css' "$page"
-          done
-          for page in academy/index.html learn/index.html rooms/index.html; do
-            grep -q 'assets/platform.css' "$page"
-          done
-          test -s migrations/0003_platform_suite.sql
-          test -s migrations/0004_fix_newsletter_email_validation.sql
-          grep -q "site-control.js" index.html || grep -q "site-insights.js" index.html
-          grep -q "admin-platform.js" admin/index.html
-          grep -q "admin-academy.js" admin/index.html
-          grep -q "admin-reviews.js" admin/index.html
-          for page in academy admin ai-world learn rooms simulator test-simulator workspace; do
-            test -s "$page/index.html"
-          done
-          test -s supabase/migrations/20261231123000_create_client_student_rooms.sql
-          test -s supabase/migrations/20270101210000_community_chat_features.sql
-          test -s supabase/migrations/20270101211000_community_realtime_publication.sql
-          test -s supabase/migrations/20270101212000_community_message_notifications.sql
-          test -s supabase/migrations/20270102120000_community_notifications_insert_grant.sql
-          grep -q "portal_room_messages" supabase/migrations/20261231123000_create_client_student_rooms.sql
-          grep -q 'current_team_role' assets/ai-world.js
-          grep -q 'three.module.js' assets/ai-world.js
-          grep -q 'ai_system_tasks' supabase/migrations/20261231122302_create_ai_mega_system_core.sql
-          grep -q 'ai_system_approvals' supabase/migrations/20261231122302_create_ai_mega_system_core.sql
-          grep -q 'ai_system_task_events' supabase/migrations/20261231122302_create_ai_mega_system_core.sql
-          test -s supabase/migrations/20261231122418_enable_ai_mega_realtime.sql
-          grep -q 'current_team_role' assets/ai-world.js
+          test -s assets/admin-platform.js
+          test -s assets/admin-academy.js
+          test -s assets/admin-reviews.js
+          test -s assets/admin-community.js
+          test -s assets/admin-payments.js
+          test -s assets/admin-team.js
+          grep -q 'Explore Plans' index.html
+          grep -q 'membership-api' assets/emoryvix-home.js
+          grep -q 'discord-academy.js' discord/index.html
+          grep -q 'admin-membership.js' admin/index.html
+          grep -q 'location.replace' rooms/index.html
+          grep -q 'location.replace' academy/index.html
+          grep -q 'location.replace' learn/index.html
+          grep -q 'location.replace' ai-world/index.html
+          grep -q 'location.replace' simulator/index.html
+          grep -q 'location.replace' test-simulator/index.html
+          grep -q 'location.replace' workspace/index.html
+          grep -q 'location.replace' academy/manage.html
+          test -s supabase/functions/membership-api/index.ts
+          test -s supabase/migrations/20270102101015_emoryvix_membership_plans_and_trials.sql
+          test -s supabase/migrations/20270102101310_emoryvix_course_membership_tiers.sql
+          grep -q 'membership_trial_claims' supabase/migrations/20270102101015_emoryvix_membership_plans_and_trials.sql
+          grep -q 'required_plan' supabase/migrations/20270102101310_emoryvix_course_membership_tiers.sql
