@@ -13,7 +13,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           set -euo pipefail
-          for file in assets/*.js; do
+          for file in assets/*.js arabesque/erp.js; do
             if [ "$file" = "assets/ai-world.js" ]; then
               node --input-type=module --check < "$file"
             else
@@ -30,12 +30,15 @@ jobs:
           deno check supabase/functions/site-control/index.ts
           deno check supabase/functions/paypal-checkout/index.ts
           deno check supabase/functions/membership-api/index.ts
-      - name: Verify three-page Emory Vix platform
+      - name: Verify platform and ARABESQUE entry points
         run: |
           set -euo pipefail
           test -s index.html
           test -s discord/index.html
           test -s admin/index.html
+          test -s arabesque/index.html
+          test -s arabesque/erp.css
+          test -s arabesque/erp.js
           test -s assets/emoryvix-home.js
           test -s assets/discord-academy.js
           test -s assets/admin-membership.js
