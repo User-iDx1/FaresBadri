@@ -1,89 +1,104 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080b0d"><title>المجتمع | Fares Badri</title>
+<meta name="theme-color" content="#1e1f22"><meta name="description" content="EmoryVix — a secure learning and community space.">
+<title>EmoryVix | Community</title>
 <link rel="stylesheet" href="/FaresBadri/assets/platform.css">
-
 <link rel="stylesheet" href="/FaresBadri/assets/design-system-2027.css">
 <link rel="stylesheet" href="/FaresBadri/assets/brand-experience.css">
 <link rel="stylesheet" href="/FaresBadri/assets/community-discord.css">
 <link rel="stylesheet" href="/FaresBadri/assets/discord-experience.css">
+<link rel="stylesheet" href="/FaresBadri/assets/emoryvix.css">
 </head>
 <body class="community-page">
 <section id="auth" class="auth-screen">
   <div class="auth-card">
-    <a class="auth-brand" href="/FaresBadri/">FARES BADRI <span>COMMUNITY</span></a>
-    <div class="auth-mark">FB</div>
-    <h1>مجتمع Fares Badri</h1>
-    <p>مساحة واحدة للتعلّم، النقاش، ومتابعة مشاريعك مع المجتمع.</p>
-    <button class="auth-provider" id="github" type="button"><span class="provider-icon">⌘</span> تسجيل الدخول باستخدام GitHub</button>
-    <p class="auth-note">دخول آمن بحساب GitHub فقط. لا تحتاج إلى إنشاء كلمة مرور جديدة.</p>
+    <a class="auth-brand" href="/FaresBadri/">EMORYVIX <span>LEARNING · COMMUNITY</span></a>
+    <div class="auth-mark">EV</div>
+    <h1>Welcome to EmoryVix</h1>
+    <p>Your courses, communities and conversations — in one workspace.</p>
+    <button class="auth-provider" id="github" type="button"><span class="provider-icon">⌘</span> Continue with GitHub</button>
+    <p class="auth-note">Secure sign-in with your GitHub account. No new password required.</p>
     <p id="authmsg" class="auth-message" role="status" aria-live="polite"></p>
-    <a class="back-link" href="/FaresBadri/">العودة إلى الموقع الرئيسي</a>
+    <a class="back-link" href="/FaresBadri/">Back to home</a>
   </div>
 </section>
 <div id="app" class="discord-shell hidden">
-  <aside class="server-rail" aria-label="التنقل الرئيسي">
-    <a class="server-logo active" href="/FaresBadri/" title="Fares Badri">FB</a>
+  <aside class="server-rail" aria-label="Main navigation">
+    <a class="server-logo active" href="/FaresBadri/" title="EmoryVix">EV</a>
     <span class="rail-separator"></span>
-    <button class="server-logo community-logo active" title="المجتمع">✦</button>
-    <a class="server-logo" href="/FaresBadri/academy/" title="الأكاديمية">▤</a>
-    <a class="server-logo" href="/FaresBadri/learn/" title="مساحة الطالب">⌂</a>
+    <button class="server-logo community-logo active" title="Community">✦</button>
+    <a class="server-logo" href="/FaresBadri/academy/" title="Academy">▤</a>
+    <a class="server-logo" href="/FaresBadri/learn/" title="My learning">⌂</a>
+    <a class="server-logo" href="/FaresBadri/admin/" title="Admin">⚙</a>
     <span class="rail-spacer"></span>
-    <button class="server-logo rail-logout" id="logout" title="تسجيل الخروج" aria-label="تسجيل الخروج">↪</button>
+    <button class="server-logo rail-logout" id="logout" title="Sign out" aria-label="Sign out">↪</button>
   </aside>
   <aside class="channel-sidebar" id="channel-sidebar">
-    <header class="workspace-head"><div><strong>Fares Badri</strong><small>COMMUNITY SPACE</small></div><span class="workspace-status"></span></header>
-    <div class="sidebar-search"><span>⌕</span><input id="room-search" type="search" placeholder="ابحث في الغرف…" aria-label="ابحث في الغرف"></div>
-    <div class="sidebar-section-head"><span>مساحاتك</span><span class="section-count" id="room-count">0</span></div>
-    <div id="room-list" class="channel-list" aria-label="قائمة الغرف"><p class="sidebar-loading">جارٍ تحميل الغرف…</p></div>
+    <header class="workspace-head"><div><strong>EmoryVix</strong><small>COMMUNITY WORKSPACE</small></div><span class="workspace-status"></span></header>
+    <div class="sidebar-search"><span>⌕</span><input id="room-search" type="search" placeholder="Find a channel..." aria-label="Find a channel"></div>
+    <div class="sidebar-section-head"><span>Your channels</span><span class="section-count" id="room-count">0</span></div>
+    <div id="room-list" class="channel-list" aria-label="Channel list"><p class="sidebar-loading">Loading channels...</p></div>
     <details id="admin" class="admin-drawer hidden">
-      <summary><span>⚙</span> إدارة المجتمع</summary>
+      <summary><span>⚙</span> Workspace management</summary>
       <div class="admin-drawer-body">
-        <label>اسم المساحة<input class="field" id="room-title" maxlength="140" placeholder="مثال: مجتمع المطورين"></label>
-        <label>الوصف<textarea class="field" id="room-desc" maxlength="1200" placeholder="وصف المساحة"></textarea></label>
-        <label>الدورة المرتبطة<select class="field" id="room-course"><option value="">بدون دورة</option></select></label>
-        <label>نوع المساحة<select class="field" id="room-type"><option value="community">مجتمع</option><option value="course">غرفة دورة</option><option value="student">غرفة طلاب</option><option value="client">غرفة عميل</option></select></label>
-        <button class="admin-action" id="create-room">＋ إنشاء مساحة</button>
+        <label>Channel name<input class="field" id="room-title" maxlength="140" placeholder="e.g. general"></label>
+        <label>Description<textarea class="field" id="room-desc" maxlength="1200" placeholder="What is this channel for?"></textarea></label>
+        <label>Linked course<select class="field" id="room-course"><option value="">No linked course</option></select></label>
+        <label>Channel type<select class="field" id="room-type"><option value="community">Community</option><option value="course">Course</option><option value="student">Students</option><option value="client">Client</option></select></label>
+        <button class="admin-action" id="create-room">＋ Create channel</button>
         <hr>
-        <label>بريد العضو<input class="field" id="member-email" type="email" placeholder="name@example.com"></label>
-        <label>رتبة الغرفة<select class="field" id="member-role"><option value="member">عضو</option><option value="moderator">مشرف</option></select></label>
-        <button class="admin-action secondary" id="add-member">إضافة عضو للمساحة الحالية</button>
+        <label>Member email<input class="field" id="member-email" type="email" placeholder="member@example.com"></label>
+        <label>Base role<select class="field" id="member-role"><option value="member">Member</option><option value="moderator">Moderator</option></select></label>
+        <button class="admin-action secondary" id="add-member">Add member to current channel</button>
+        <hr>
+        <h3 class="ev-admin-heading">Custom roles</h3>
+        <p class="ev-muted">Create role labels and control who can send messages in this channel.</p>
+        <label>Role name<input class="field" id="ev-role-name" maxlength="40" placeholder="e.g. Mentor"></label>
+        <label>Role color<input class="field" id="ev-role-color" type="color" value="#5865F2"></label>
+        <label class="ev-check"><input id="ev-role-can-send" type="checkbox" checked> Can send messages</label>
+        <button class="admin-action" id="ev-role-create">Create custom role</button>
+        <div id="ev-role-list" class="ev-role-list"><p class="ev-muted">No custom roles yet.</p></div>
+        <label>Assign role<select class="field" id="ev-role-select"><option value="">Select a role</option></select></label>
+        <label>Room member<select class="field" id="ev-member-select"><option value="">Select a member</option></select></label>
+        <button class="admin-action secondary" id="ev-role-assign">Assign role</button>
+        <p id="ev-role-status" class="notice" role="status"></p>
         <p id="admin-msg" class="notice" role="status"></p>
       </div>
     </details>
     <footer class="sidebar-user">
-      <div class="user-avatar" id="self-avatar">FB</div><div class="user-meta"><strong id="self-name">حسابك</strong><small id="self-role">عضو المجتمع</small></div>
-      <button class="user-settings" id="user-logout" title="تسجيل الخروج" aria-label="تسجيل الخروج">⋯</button>
+      <div class="user-avatar" id="self-avatar">EV</div><div class="user-meta"><strong id="self-name">Your account</strong><small id="self-role">Community member</small></div>
+      <button class="user-settings" id="user-logout" title="Sign out" aria-label="Sign out">⋯</button>
     </footer>
   </aside>
   <main class="chat-workspace">
     <header class="chat-topbar">
-      <button class="mobile-menu" id="mobile-menu" aria-label="فتح قائمة الغرف">☰</button>
-      <div class="channel-title"><span class="hash-mark">#</span><div><h1 id="room-heading">اختر مساحة</h1><small id="room-description">مساحة المجتمع الخاصة بك</small></div></div>
-      <div class="chat-tools"><button id="open-dms" type="button" title="الرسائل الخاصة">✉</button><button id="open-members" type="button" title="الأعضاء">♙</button><button id="open-notifications" type="button" title="الإشعارات">♢</button><span class="online-indicator"></span><span id="room-kind">COMMUNITY</span><button id="refresh-room" title="تحديث المحادثة" aria-label="تحديث المحادثة">↻</button><button id="logout-top" title="تسجيل الخروج" aria-label="تسجيل الخروج">⇥</button></div>
+      <button class="mobile-menu" id="mobile-menu" aria-label="Open channel list">☰</button>
+      <div class="channel-title"><span class="hash-mark">#</span><div><h1 id="room-heading">Choose a channel</h1><small id="room-description">Your EmoryVix community workspace</small></div></div>
+      <div class="chat-tools"><button id="open-dms" type="button" title="Direct messages">✉</button><button id="open-members" type="button" title="Members">♙</button><button id="open-notifications" type="button" title="Notifications">♢</button><span class="online-indicator"></span><span id="room-kind">COMMUNITY</span><button id="refresh-room" title="Refresh" aria-label="Refresh">↻</button><button id="logout-top" title="Sign out" aria-label="Sign out">⇥</button></div>
     </header>
-    <section class="chat-feed" id="messages" aria-live="polite"><div class="welcome-state"><div class="welcome-symbol">#</div><h2>أهلاً بك في مجتمع Fares Badri</h2><p>اختر مساحة من القائمة وابدأ المشاركة.</p></div></section>
+    <section class="chat-feed" id="messages" aria-live="polite"><div class="welcome-state"><div class="welcome-symbol">#</div><h2>Welcome to EmoryVix</h2><p>Select a channel and start a conversation.</p></div></section>
     <form class="message-composer" id="composer-form">
-      <button type="button" class="composer-plus" id="composer-plus" title="إضافة مرفق" aria-label="إضافة مرفق">＋</button><input type="file" id="community-file" hidden accept="image/*,.pdf,.txt,.zip">
-      <input id="message" maxlength="4000" autocomplete="off" placeholder="اكتب رسالة…" disabled aria-label="اكتب رسالة">
-      <span class="composer-hint">Enter للإرسال</span>
-      <button class="send-button" id="send" type="submit" disabled aria-label="إرسال الرسالة">➤</button>
+      <button type="button" class="composer-plus" id="composer-plus" title="Attach a file" aria-label="Attach a file">＋</button><input type="file" id="community-file" hidden accept="image/*,.pdf,.txt,.zip">
+      <input id="message" maxlength="4000" autocomplete="off" placeholder="Message this channel..." disabled aria-label="Message this channel">
+      <span class="composer-hint">Enter to send</span>
+      <button class="send-button" id="send" type="submit" disabled aria-label="Send message">➤</button>
     </form>
     <div class="mobile-backdrop" id="mobile-backdrop"></div>
   </main>
   <aside class="member-sidebar" id="member-sidebar">
-    <div class="member-head"><span class="member-head-icon">♙</span><strong>تفاصيل المساحة</strong></div>
-    <div class="space-card"><div class="space-cover"><span>FB</span></div><h2 id="side-room-title">Fares Badri Community</h2><p id="side-room-description">مساحة للنقاش والتعلّم والعمل المشترك.</p><div class="space-stats"><div><b id="side-room-type">COMMUNITY</b><small>النوع</small></div><div><b>PRIVATE</b><small>الوصول</small></div></div></div>
-    <div class="member-section"><div class="member-section-title">حول المساحة</div><p>تُعرض الغرف والرسائل وفق عضويتك وصلاحيات حسابك.</p><div class="member-security">◈ الوصول محمي بعضوية المساحة</div></div>
-    <a class="sidebar-link" href="/FaresBadri/academy/">▤ <span>استكشف الأكاديمية</span> ↗</a>
-    <a class="sidebar-link" href="/FaresBadri/learn/">⌂ <span>مساحة الطالب</span> ↗</a>
-    <section class="community-tools-panel hidden" id="community-tools-panel" aria-live="polite"><header><strong id="feature-panel-title">المجتمع</strong><button id="close-feature-panel" type="button" aria-label="إغلاق">×</button></header><div id="feature-panel-content"></div></section>
+    <div class="member-head"><span class="member-head-icon">♙</span><strong>Channel details</strong></div>
+    <div class="space-card"><div class="space-cover"><span>EV</span></div><h2 id="side-room-title">EmoryVix Community</h2><p id="side-room-description">A focused place to learn, discuss and build together.</p><div class="space-stats"><div><b id="side-room-type">COMMUNITY</b><small>TYPE</small></div><div><b>MEMBERS ONLY</b><small>ACCESS</small></div></div></div>
+    <div class="member-section"><div class="member-section-title">About this channel</div><p>Channels and messages are available according to your membership and permissions.</p><div class="member-security">◈ Protected by room membership and database policies</div></div>
+    <a class="sidebar-link" href="/FaresBadri/academy/">▤ <span>Explore Academy</span> ↗</a>
+    <a class="sidebar-link" href="/FaresBadri/learn/">⌂ <span>My learning</span> ↗</a>
+    <section class="community-tools-panel hidden" id="community-tools-panel" aria-live="polite"><header><strong id="feature-panel-title">Community</strong><button id="close-feature-panel" type="button" aria-label="Close">×</button></header><div id="feature-panel-content"></div></section>
   </aside>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/FaresBadri/assets/rooms.js"></script>
 <script src="/FaresBadri/assets/community-ui.js"></script>
 <script src="/FaresBadri/assets/community-features.js"></script>
+<script src="/FaresBadri/assets/emoryvix-roles.js"></script>
 </body></html>
