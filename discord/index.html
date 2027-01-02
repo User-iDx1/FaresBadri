@@ -13,15 +13,29 @@
 </head>
 <body class="community-page">
 <section id="auth" class="auth-screen">
-  <div class="auth-card">
-    <a class="auth-brand" href="/FaresBadri/">EMORYVIX <span>LEARNING · COMMUNITY</span></a>
-    <div class="auth-mark">EV</div>
-    <h1>Welcome to Emory Vix</h1>
-    <p>Your courses, communities and conversations — in one workspace.</p>
-    <button class="auth-provider" id="github" type="button"><span class="provider-icon">⌘</span> Continue with GitHub</button>
-    <p class="auth-note">Secure sign-in with your GitHub account. No new password required.</p>
+  <div class="auth-card auth-card-wide">
+    <a class="auth-brand" href="/FaresBadri/">FARES BADRI <span>COMMUNITY · ACADEMY</span></a>
+    <div class="auth-mark">FB</div>
+    <p class="auth-eyebrow">YOUR SPACE TO LEARN & BUILD</p>
+    <h1>Welcome to the community</h1>
+    <p>Join conversations, meet members and continue your courses in one place.</p>
+    <button class="auth-provider auth-google" id="google" type="button"><span class="provider-icon">G</span> Continue with Google</button>
+    <div class="auth-divider"><span>OR CONTINUE WITH EMAIL</span></div>
+    <form id="auth-email-form" class="auth-email-form">
+      <label for="auth-email">Email address</label>
+      <input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+      <label for="auth-password">Password</label>
+      <input id="auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required>
+      <div class="auth-actions">
+        <button class="auth-submit" id="email-login" type="submit">Sign in</button>
+        <button class="auth-submit auth-signup" id="email-signup" type="button">Create account</button>
+      </div>
+    </form>
+    <button class="auth-reset" id="auth-reset" type="button">Forgot your password?</button>
+    <details class="auth-more"><summary>More sign-in options</summary><button class="auth-provider auth-github" id="github" type="button"><span class="provider-icon">⌘</span> Continue with GitHub</button></details>
+    <p class="auth-note">By continuing, you agree to use the community respectfully. New accounts can join public channels immediately.</p>
     <p id="authmsg" class="auth-message" role="status" aria-live="polite"></p>
-    <a class="back-link" href="/FaresBadri/">Back to home</a>
+    <a class="back-link" href="/FaresBadri/">← Back to Fares Badri</a>
   </div>
 </section>
 <div id="app" class="discord-shell hidden">
@@ -120,6 +134,7 @@
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/FaresBadri/assets/rooms.js"></script>
+<script src="/FaresBadri/assets/community-auth.js"></script>
 <script src="/FaresBadri/assets/community-ui.js"></script>
 <script src="/FaresBadri/assets/community-features.js"></script>
 <script src="/FaresBadri/assets/emoryvix-roles.js"></script>
