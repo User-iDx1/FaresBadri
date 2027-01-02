@@ -82,5 +82,32 @@
     async function showLogin(message){$("#loading").classList.add("hidden");$("#app").classList.add("hidden");$("#accessError").classList.remove("hidden");if(message)$("#accessErrorText").textContent=message;}
     $("#githubLogin").onclick=async()=>{const {error}=await sb.auth.signInWithOAuth({provider:"github",options:{redirectTo:location.origin+location.pathname}});if(error)showLogin(error.message);};
     $("#signOut").onclick=async()=>{await sb.auth.signOut();location.reload();};
-    async function boot(){try{const {data:{session},error}=await sb.auth.getSession();if(error)throw error;if(!session){await showLogin();return;}if(localStorage.getItem("fb_auth_return")==="learn"){localStorage.removeItem("fb_auth_return");location.replace("/FaresBadri/learn/");return;}await sb.rpc("accept_team_invitation");const {data:role,error:authError}=await sb.rpc("current_team_role");if(authError||!role){await sb.auth.signOut();await showLogin("هذا الحساب غير مضاف إلى فريق الموقع. تحقق من بريد الدعوة.");return;}window.CURRENT_TEAM_ROLE=role;window.dispatchEvent(new Event("team-role-ready"));await loadData();$("#loading").classList.add("hidden");$("#app").classList.remove("hidden");}catch(error){await showLogin(error.message||"تعذّر التحقق من تسجيل الدخول.");}}
+    async function boot(){
+      try{
+        const {data:{session},error}=await sb.auth.getSession();
+        if(error)throw error;
+        if(!session){await showLogin();return;}
+        if(localStorage.getItem("fb_auth_return")==="learn"){localStorage.removeItem("fb_auth_return");location.replace("/FaresBadri/learn/");return;}
+        await sb.rpc("accept_team_invitation");
+        const {data:role,error:authError}=await sb.rpc("current_team_role");
+        if(authError||!role){await sb.auth.signOut();await showLogin("هذا الحساب غير مضاف إلى فريق الموقع. تحقق من بريد الدعوة.");return;}
+        window.CURRENT_TEAM_ROLE=role;
+        window.dispatchEvent(new Event("team-role-ready"));
+        $("#loading").classList.add("hidden");
+        $("#accessError").classList.add("hidden");
+        $("#app").classList.remove("hidden");
+        try{await loadData();}
+        catch(error){
+          console.error("Admin data loading failed",error);
+          toast("تعذّر تحميل بيانات الإدارة: "+(error.message||"خطأ غير معروف"),true);
+          const page=$("#page-overview");
+          if(page)page.innerHTML='<article class="panel admin-api-error"><h2>تعذّر الاتصال بخدمة الإدارة</h2><p>تم التحقق من حسابك، لكن خدمة البيانات لم تستجب للمسار المطلوب.</p><p class="api-error-detail"></p><button class="btn primary" id="retry-admin-data" type="button">إعادة المحاولة ↻</button></article>';
+          const detail=page?.querySelector(".api-error-detail");if(detail)detail.textContent=error.message||"API request failed";
+          $("#retry-admin-data")?.addEventListener("click",async()=>{try{await loadData();toast("تم تحديث البيانات.");}catch(e){toast(e.message,true);}});
+        }
+      }catch(error){
+        console.error("Admin authentication failed",error);
+        await showLogin(error.message||"تعذّر التحقق من تسجيل الدخول.");
+      }
+    }
     boot();
