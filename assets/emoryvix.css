@@ -77,3 +77,16 @@ video{display:block;width:100%;max-height:72vh;background:#000}
   .support-button{bottom:calc(12px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Custom room role manager */
+.ev-admin-heading{font-size:13px;margin:14px 0 4px;color:#fff}
+.ev-muted{font-size:11px;line-height:1.5;color:#b5bac1}
+.ev-check{display:flex!important;align-items:center;gap:8px;color:#d5d8dc!important}
+.ev-check input{width:16px!important;min-height:16px!important;accent-color:var(--ev-accent)}
+.ev-role-list{display:grid;gap:6px;margin:9px 0}
+.ev-role-row{display:flex;align-items:center;gap:8px;padding:7px 8px;background:#232428;border:1px solid #41434a;border-radius:6px}
+.ev-role-row small{margin-left:auto;color:#b5bac1;font-size:10px}
+.ev-role-row button{border:0;background:transparent;color:#ed777d;font-size:17px;cursor:pointer}
+.ev-role-chip{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:700}
+.ev-role-chip:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--role-color)}
+.ev-role-status{min-height:18px;color:#a5adff;font-size:11px}
