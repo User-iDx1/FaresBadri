@@ -740,7 +740,10 @@ Deno.serve(async (req: Request) => {
   if(origin && origin!==ALLOWED_ORIGIN && !origin.startsWith("http://localhost:"))return json({error:"Origin not allowed."},403);
   try {
     const requestUrl=new URL(req.url);
-    const path=requestUrl.pathname.replace(/^\/functions\/v1\/site-api\/?/,"").split("/").filter(Boolean).map(decodeURIComponent);
+    const segments=requestUrl.pathname.split("/").filter(Boolean);
+    const functionIndex=segments.lastIndexOf("site-api");
+    const routeSegments=functionIndex>=0?segments.slice(functionIndex+1):(segments[0]==="functions"&&segments[1]==="v1"?segments.slice(3):segments);
+    const path=routeSegments.map(decodeURIComponent);
     if(path[0]==="google-calendar"&&path[1]==="callback"&&req.method==="GET")return await googleCalendarCallback(req,requestUrl);
     if(path[0]==="public"&&path[1]==="availability"&&req.method==="GET"){
       const date=requestUrl.searchParams.get("date")||"";
