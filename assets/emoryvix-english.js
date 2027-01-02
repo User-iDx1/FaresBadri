@@ -75,7 +75,7 @@ const T={
 "إدارة":"Manage","العميل:":"Client:","حالة تقويم Google:":"Google Calendar status:"
 };
 const attrs=["placeholder","title","aria-label"];
-function translateText(node){if(!node||node.nodeType!==Node.TEXT_NODE)return;const s=node.nodeValue;if(!s||!/[\\u0600-\\u06FF]/.test(s))return;const key=s.trim();if(T[key])node.nodeValue=s.replace(key,T[key]);}
+function translateText(node){if(!node||node.nodeType!==Node.TEXT_NODE)return;const s=node.nodeValue;if(!s||!/[\u0600-\u06FF]/.test(s))return;const key=s.trim();if(T[key])node.nodeValue=s.replace(key,T[key]);}
 function walk(root){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(n.parentElement&&!/^(SCRIPT|STYLE|NOSCRIPT)$/.test(n.parentElement.tagName))translateText(n);}if(root.querySelectorAll){root.querySelectorAll("*").forEach(el=>{attrs.forEach(a=>{const v=el.getAttribute(a);if(v){const key=v.trim();if(T[key])el.setAttribute(a,v.replace(key,T[key]));}});});}}
 function start(){document.documentElement.lang="en";document.documentElement.dir="ltr";walk(document.body);const observer=new MutationObserver(records=>records.forEach(r=>{r.addedNodes.forEach(n=>{if(n.nodeType===Node.TEXT_NODE)translateText(n);else if(n.nodeType===Node.ELEMENT_NODE)walk(n);});if(r.type==="characterData")translateText(r.target);}));observer.observe(document.body,{subtree:true,childList:true,characterData:true});}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
