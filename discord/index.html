@@ -32,6 +32,11 @@
       </div>
     </form>
     <button class="auth-reset" id="auth-reset" type="button">Forgot your password?</button>
+    <form id="auth-recovery-form" class="auth-email-form hidden">
+      <label for="auth-new-password">New password</label>
+      <input id="auth-new-password" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required>
+      <button class="auth-submit" type="submit">Update password</button>
+    </form>
     <details class="auth-more"><summary>More sign-in options</summary><button class="auth-provider auth-github" id="github" type="button"><span class="provider-icon">⌘</span> Continue with GitHub</button></details>
     <p class="auth-note">By continuing, you agree to use the community respectfully. New accounts can join public channels immediately.</p>
     <p id="authmsg" class="auth-message" role="status" aria-live="polite"></p>
