@@ -125,7 +125,12 @@ Deno.serve(async req => {
       const { user } = await signedUser(req);
       const input = await body(req);
       const planId = String(input.plan_id || "");
-      if (!/^[a-z0-9-]{2,40}$/.test(planId)) fail(400, "Invalid plan.");
+      if (!/^[a-z0-9-]{2,40}$/.test(planId)) return fail(400, "Invalid plan.");
+      const { data: currentSubs, error: currentSubsError } = await service.from("membership_subscriptions")
+        .select("id").eq("user_id", user.id).in("status", ["trialing","active"])
+        .or("ends_at.is.null,ends_at.gt." + new Date().toISOString()).limit(1);
+      if (currentSubsError) throw currentSubsError;
+      if ((currentSubs || []).length) return fail(409, "An active membership already exists for this account.");
       const { data: plan, error: planError } = await service.from("membership_plans")
         .select("id,trial_days,is_active").eq("id", planId).maybeSingle();
       if (planError) throw planError;
@@ -160,7 +165,7 @@ Deno.serve(async req => {
       if (eligible.length) {
         const ids = eligible.map((course: any) => course.id);
         const { data: existingEntitlements, error: entitlementReadError } = await service.from("course_entitlements")
-          .select("course_id").eq("user_id", user.id).eq("active", true).in("course_id", ids);
+          .select("course_id").eq("user_id", user.id).eq("active", true).or("expires_at.is.null,expires_at.gt." + started.toISOString()).in("course_id", ids);
         if (entitlementReadError) throw entitlementReadError;
         const already = new Set((existingEntitlements || []).map((row: any) => row.course_id));
         const grants = eligible.filter((course: any) => !already.has(course.id)).map((course: any) => ({
