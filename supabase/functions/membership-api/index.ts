@@ -29,8 +29,10 @@ async function signedUser(req: Request) {
 }
 async function admin(req: Request) {
   const ctx = await signedUser(req);
-  const { data, error } = await ctx.sb.rpc("is_site_admin");
-  if (error || data !== true) fail(403, "Administrator permission required.");
+  const { data: role, error } = await ctx.sb.rpc("current_team_role");
+  if (error || !["owner", "founder", "admin"].includes(String(role || ""))) {
+    fail(403, "Owner, founder, or admin permission required.");
+  }
   return ctx;
 }
 async function body(req: Request) {
