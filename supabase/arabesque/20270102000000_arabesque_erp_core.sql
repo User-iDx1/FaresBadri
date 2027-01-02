@@ -216,8 +216,8 @@ begin
  end loop;
 end $$;
 
-create policy "role records visible to self or owner" on public.arabesque_user_roles
- for select to authenticated using (user_id=(select auth.uid()) or public.arabesque_has_role(array['owner','admin']));
+create policy "role records visible to self" on public.arabesque_user_roles
+ for select to authenticated using (user_id=(select auth.uid()));
 create policy "owner manages role records" on public.arabesque_user_roles
  for all to authenticated using (public.arabesque_has_role(array['owner'])) with check (public.arabesque_has_role(array['owner']));
 
